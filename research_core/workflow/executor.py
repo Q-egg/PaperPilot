@@ -14,6 +14,7 @@ from research_core.common.hash_utils import digest
 from research_core.config.settings import Settings
 from research_core.memory import ContextOverflow
 from research_core.runtime.reliability import GatewayError, execution_scope, stats
+from research_core.skills.skill_selector import MODEL_AGENTS
 
 from .checkpoint import Checkpoint
 from .node_specs import node_id, validate_sections
@@ -99,7 +100,8 @@ def update_results(state, task, output):
 class Executor:
     """One owner of a task's current execution epoch. All state writes are fenced."""
 
-    def __init__(self, cp: Checkpoint, supervisor: Supervisor, state: dict):
+    def __init__(self, cp: Checkpoint, supervisor: Supervisor, state: dict, *, skills=None):
+        self.skills = skills
         self.cp, self.supervisor, self.state = cp, supervisor, state
         self.settings = Settings(**state["settings"])
         self.inputs, self.epoch = state["inputs"], state["epoch"]
@@ -170,7 +172,7 @@ class Executor:
             self.reserved += estimate
             try:
                 with execution_scope(root=ctx.root, task_id=ctx.task_id, user_id=ctx.user,
-                                     project_id=ctx.project, node=task["id"], version=ctx.key,
+                                     project_id=ctx.project, node=task["id"], version=ctx.receipt_version or ctx.key,
                                      max_cost=limit, deadline=ctx.deadline, cancelled=ctx.cancelled):
                     if inspect.iscoroutinefunction(handler):
                         return await handler(ctx)
@@ -210,11 +212,14 @@ class Executor:
         assignment = None
         # A skill may require a particular tool. Freeze the assignment once so
         # the cache key describes exactly the prompt and sources used below.
-        if not status and (op in self.inputs.get("skill_versions", {}) or
-                           (op == "search" and self.inputs.get("online_search"))):
+        plan = None
+        uses_skills = self.skills is not None and op in MODEL_AGENTS
+        if not status and (uses_skills or (op == "search" and self.inputs.get("online_search"))):
             assignment = self._assign(task)
+            if uses_skills:
+                plan = self.skills.for_node(op, self.inputs, results, section, assignment[2])
         version = fingerprint(self.settings, self.inputs, task, results, scope,
-                              assigned_tools=assignment[2] if assignment else None)
+                              assigned_tools=assignment[2] if assignment else None, skill_plan=plan)
         key = digest([self.cp.user, self.cp.project, self.cp.task_id, label, version])
         old = self.state["nodes"].get(label, {})
         previous = self.cp.restore(old) if old.get("key") == key else None
@@ -233,8 +238,19 @@ class Executor:
                     log(state, "invalid_artifact", node=label)
             state["nodes"][label] = record.copy()
             log(state, "node_started", node=label)
-        if op == "plot" and old.get("key") == key and previous is None:
-            previous = self.cp.surviving_figures(old)
+        receipt_version = None
+        if op == "plot" and not status:
+            # A skill change for one figure type must not force a paid redraw of another.
+            # Only cross node versions if ALL non-skill material and settings match.
+            base = fingerprint(self.settings, self.inputs, task, results, scope, skill_plan={})
+            record["plot_inputs"] = base
+            if previous is None and (old.get("key") == key or old.get("plot_inputs") == base):
+                previous = self.cp.surviving_figures(old)
+            if plan and "diagram" in plan:
+                diagram_version = fingerprint(self.settings, self.inputs, task, results, scope,
+                                              skill_plan={"diagram": plan["diagram"]})
+                receipt_version = digest([self.cp.user, self.cp.project, self.cp.task_id, label,
+                                          diagram_version])
         workdir = self.cp.attempt(key)
         deadline = min(self.deadline, monotonic() + self.settings.node_timeout)
         stop = Event()
@@ -243,7 +259,7 @@ class Executor:
                 with ExitStack() as locks:
                     if cacheable:
                         locks.enter_context(await acquire(self.cp.cache / f"{version}.lock"))
-                        output = self.cp.cache_read(version, workdir, self.settings.cache_ttl)
+                        output = self.cp.cache_read(version, workdir, self.settings.cache_ttl, metadata=record)
                         if output is not None:
                             status, record["agent"] = "cached", "cache"
                         else:
@@ -261,10 +277,12 @@ class Executor:
                             workdir, op, agent, key, deepcopy(self.inputs), deepcopy(results),
                             section, scope, round_no, deadline,
                             lambda: stop.is_set() or self.stopped.is_set() or monotonic() >= deadline,
-                            previous, getattr(self.cp, "stores", None), frozenset(tools),
+                            previous, getattr(self.cp, "stores", None), frozenset(tools), receipt_version=receipt_version, skill_plan=plan,
                         )
                         try:
                             output = await self.invoke(task, handler, ctx, stop)
+                            if ctx.skill_usage:
+                                record["skills"] = ctx.skill_usage
                         except GatewayError as exc:
                             if op in {"plot", "search"} and exc.code in {
                                 "timeout", "unavailable", "throttled", "circuit_open"

@@ -751,6 +751,17 @@ async function showTask(id) {
     ['重试', t.budget.retries],
     ['断点复用', t.budget.resumed],
   ]);
+  const skills = Object.entries(t.nodes).flatMap(([key, item]) =>
+    (item.skills || []).map((call) => ({
+      节点: key.split(':').map((s) => nodes[s] || s).join(' · '),
+      场景: call.operation,
+      技能: call.applied.map((s) => s.name + ' v' + s.version).join('、') || '—',
+      预算不足跳过: call.skipped_budget.join('、') || '—',
+      参考材料数: call.resources,
+      指令用量: call.units,
+      缓存命中: item.status === 'cached',
+    })),
+  );
   const canEdit = !active(t.status) && !['expired', 'cancelled'].includes(t.status);
   const heading =
     t.provider === 'demo'
@@ -779,6 +790,7 @@ async function showTask(id) {
       <div class="two"><div class="card"><div class="sub"><h2>执行记录</h2><span class="tag">SSE</span></div><div class="feed" id="events"></div></div>
       <div class="card"><h2>研究材料与正文</h2>
       ${r.outline.title ? `<h3>${esc(r.outline.title)}</h3>` : ''}
+      ${skills.length ? detail('技能使用记录 · 默认按 UTF-8 字节计量', skills) : ''}
       ${detail('研究计划与输入', r.plan)}${detail('章节大纲', r.outline)}
       ${Object.entries(r.sections)
         .map(

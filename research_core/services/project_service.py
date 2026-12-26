@@ -137,21 +137,12 @@ class Project:
             self.settings = replace(self.settings, prompt_version=PROMPT_VERSION)
         self.agents = agents or AgentRegistry()
         self.workflow = Workflow(self.root, self.agents.handlers(), self.settings,
-                                 publication_guard=self.memory.publication,
+                                 skills=self.agents.skills, publication_guard=self.memory.publication,
                                  checkpoint_factory=stores.checkpoint if stores else Checkpoint)
 
     def assistant(self, thread):
         from research_core.services.assistant_service import ResearchAssistant
         return ResearchAssistant(self, thread)
-
-    def _with_skills(self, inputs):
-        # Never accept caller-supplied skill versions. Bind only server-installed content.
-        inputs = dict(inputs)
-        inputs.pop("skill_versions", None)
-        versions = self.agents.skills.workflow_versions()
-        if versions:
-            inputs["skill_versions"] = versions
-        return inputs
 
     def versions(self):
         return {"library_version": digest(self.library.documents()),
@@ -214,7 +205,7 @@ class Project:
         cutoff = cutoff or datetime.now().strftime("%Y-%m")
         _validate_options(dict(critic_rounds=critic_rounds, image_model=image_model,
                                model=self.settings.model, cutoff=cutoff, goal=goal, experimental_log=log))
-        return self._with_skills({"goal": goal.strip(), "experimental_log": log.strip(), "figures": list(figures),
+        return self.workflow.bind_skills({"goal": goal.strip(), "experimental_log": log.strip(), "figures": list(figures),
                 "language": language, "template": template_name, "cutoff": cutoff,
                 "online_search": online_search, "use_plotting": use_plotting,
                 "model": self.settings.model, "image_model": image_model, "critic_rounds": critic_rounds,
@@ -246,11 +237,10 @@ class Project:
             if current["status"] not in {"waiting", "rejected", "expired", "cancelled"}:
                 refreshed = {**current["inputs"], "memory_version": version,
                              "library_version": digest(self.library.documents())}
-                refreshed = self._with_skills(refreshed)
                 if refreshed != current["inputs"]:
                     inputs = refreshed
         else:
-            inputs = self._with_skills({**inputs, "memory_version": version})
+            inputs = {**inputs, "memory_version": version}
         state = await self.workflow.run(task, inputs, **self.owner)
         self.export(state)
         return state

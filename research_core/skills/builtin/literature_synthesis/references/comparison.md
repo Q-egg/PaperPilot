@@ -1,0 +1,1 @@
+Compare evidence internally along task, method, data, baseline, metric and scope. Treat unreported cells as unknown. If studies use incompatible settings, describe them separately. Render the synthesis as prose, with no comparison table or extra JSON keys.

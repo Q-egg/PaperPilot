@@ -1,0 +1,1 @@
+For partial support identify the unsupported clause and the smaller defensible scope. For a contradiction give the relevant source passage or measurement. If a source cannot be checked, state what is missing without inventing its contents. Keep the specified issues schema and type fact. Do not append a grading table.

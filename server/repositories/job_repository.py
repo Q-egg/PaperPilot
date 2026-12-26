@@ -50,7 +50,7 @@ def current(row):
             "waiting": row["waiting"], "plan_version": row["plan_version"],
             "reason": state.get("reason", ""), "budget": state["budget"], "gaps": state["gaps"],
             "created_at": row["created_at"], "updated_at": row["updated_at"],
-            "nodes": {k: {field: v.get(field) for field in ("status", "agent", "attempts")}
+            "nodes": {k: {field: v[field] for field in ("status", "agent", "attempts", "skills") if field in v}
                       for k, v in state["nodes"].items()}}
 
 

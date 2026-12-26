@@ -9,6 +9,7 @@ from pathlib import Path
 from research_core.common.hash_utils import checksum, digest
 from research_core.mcp.mcp_client import MCPClient
 from research_core.mcp.permissions import ANALYZE
+from research_core.memory import ContextOverflow
 from research_core.runtime.reliability import GatewayError, degrade
 
 from .base_agent import BaseAgent, memory_for, recoverable
@@ -33,6 +34,7 @@ class PlottingAgent(BaseAgent):
                 raise ValueError("图表标识缺失或重复。")
             seen.add(fid)
             path = ctx.workdir / f"fig{i}.png"
+            policy = self.skills.for_call(ctx, "plot", plot_type=plan.get("plot_type"))
             key = digest(
                 [
                     plan,
@@ -41,6 +43,7 @@ class PlottingAgent(BaseAgent):
                     ctx.inputs["model"],
                     ctx.inputs["image_model"],
                     ctx.inputs["language"],
+                    *([policy.version] if policy.skills else []),
                 ]
             )
             try:
@@ -71,13 +74,13 @@ class PlottingAgent(BaseAgent):
                 elif plan.get("plot_type") == "diagram":
                     from research_core.figures.diagram_generator import generate_diagram
 
-                    extra = self.skills.instructions("plot", assigned=ctx.tools)
                     result = await asyncio.to_thread(
                         generate_diagram,
                         plan,
                         ctx.inputs,
-                        instructions=extra,
-                        count=memory_for(ctx).count if extra else None,
+                        selection=policy,
+                        usage=ctx.skill_usage,
+                        count=memory_for(ctx).count if policy.skills else None,
                     )
                     path.write_bytes(base64.b64decode(result["base64_img"], validate=True))
                     figure = {"caption": result["caption"], "description": result["description"]}
@@ -93,6 +96,9 @@ class PlottingAgent(BaseAgent):
                         "sha256": checksum(path),
                     }
                 )
+            except ContextOverflow:
+                # Let the workflow pause for a budget edit rather than publishing a placeholder.
+                raise
             except (GatewayError, RuntimeError, ValueError, KeyError, OSError) as exc:
                 code = recoverable(exc)
                 degrade(code, dependency="image", action="placeholder")

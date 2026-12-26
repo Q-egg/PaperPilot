@@ -22,12 +22,14 @@ class ReviewAgent(BaseAgent):
         audit = library.audit(sections, citations, approvals=approvals)
         bad = [item for item in audit if not item["supported"]]
         output = {"audit": audit, "draft": str(draft), "_files": [str(draft)]}
+        checked_keys = []
         if (search.get("catalog_id") or search.get("catalog")) and audit:
             db = MCPClient.for_node(ctx, library=library)
             for key in sorted({item["cite_key"] for item in audit if item["cite_key"] in citations}):
                 row = await db.request(LOOKUP, cite_key=key)
                 if not row["paper"] or row["paper"]["version"] != citations[key].get("version"):
                     return {**output, "action": "pause", "reason": "引用目录有变更，请核对版本。"}
+                checked_keys.append(key)
         machine = await asyncio.to_thread(
             self.ask,
             ctx,
@@ -35,7 +37,12 @@ class ReviewAgent(BaseAgent):
             {
                 "sections": sections,
                 "evidence": context_sources(citations),
+                "catalog_version_checked": checked_keys,
                 "captions": [f.get("caption") for f in figures],
+                "charts": [
+                    {"chart": f["chart"], "summaries": f.get("summaries", [])}
+                    for f in figures if f.get("chart")
+                ],
             },
         )
         if not isinstance(machine.get("issues"), list):

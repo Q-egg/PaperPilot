@@ -109,4 +109,5 @@ def compress(rows, *, count, byte_bound, budget):
         "budget": budget,
         "dropped": len(rows) - len(selected),
         "protected": len(required),
+        "protected_units": minimum,
     }

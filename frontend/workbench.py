@@ -432,6 +432,19 @@ def _progress(state):
         st.progress(finished / total, text=f"节点进度　{finished} / {total}")
     if rows:
         st.dataframe(rows, hide_index=True, width="stretch")
+    records = []
+    for key, record in items.items():
+        for call in record.get("skills", []):
+            records.append({
+                "节点": _node(key), "场景": call["operation"],
+                "应用技能": "、".join(f"{s['name']} v{s['version']}" for s in call["applied"]) or "—",
+                "预算不足跳过": "、".join(call["skipped_budget"]) or "—",
+                "参考材料数": call["resources"], "指令用量": call["units"],
+            })
+    if records:
+        with st.expander("技能使用记录"):
+            st.dataframe(records, hide_index=True, width="stretch")
+            st.caption("本机默认按 UTF-8 字节计量。缓存命中时展示原生成记录。")
     budget = state["budget"]
     st.caption(f"累计用时 {budget['elapsed']:.1f} 秒　修订与补检 {budget['rounds']} 轮　"
                f"复用节点 {budget['resumed']} 个　命中缓存 {budget['cache_hits']} 次")

@@ -12,6 +12,7 @@ from research_core.mcp.mcp_server import MCPServer
 from research_core.mcp.permissions import LOCAL_SEARCH
 from research_core.memory.short_term_memory import SessionMemory
 from research_core.runtime.reliability import execution_scope, stats
+from research_core.skills import SkillScene
 from research_core.workflow.state import NodeContext
 
 
@@ -42,22 +43,36 @@ class ResearchAssistant:
         model = p.settings.model if use_model else None
         request = "intake-" + uuid4().hex
         end = monotonic() + min(p.settings.timeout, 90)
+        skill_usage = {}
+
+        def guidance(operation, intent=None):
+            scene = SkillScene(intent=intent, has_history=bool(recent))
+            selected = p.agents.skills.select(operation, scene=scene)
+            extra, usage = selected.render(count=p.memory.count, budget=1536)
+            if selected.skills:
+                skill_usage[operation] = usage
+            return extra
+
         with p.memory.snapshot() as memory_version:
             with self._scope(request, "intent", min(end, monotonic() + 35)):
                 decision = p.agents.intent.identify(text, recent, model=model,
-                    instructions=p.agents.skills.instructions("intent"))
+                    instructions=guidance("intent") if model else "")
             blocked = decision.reason in {"authentication", "budget", "forbidden", "invalid_request"}
             timed_out = monotonic() >= end
             with self._scope(request, "rewrite", None if timed_out else end):
-                rewrite = p.agents.rewrite.rewrite(text, decision, recent,
-                                                 instructions=p.agents.skills.instructions("rewrite"),
-                                                 model=None if blocked or timed_out else model)
+                rewrite_model = None if blocked or timed_out or decision.intent == "clarify" else model
+                rewrite = p.agents.rewrite.rewrite(
+                    text, decision, recent, model=rewrite_model,
+                    instructions=guidance("rewrite", decision.intent) if rewrite_model else "",
+                )
             if timed_out and rewrite["rewrite_source"] == "template":
                 rewrite["rewrite_reason"] = "deadline"
             if blocked and rewrite["rewrite_source"] == "template":
                 rewrite["rewrite_reason"] = decision.reason
             turn = dict(original=text, request_id=request, memory_version=memory_version,
                         model=model or "", **asdict(decision), **rewrite)
+            if skill_usage:
+                turn["skills"] = skill_usage
             turn["usage"] = stats(p.root, request, *p.owner.values(), detailed=False)
             with p.memory.publication(memory_version) as current:
                 if not current:

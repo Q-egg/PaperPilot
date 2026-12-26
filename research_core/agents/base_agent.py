@@ -30,18 +30,32 @@ def _shared(context):
 
 def ask_model(ctx, operation, private, *, skills):
     memory = memory_for(ctx)
-    extra = skills.instructions(operation, assigned=getattr(ctx, "tools", None))
+    kind = private.get("plan", {}).get("plot_type") if operation == "plot" else None
+    selection = skills.for_call(ctx, operation, plot_type=kind)
     budget = ctx.inputs.get("prompt_limits", {}).get(operation, PROMPT_LIMITS[operation])
-    reserved = memory.count(extra) if extra else 0
-    if reserved >= budget:
-        raise ContextOverflow(reserved + 1, budget)
-    message = memory.context(
-        operation,
-        shared=_shared(ctx),
-        private=private,
-        history=ctx.inputs.get("history", ()),
-        budget=budget - reserved,
-    )
+
+    # Keep the protected portion of author input and actual evidence ahead of optional guidance.
+    def assemble(reserved):
+        if reserved >= budget:
+            raise ContextOverflow(reserved + 1, budget)
+        return memory.context(
+            operation,
+            shared=_shared(ctx),
+            private=private,
+            history=ctx.inputs.get("history", ()),
+            budget=budget - reserved,
+        )
+
+    message = assemble(0)
+    minimum = message["protected_units"]
+    try:
+        extra, usage = selection.render(count=memory.count, budget=budget - minimum)
+    except ContextOverflow as exc:
+        raise ContextOverflow(minimum + exc.required, budget) from exc
+    if usage["units"] + message["tokens"] > budget:
+        message = assemble(usage["units"])
+    if selection.skills and hasattr(ctx, "skill_usage"):
+        ctx.skill_usage.append({"operation": kind or operation, **usage})
     system = (
         INSTRUCTIONS[operation]
         + extra
@@ -78,8 +92,9 @@ def context_sources(citations):
             "evidence": [
                 {k: hit[k] for k in ("evidence_id", "page", "text")}
                 for hit in item.get("evidence", [])[:2]
+                if item.get("verification") != "metadata_only"
             ],
-            "metadata_only": not item.get("evidence"),
+            "metadata_only": item.get("verification") == "metadata_only" or not item.get("evidence"),
         }
         for key, item in citations.items()
     }

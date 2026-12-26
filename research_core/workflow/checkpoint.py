@@ -124,7 +124,7 @@ class Checkpoint:
         atomic_json(self.cache / f"{key}.json",
                     {"created": now, "expires": now + ttl, "record": record})
 
-    def cache_read(self, key: str, new_dir: Path, ttl: float) -> dict | None:
+    def cache_read(self, key: str, new_dir: Path, ttl: float, *, metadata=None) -> dict | None:
         try:
             entry = json.loads((self.cache / f"{key}.json").read_bytes())
             if time.time() >= min(entry["expires"], entry["created"] + ttl):
@@ -141,7 +141,10 @@ class Checkpoint:
                 if checksum(target) != record["files"][path]:
                     return None
             # Replace nested absolute paths without mutating the original task.
-            return json.loads(encode(value).replace(encode(str(old_dir))[1:-1],
-                                                    encode(str(new_dir))[1:-1]))
+            restored = json.loads(encode(value).replace(encode(str(old_dir))[1:-1],
+                                                      encode(str(new_dir))[1:-1]))
+            if metadata is not None and record.get("skills"):
+                metadata["skills"] = record["skills"]
+            return restored
         except (OSError, ValueError, KeyError, TypeError):
             return None
