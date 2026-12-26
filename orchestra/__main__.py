@@ -4,19 +4,19 @@ from __future__ import annotations
 import argparse
 import asyncio
 import base64
-from contextlib import redirect_stdout
 import json
 import os
 import sqlite3
-from pathlib import Path
 import sys
+from contextlib import redirect_stdout
+from pathlib import Path
 
-from utils.model_config import IMAGE_MODEL, TEXT_MODEL
-from utils.qwen_image_utils import normalize_png
-from .nodes import PROMPT_LIMITS, PROMPT_VERSION
-from .project import DEFAULT_ROOT, GATES, STATUS, Project, delivery
-from .reliability import dashboard, resolve_write
-from .workflow import Settings
+from orchestra.llm.model_config import IMAGE_MODEL, TEXT_MODEL
+from orchestra.llm.providers.qwen_image import normalize_png
+from orchestra.prompts.system_prompt import PROMPT_LIMITS, PROMPT_VERSION
+from orchestra.runtime.reliability import dashboard, resolve_write
+from orchestra.services.project_service import DEFAULT_ROOT, GATES, STATUS, Project, delivery
+from orchestra.workflow import Settings
 
 NOTICE = ("执行写作会把研究材料发送给已配置的模型服务，可能计费。"
           "仅开启 --online-search 才向外部学术服务发送检索词和文献标识。")

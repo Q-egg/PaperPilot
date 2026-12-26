@@ -2,24 +2,23 @@
 from __future__ import annotations
 
 import base64
-from contextlib import contextmanager
 import json
 import os
-from pathlib import Path
 import re
-from types import SimpleNamespace
 import threading
 import time
+from contextlib import contextmanager
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pymupdf
 
-from orchestra.manuscript import FIELDS, template
-from orchestra.nodes import INSTRUCTIONS
-from orchestra.reliability import GatewayError
-from utils.chart_utils import render_chart
-from utils.literature.records import Publication
-from utils.search_utils import SearchHit
+from orchestra.figures.chart_renderer import render_chart
+from orchestra.literature.models import Publication, SearchHit
+from orchestra.manuscript import FIELDS
+from orchestra.prompts.system_prompt import INSTRUCTIONS
+from orchestra.runtime.reliability import GatewayError
 
 DATA = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf-8"))
 CASES = {row["id"]: row for row in DATA["cases"]}
@@ -70,15 +69,6 @@ def generated_sections(case):
     return sections
 
 
-def legacy_tex(case):
-    source = (template("cvpr2025") / "template.tex").read_text()
-    sections = generated_sections(case)
-    sections["experiments"] += r"\includegraphics[width=\linewidth]{figures/accuracy.png}"
-    for name, placeholder in FIELDS.items():
-        source = source.replace(placeholder, sections[name])
-    return source.replace("My Title", "Sparse routing")
-
-
 def _units(value):
     """Deterministic token proxy for the simulated provider. Never a live token count."""
     return len(re.findall(r"\w+|[^\s\w]", value))
@@ -112,9 +102,9 @@ class Offline:
             self.errors.append("unexpected network access")
             raise AssertionError("unexpected network access")
         with patch.dict(os.environ, environment), patch("socket.socket.connect", side_effect=blocked), \
-             patch("utils.deepseek_utils.get_deepseek_client", return_value=dummy), \
-             patch("utils.search_utils.FreePaperSearch.search", side_effect=self.search), \
-             patch("utils.search_utils.MetadataResolver.resolve", side_effect=lambda hit, cutoff: list(hit.records)):
+             patch("orchestra.llm.providers.deepseek.get_deepseek_client", return_value=dummy), \
+             patch("orchestra.literature.paper_search_service.FreePaperSearch.search", side_effect=self.search), \
+             patch("orchestra.literature.metadata_resolver.MetadataResolver.resolve", side_effect=lambda hit, cutoff: list(hit.records)):
             yield self
         assert not self.errors, self.errors
 
@@ -134,9 +124,9 @@ class Offline:
             images = sum(part["type"] == "image_url" for part in prompt)
             prompt = " ".join(part["text"] for part in prompt if part["type"] == "text")
         prompt = prompt.strip()
-        op = next((name for name, prefix in INSTRUCTIONS.items() if system.startswith(prefix)), "legacy")
+        op = next((name for name, prefix in INSTRUCTIONS.items() if system.startswith(prefix)), None)
         time.sleep(self.latency)
-        if self.case == "resume" and (op == "write" or prompt.startswith("Here are the input")):
+        if self.case == "resume" and op == "write":
             with self.lock:
                 if not self.interrupted:
                     self.interrupted = True
@@ -161,7 +151,7 @@ class Offline:
                 raise error
             data = {"caption": PLAN["title"], "chart": DATA["chart"]}
         else:
-            data = self._legacy(prompt)
+            raise AssertionError("Unexpected offline model operation")
         text = data if isinstance(data, str) else json.dumps(data)
         inp = _units(system + " " + prompt) + 256 * images
         out = _units(text)
@@ -169,29 +159,3 @@ class Offline:
             self.counts.append((op, inp, out))
         return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=text))],
                                usage=SimpleNamespace(prompt_tokens=inp, completion_tokens=out, total_tokens=inp + out))
-
-    def _legacy(self, text):
-        if text.startswith("'idea.md'"):
-            return {"intro_related_work_plan": {"introduction_strategy": {"search_directions": [QUERY]}},
-                    "section_plan": [], "plotting_plan": [PLAN]}
-        if text.startswith("Write one short"):
-            return {"query": QUERY}
-        if text.startswith("Rank actual"):
-            return {"selected": [{"index": i, "reason": "routing"} for i in (0, 1)]}
-        if text.startswith(("Generate the LaTeX", "Here are the input")):
-            return legacy_tex(self.case)
-        if text.startswith("REFLECTION ITERATION"):
-            return "```json\n{}\n```\n```latex\n" + legacy_tex(self.case) + "\n```"
-        if text.startswith("Analyze the provided page"):
-            return {"figure_and_tables": {}, "other_issues": []}
-        if text.startswith(("Now, based", "Detailed Description:")):
-            return "Compare accuracy."
-        if text.startswith("Chart instructions:"):
-            if self.offline:
-                error = GatewayError("unavailable")
-                error.usage = {"prompt_tokens": 0, "completion_tokens": 0}
-                raise error
-            return DATA["chart"]
-        if text.startswith("## INPUT DATA"):
-            return PLAN["title"]
-        return {"Overall": 7, "Confidence": 4}

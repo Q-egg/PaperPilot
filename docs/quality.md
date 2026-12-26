@@ -5,7 +5,7 @@
 ## 05 建立论文库并核对论点
 
 ```python
-from orchestra.evidence import EvidenceLibrary
+from orchestra.rag.evidence_library import EvidenceLibrary
 
 library = EvidenceLibrary(root, user, project)
 metadata = library.index_pdf("paper.pdf", doc_id="Li2024", title="Sparse routing",
@@ -45,7 +45,7 @@ memory.delete(entry["key"])
 ## 07 只修改出错段落
 
 ```python
-from orchestra.facts import FactCheckAgent
+from orchestra.agents.fact_check_agent import FactCheckAgent
 
 agent = FactCheckAgent(library, max_revisions=2, approvals=())
 figures = [{"name": "accuracy.png", "caption": "Validation accuracy",

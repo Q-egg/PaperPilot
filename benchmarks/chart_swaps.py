@@ -1,17 +1,16 @@
 """Offline chart regression. Keep the original table as the independent answer key."""
 import argparse
 import base64
+import json
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 from itertools import combinations
-import json
 from pathlib import Path
 
-from orchestra.facts import FactCheckAgent
-from utils.chart_utils import render_chart
-
+from orchestra.agents.fact_check_agent import FactCheckAgent
+from orchestra.figures.chart_renderer import render_chart
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "frontend/examples/cvpr_example.json"

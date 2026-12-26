@@ -1,6 +1,10 @@
-# PaperPilot 网页端
+# PaperPilot 科研工作台
 
-## 多智能体协作工作台
+## 服务版工作台
+
+在仓库根目录执行 `bash scripts/demo.sh`。FastAPI 提供 [网页](service/index.html) 和 [HTTP 接口](../server/api/)，Celery 在后台执行任务。启动步骤见[部署说明](../docs/service.md)。
+
+## 本地 Streamlit 工作台
 
 在项目根目录启动，默认只监听本机。
 
@@ -16,17 +20,4 @@ python -m streamlit run frontend/workbench.py --server.address=127.0.0.1
 
 用户标识由 `ORCHESTRA_USER` 提供，项目标识在左栏设置。状态保存在 `ORCHESTRA_ROOT` 或项目内的 `.orchestra/`，任务目录含私有研究数据。仅用于受信任的本机环境。模型及外部检索的数据范围见[项目说明](../README.md)。
 
-## 兼容入口
-
-原写作界面保留。打开左侧「进入 PaperPilot 协作工作台」可使用新功能。
-
-在项目根目录按 [项目说明](../README.md) 配置百炼密钥。学术检索密钥均可选，匿名额度耗尽后会自动尝试其他免费来源。
-
-```bash
-source paper/bin/activate
-python -m streamlit run frontend/app.py
-```
-
-打开终端中的本地地址，在左侧 **论文语言** 选择 **中文**（默认）或 **英文**。载入示例不会更改语言选项。选择是否自动绘图，再点击 **开始写作**。中文稿用 XeLaTeX 编译，英文稿用 pdfLaTeX 编译，切换论文语言不会改变中文界面。缺少必要的密钥时，页面会显示对应的环境变量名。修改 `.env` 后请停止并重新启动应用。
-
-前端使用当前 Python 解释器启动 `paper_writing_cli.py`。macOS 和 Linux 均由子进程检查父进程是否还在运行。关闭浏览器标签页不会结束服务器，停止服务器后子进程才会退出。默认无需填写邮箱。
+工作台和 [CLI](../docs/cli.md) 共用 [Project](../orchestra/services/project_service.py) 和同一套 [Agent](../orchestra/agents/agent_registry.py)。中文稿使用 XeLaTeX，英文稿使用 pdfLaTeX。本机需安装相应的 TeX 环境和 BibTeX。

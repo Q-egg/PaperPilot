@@ -3,27 +3,29 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from collections import Counter
-from contextlib import ExitStack
 import json
 import math
 import os
-from pathlib import Path
 import statistics
 import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
+from contextlib import ExitStack
+from pathlib import Path
 
 import pymupdf
 
-from orchestra.checkpoint import atomic_json, checksum, digest, try_lock
+from orchestra.common.file_utils import atomic_json, try_lock
+from orchestra.common.hash_utils import checksum, digest
+from orchestra.config.settings import Settings
 from orchestra.manuscript import FIELDS
-from orchestra.nodes import PROMPT_VERSION
-from orchestra.project import Project, Settings, delivery
-from orchestra.runtime_store import database
-from .offline import DATA, MODEL, PRICES, Offline, prepare
+from orchestra.prompts.system_prompt import PROMPT_VERSION
+from orchestra.runtime.runtime_store import database
+from orchestra.services.project_service import Project, delivery
 
+from .offline import DATA, MODEL, PRICES, Offline, prepare
 
 SOURCE = Path(__file__).resolve().parents[1]
 PROCESSES, PER_PROCESS = 4, 4
@@ -192,7 +194,7 @@ def measure(root, source, ttl, latency):
     reps = 1 if ttl else COUNT
     require(by_node == {"outline": reps, "write": reps * len(FIELDS), "plot": reps, "review": COUNT},
             f"unexpected simulated model calls {by_node}")
-    require(mcp == {"paper_search": reps, "analyze_experiment": reps, "query_database": COUNT},
+    require(mcp == {"search_knowledge_base": reps, "search_papers": reps, "analyze_experiment": reps, "query_database": COUNT},
             f"unexpected MCP calls {mcp}")
     require(sum(r["model_calls"] for r in rows) == len(calls), "provider/trace call mismatch")
     require(tokens == sum(i + o for _, i, o in calls), "provider/trace token mismatch")
@@ -291,7 +293,7 @@ def markdown(data):
     for category, labels in (
         ("model_by_node", {"outline": "模型生成大纲", "plot": "模型提取图表数据",
                            "write": "模型撰写章节", "review": "模型独立审稿"}),
-        ("mcp", {"paper_search": "MCP 论文检索", "analyze_experiment": "MCP 实验分析",
+        ("mcp", {"search_knowledge_base": "MCP 本地检索", "search_papers": "MCP 外部检索", "analyze_experiment": "MCP 实验分析",
                  "query_database": "MCP 只读查证"}),
     ):
         for key, label in labels.items():

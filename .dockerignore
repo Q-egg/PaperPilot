@@ -6,10 +6,6 @@
 !server/**
 !orchestra/
 !orchestra/**
-!methods/
-!methods/**
-!utils/
-!utils/**
 !templates/
 !templates/**
 !frontend/

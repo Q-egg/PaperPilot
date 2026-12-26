@@ -2,10 +2,10 @@
 import argparse
 import json
 import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, perf_counter, sleep
 
@@ -25,12 +25,12 @@ def requests():
 
 
 def generate(items, output, live, workers, reuse_intents=None):
-    from orchestra.project import Project
-    from orchestra.checkpoint import atomic_json
-    from orchestra.intent import Decision
-    from orchestra.rewrite import RewriteAgent
-    from orchestra.reliability import execution_scope, stats
-    from utils.model_config import TEXT_MODEL
+    from orchestra.agents.intent_agent import Decision
+    from orchestra.agents.rewrite_agent import RewriteAgent
+    from orchestra.common.file_utils import atomic_json
+    from orchestra.llm.model_config import TEXT_MODEL
+    from orchestra.runtime.reliability import execution_scope, stats
+    from orchestra.services.project_service import Project
     prior = {}
     if reuse_intents:
         prior = {r["id"]: r for r in json.loads(reuse_intents.read_bytes())}
@@ -69,6 +69,7 @@ def generate(items, output, live, workers, reuse_intents=None):
 
         todo = [item for item in items if item[0] not in done]
         with ThreadPoolExecutor(max_workers=workers) as pool:
+            batch_start = monotonic()
             for start in range(0, len(todo), workers):
                 # The default personal quota is 60 attempts/minute. Leave space for retries.
                 if live and start:
