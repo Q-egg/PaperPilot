@@ -36,12 +36,14 @@ class DiagramDeliveryTests(unittest.IsolatedAsyncioTestCase):
         original = (template(venue) / "template.tex").read_bytes()
         sample = png()
         calls = []
+        diagram_prompts = []
 
         class Predict(Offline):
             def chat(self, messages, **kwargs):
                 system = messages[0]["content"]
                 if system.startswith(diagram_prompt.PLANNER):
                     calls.append("plan")
+                    diagram_prompts.append(system)
                     return chat_response("A diagram with input, router and experts.")
                 if system.startswith(diagram_prompt.STYLIST):
                     calls.append("style")
@@ -87,6 +89,9 @@ class DiagramDeliveryTests(unittest.IsolatedAsyncioTestCase):
             state = await project.run("figures", inputs)
         self.assertEqual(state["status"], "completed", state["reason"])
         self.assertEqual(calls, ["plan", "style", "critique", "caption"])
+        self.assertIn("[Skill scientific_diagram ", diagram_prompts[0])
+        self.assertNotIn("metric_alignment", diagram_prompts[0])
+        self.assertEqual([s["operation"] for s in state["nodes"]["plot"]["skills"]], ["plot", "diagram"])
         self.assertEqual(draw.call_count, 2)
         self.assertEqual(draw.call_args.args[-1], sample)
         self.assertIn("arrows", draw.call_args.args[0])

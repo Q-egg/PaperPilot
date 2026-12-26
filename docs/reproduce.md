@@ -32,13 +32,15 @@ run_id="$(date +%Y%m%d%H%M%S)"
 out="local-results/$run_id"
 paper/bin/python -B -m benchmarks.verify --loopback --output "$out/tests"
 paper/bin/python -B -m benchmarks.agent_eval --output "$out/agents"
+paper/bin/python -B -m benchmarks.skill_eval --output "$out/skills.json"
 paper/bin/python -B -m benchmarks.run --repeats 1 --output "$out/workflow"
 ```
 
-- `tests/tests.json` 应显示 200 项通过，零跳过。`--loopback` 只启用本地 HTTP 模拟服务。[六章纠错用例](../tests/integration/test_paperpilot.py#L123)还检查了另外四章未被改写。
+- `tests/tests.json` 应显示 220 项通过，零跳过。`--loopback` 只启用本地 HTTP 模拟服务。[六章纠错用例](../tests/integration/test_paperpilot.py#L123)还检查了另外四章未被改写。
 - `agents/summary.json` 汇总本轮规则识别、记忆与本地检索结果。评测器在独立进程和临时目录内运行。
 - `agents/replay_*.json` 使用[冻结的合成测试输入和盲评标注](../benchmarks/fixtures/replay/)复算历史得分。发布前已清空追踪 ID。模型与规则兜底首轮为 59/60，规则为 49/60。重放不会调用外部模型，也不代表重新推理的结果。
 
+- `skills.json` 对比空技能库、仅按 Agent 和工具权限加载、按完整场景加载。使用相同的六章英文样例、固定模型响应和真实工作流。记录技能指令字节数、模拟输入 Token、模型调用和 MCP 工具执行次数，无法衡量线上模型的成稿质量。
 - `workflow/comparison.md` 对比同一套工作流的串行和并发模式。8 个场景覆盖自带配图、自动绘图、缺材料、错引、错数、缺乏依据、依赖不可用和中断续跑。
 
 ## 检索、并发和中断恢复

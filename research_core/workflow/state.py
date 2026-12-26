@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import TypedDict
 
@@ -41,6 +41,9 @@ class NodeContext:
     previous: dict | None
     stores: object | None = None
     tools: frozenset[str] | None = None
+    receipt_version: str | None = None
+    skill_plan: dict | None = field(default=None, repr=False, compare=False)
+    skill_usage: list[dict] = field(default_factory=list, repr=False, compare=False)
 
 
 def initial_state(cp, inputs, settings):

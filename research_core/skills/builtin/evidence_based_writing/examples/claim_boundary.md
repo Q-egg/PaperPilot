@@ -1,0 +1,1 @@
+Illustrative boundary only. A passage about activating selected experts supports that mechanism. Faster inference would require latency or throughput measurements under comparable conditions. Never move that extra conclusion inside a quotation or attach the same citation to it.

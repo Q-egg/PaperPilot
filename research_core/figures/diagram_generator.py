@@ -127,16 +127,21 @@ def _render(plan, description, inputs, iteration=0, image=None):
         )
 
 
-def generate_diagram(plan, inputs, *, instructions="", count=None):
+def generate_diagram(plan, inputs, *, instructions="", count=None, selection=None, usage=None):
     context = _materials(plan, inputs)
     intent = f"Title: {plan.get('title', '')}\nObjective: {plan.get('objective', '')}"
     # Extra guidance must fit alongside the selected source material. Without a
     # Skill, keep the existing diagram prompt and its provider limits unchanged.
-    if instructions and count:
+    if count and (instructions or (selection and selection.skills)):
         from research_core.memory import ContextOverflow
         from research_core.prompts.system_prompt import PROMPT_LIMITS
 
         budget = inputs.get("prompt_limits", {}).get("plot", PROMPT_LIMITS["plot"])
+        if selection and selection.skills:
+            extra, report = selection.render(count=count, budget=max(0, budget - count(context + intent)))
+            instructions += extra
+            if usage is not None:
+                usage.append({"operation": "diagram", **report})
         required = count(context + intent + instructions)
         if required > budget:
             raise ContextOverflow(required, budget)

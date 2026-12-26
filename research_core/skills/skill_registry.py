@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from .skill_loader import Skill, load_skill
+from .skill_selector import MODEL_AGENTS
 
 BUILTIN = Path(__file__).with_name("builtin")
 
@@ -13,6 +14,8 @@ class SkillRegistry:
         for skill in skills:
             if skill.name in entries:
                 raise ValueError(f"Duplicate skill: {skill.name}")
+            if set(skill.agents) - set(MODEL_AGENTS.values()):
+                raise ValueError(f"Unknown model agent for skill: {skill.name}")
             entries[skill.name] = skill
         self.skills = tuple(entries[name] for name in sorted(entries))
 

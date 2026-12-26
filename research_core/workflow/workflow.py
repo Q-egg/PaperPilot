@@ -42,19 +42,33 @@ class Workflow:
         tool_available=None,
         publication_guard=None,
         checkpoint_factory=Checkpoint,
+        skills=None,
     ):
         self.root = Path(root).resolve()
         self.checkpoint = checkpoint_factory
+        self.skills = skills if skills is not None else getattr(handlers, "skills", None)
         self.publication_guard = publication_guard
         self.settings = settings or Settings()
         self.supervisor = Supervisor(handlers, agents, tool_available)
+
+    def bind_skills(self, inputs):
+        """A run uses the installed skill snapshot, never version claims in a task request."""
+        if not isinstance(inputs, dict):
+            return inputs
+        bound = dict(inputs)
+        bound.pop("skill_versions", None)
+        if self.skills is not None:
+            versions = self.skills.workflow_versions(bound)
+            if versions:
+                bound["skill_versions"] = versions
+        return bound
 
     def status(self, task_id, *, user="local", project="default"):
         return self.checkpoint(self.root, user, project, task_id).read()
 
     def preview(self, task_id, changes, *, user="local", project="default"):
         state = self.status(task_id, user=user, project=project)
-        return {**impact(state, merge(state["inputs"], changes)), "plan_version": state["plan_version"]}
+        return {**impact(state, self.bind_skills(merge(state["inputs"], changes))), "plan_version": state["plan_version"]}
 
     def decide(
         self,
@@ -89,7 +103,7 @@ class Workflow:
                 state["approved"].setdefault(point, []).append(state["pending_token"])
             if decision == "edit" and not changes:
                 raise ValueError("请提供要修改的字段")
-            diff = replace_inputs(state, merge(state["inputs"], changes), note) if changes else {}
+            diff = replace_inputs(state, self.bind_skills(merge(state["inputs"], changes)), note) if changes else {}
             state["approvals"].append(
                 {
                     "decision": decision,
@@ -123,6 +137,8 @@ class Workflow:
         with cp.transaction() as state:
             if state and state["status"] in {"cancelled", "expired"}:
                 return None
+            if inputs is None and state and state["status"] not in {"waiting", "rejected"}:
+                inputs = self.bind_skills(state["inputs"])
             if inputs is not None:
                 inputs = json.loads(encode(inputs))
                 validate_inputs(inputs)
@@ -149,7 +165,7 @@ class Workflow:
                 plan=Planner(settings).build(state["inputs"]),
             )
             log(state, "workflow_started", epoch=state["epoch"])
-        return WritingGraph(cp, self.supervisor, state)
+        return WritingGraph(cp, self.supervisor, state, skills=self.skills)
 
     @staticmethod
     def _interrupted(cp, execution):
@@ -170,6 +186,7 @@ class Workflow:
 
     async def run(self, task_id, inputs=None, *, user="local", project="default"):
         cp = self.checkpoint(self.root, user, project, task_id)
+        inputs = self.bind_skills(inputs)
         lease = try_lock(cp.runner)
         joining = lease is None and (not cp.exists() or cp.read()["status"] == "running")
         with lease or await acquire(cp.runner):

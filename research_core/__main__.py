@@ -86,7 +86,7 @@ def parser():
     command("tasks", "列出项目内任务")
     status = command("status", "查看状态、缺口与交付文件", task=True)
     status.add_argument("--view", choices=["plan", "outline", "search", "plot", "write", "review",
-                                           "compile", "nodes", "inputs", "approvals", "events", "settings"])
+                                           "compile", "nodes", "inputs", "approvals", "events", "settings", "skills"])
     command("trace", "查看节点、依赖调用与未确认写入", task=True)
     panel = command("dashboard", "查看当前用户和项目的成功率、延迟、限流、熔断和告警")
     panel.add_argument("--window", type=int, default=3600, help="统计窗口，秒")
@@ -287,6 +287,9 @@ def execute(args):
         state = asyncio.run(project.run(task))
     elif cmd == "status":
         state = project.status(task)
+        if args.view == "skills":
+            return {"skills": {name: {"status": item["status"], "calls": item["skills"]}
+                               for name, item in state["nodes"].items() if item.get("skills")}}
         if args.view:
             return {args.view: state.get(args.view, state["results"].get(args.view))}
     elif cmd == "trace":

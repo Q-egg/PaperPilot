@@ -1,0 +1,1 @@
+Example of abstraction only. Given an internal nickname for a routing model, use the public method family and task. An unreported speed benefit must not appear as an established finding in the search phrase. Avoid full sentences copied from the goal.

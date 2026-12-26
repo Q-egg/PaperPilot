@@ -51,6 +51,7 @@ python -m research_core resume study-01
 ```bash
 python -m research_core status study-01
 python -m research_core status study-01 --view outline
+python -m research_core status study-01 --view skills --json
 python -m research_core preview study-01 --section method '说明路由机制及模块边界'
 python -m research_core edit study-01 --section method '说明路由机制及模块边界' --version 1
 python -m research_core resume study-01

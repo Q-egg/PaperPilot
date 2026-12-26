@@ -1,0 +1,1 @@
+If the requested label order reverses the source table, reverse every corresponding value sequence. Never sort the values independently of their method names. Check both endpoints and one intermediate label against the original cells.

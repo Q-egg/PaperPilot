@@ -16,6 +16,14 @@ from .rewrite_agent import RewriteAgent
 from .writing_agent import WritingAgent
 
 
+class AgentHandlers(dict):
+    """Keep the installed skill policy attached when callers construct Workflow directly."""
+
+    def __init__(self, skills, handlers):
+        super().__init__(handlers)
+        self.skills = skills
+
+
 class AgentRegistry:
     def __init__(self, *, ask=None, skills=None):
         self.skills = skills if skills is not None else SkillManager()
@@ -25,13 +33,16 @@ class AgentRegistry:
 
     def handlers(self):
         literature = LiteratureAgent()
-        return {
-            "outline": OutlineAgent(self.ask).run,
-            "search": literature.search,
-            "supplement": literature.supplement,
-            "plot": PlottingAgent(self.ask, self.skills).run,
-            "write": WritingAgent(self.ask).run,
-            "review": ReviewAgent(self.ask).run,
-            "revise": RevisionAgent(self.ask).run,
-            "compile": compile_node,
-        }
+        return AgentHandlers(
+            self.skills,
+            {
+                "outline": OutlineAgent(self.ask).run,
+                "search": literature.search,
+                "supplement": literature.supplement,
+                "plot": PlottingAgent(self.ask, self.skills).run,
+                "write": WritingAgent(self.ask).run,
+                "review": ReviewAgent(self.ask).run,
+                "revise": RevisionAgent(self.ask).run,
+                "compile": compile_node,
+            },
+        )

@@ -36,7 +36,16 @@
 
 ### 按需加载 Skill
 
-Prompt 定义任务和输出格式，Skill 为选定的 Agent 补充操作方法。默认技能库为空。将可信的 `SKILL.md` 放入 [内置技能目录](research_core/skills/builtin/README.md)即可按 Agent 和工具权限选择。工作流把技能内容摘要和可用工具纳入缓存判断。加载技能不会额外发起模型调用，也不会扩大工具权限。
+[25 个内置技能](research_core/skills/builtin/README.md) 覆盖 7 个调用模型的 Agent。基础 Prompt 定义任务与输出格式，[技能选择器](research_core/skills/skill_selector.py) 根据章节、语言、会议模板、图表类型、会话历史和可见证据挑选指导。技能按优先级使用剩余上下文，工具权限由 MCP Server 管理。
+
+| 场景 | 实际加载 |
+| --- | --- |
+| 相关工作有本地原文 | [文献综合](research_core/skills/builtin/literature_synthesis/SKILL.md) 按方法与评测条件比较，核对每条论断的来源。 |
+| 相关工作只有题录或摘要 | [证据缺口](research_core/skills/builtin/evidence_gap/SKILL.md) 标明缺少哪项证据，避免把题录当作原文。 |
+| 同一任务包含统计图和示意图 | 统计图使用[数值对齐](research_core/skills/builtin/metric_alignment/SKILL.md)，示意图规划使用[机制图设计](research_core/skills/builtin/scientific_diagram/SKILL.md)。 |
+| 审稿与修订 | [论据核查](research_core/skills/builtin/claim_evidence_review/SKILL.md) 定位问题，[最小修订](research_core/skills/builtin/minimal_revision/SKILL.md) 只处理程序未能直接修正的段落。 |
+
+在任务详情查看“技能使用记录”，或执行 `python -m research_core status TASK --view skills --json`。演示模型只返回固定数据。可用[离线对照](benchmarks/skill_eval.py)检查注入范围、输入开销和调用次数。技能参考 UCL-ERL 等项目，详见[来源与许可](research_core/skills/THIRD_PARTY_NOTICES.md)。
 
 ## 一篇论文如何在 Agent 之间流转
 
@@ -90,7 +99,7 @@ bash scripts/demo.sh
 
 | 验证内容 | 结果 | 数据与边界 |
 | --- | --- | --- |
-| 离线回归与接口 | [200/200 项回归](benchmarks/verify.py)，[33/33 项接口检查](benchmarks/service_eval/contracts.py) | 使用固定模型、本地 HTTP 服务和实际编译器。两套检查分别计数。 |
+| 离线回归与接口 | [220/220 项回归](benchmarks/verify.py)，[33/33 项接口检查](benchmarks/service_eval/contracts.py) | 使用固定模型、本地 HTTP 服务和实际编译器。两套检查分别计数。 |
 | 意图识别 | 本地规则 49/60，历史模型与规则兜底回放 59/60 | [60 条中英文合成请求](benchmarks/blind_intake.json)，首轮含 4 条限流降级。 |
 | 混合检索 | 前 1 条命中 35/48，前 3 条命中 45/48，前 5 条命中 48/48 | [独立留出集](benchmarks/service_eval/holdout.json)含 32 篇短文。跨语言查询首位命中 11/24，仍容易受到同语言干扰项影响。 |
 | 并发与恢复 | 同一任务 8 路并发只启动 1 次工作流。另一次故障注入中，进程终止后 46.7 秒完成接管与交付。 | [单机负载测试](benchmarks/service_eval/load.py)与[故障注入](benchmarks/service_eval/faults.py)，使用合成任务和 45 秒租约。 |

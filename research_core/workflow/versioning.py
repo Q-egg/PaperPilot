@@ -108,6 +108,9 @@ def impact(state, proposed):
                     if op == "write":
                         affected.update(node_id("write", name) for name in outline.get("sections", {})
                                         if name not in proposed.get("manual", {}))
+                    elif op.startswith("write:"):
+                        if op[6:] in outline.get("sections", {}) and op[6:] not in proposed.get("manual", {}):
+                            affected.add(op)
                     else:
                         affected.add(op)
         elif key == "evidence_approvals":
@@ -157,12 +160,17 @@ def material(output: dict) -> dict:
     return {**json.loads(raw), "_checksums": list(hashes.values())}
 
 
-def fingerprint(settings, inputs, task, results, scope, *, assigned_tools=None):
+def fingerprint(settings, inputs, task, results, scope, *, assigned_tools=None, skill_plan=None):
     op, section = task["node"], task["section"]
     source = {key: val for key, val in inputs.items() if key not in _SCOPED}
     upstream = {}
     source["prompt_limit"] = inputs.get("prompt_limits", {}).get(op)
-    if op in inputs.get("skill_versions", {}):
+    if skill_plan is not None:
+        # Do not invalidate other sections or chart types for a nonmatching skill.
+        active = {key: group.version for key, group in skill_plan.items() if group.skills}
+        if active:
+            source["skill_selection"] = active
+    elif op in inputs.get("skill_versions", {}):
         source["skill_version"] = inputs["skill_versions"][op]
         source["skill_tools"] = sorted(assigned_tools or ())
     if (op == "search" and inputs.get("online_search") and assigned_tools is not None
