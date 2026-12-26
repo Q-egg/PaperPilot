@@ -11,8 +11,8 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from orchestra.runtime.reliability import GatewayError, call, current_scope
-from orchestra.workflow import Agent, Planner, Settings, Workflow
+from research_core.runtime.reliability import GatewayError, call, current_scope
+from research_core.workflow import Agent, Planner, Settings, Workflow
 
 MATERIALS = {"goal": "Compare methods", "experimental_log": "A 42, B 45"}
 

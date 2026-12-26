@@ -4,8 +4,8 @@
 !deploy/runtime.txt
 !server/
 !server/**
-!orchestra/
-!orchestra/**
+!research_core/
+!research_core/**
 !templates/
 !templates/**
 !frontend/

@@ -6,8 +6,8 @@ from functools import partial
 from threading import Event, Thread
 from uuid import uuid4
 
-from orchestra.runtime.reliability import GatewayError, observe_calls
-from orchestra.workflow.executor import Superseded
+from research_core.runtime.reliability import GatewayError, observe_calls
+from research_core.workflow.executor import Superseded
 from server.config import settings
 from server.repositories import job_repository as jobs
 from server.services.project_factory import open_project

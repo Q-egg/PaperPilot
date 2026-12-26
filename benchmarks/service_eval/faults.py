@@ -12,8 +12,8 @@ from uuid import uuid4
 
 import pymupdf
 
-from orchestra.runtime.reliability import GatewayError, call, execution_scope
-from orchestra.workflow.executor import Superseded
+from research_core.runtime.reliability import GatewayError, call, execution_scope
+from research_core.workflow.executor import Superseded
 from server import demo
 from server.repositories import job_repository as jobs
 from server.repositories import mysql_repository as db
@@ -145,7 +145,7 @@ def exercise_crash(user, project):
     child_code = """
 from server.services.project_factory import open_project
 from server import demo
-from orchestra.services.project_service import Project
+from research_core.services.project_service import Project
 import asyncio,sys,time
 user, project, lease, task = sys.argv[1:]
 p=open_project(user,project,provider='demo',lease=lease)

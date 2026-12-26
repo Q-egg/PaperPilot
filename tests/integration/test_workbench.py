@@ -13,10 +13,10 @@ from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 
 from benchmarks.offline import MODEL, Offline, prepare
-from orchestra.common.hash_utils import digest
-from orchestra.runtime.reliability import GatewayError, call, execution_scope
-from orchestra.services.project_service import Project
-from orchestra.workflow import Settings
+from research_core.common.hash_utils import digest
+from research_core.runtime.reliability import GatewayError, call, execution_scope
+from research_core.services.project_service import Project
+from research_core.workflow import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -298,7 +298,7 @@ class WorkbenchTests(unittest.TestCase):
                 time.sleep(.01)
             return {"sections": {"method": "Method"}}
 
-        with Offline("supplied", latency=0).providers(), patch("orchestra.agents.outline_agent.OutlineAgent.run", side_effect=wait):
+        with Offline("supplied", latency=0).providers(), patch("research_core.agents.outline_agent.OutlineAgent.run", side_effect=wait):
             self.launch()
             self.item("text_area", "研究思路").set_value("Idea")
             self.item("text_area", "实验记录").set_value("Accuracy 91%")

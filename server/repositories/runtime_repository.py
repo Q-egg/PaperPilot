@@ -8,7 +8,7 @@ from threading import Lock
 
 from pymysql.cursors import Cursor
 
-from orchestra.common.file_utils import try_lock
+from research_core.common.file_utils import try_lock
 from server.config import settings
 from server.repositories.mysql_repository import transaction
 

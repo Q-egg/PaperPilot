@@ -7,14 +7,14 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from benchmarks.offline import MODEL, QUERY, Offline, prepare
-from orchestra.agents.literature_agent import LiteratureAgent
-from orchestra.config.settings import Settings
-from orchestra.mcp.mcp_client import MCPClient
-from orchestra.mcp.mcp_server import TOOLS
-from orchestra.mcp.permissions import CAPABILITIES, LOCAL_SEARCH, PUBLIC_SEARCH
-from orchestra.runtime.reliability import GatewayError
-from orchestra.services import Project
-from orchestra.workflow.node_specs import NODE_SPECS
+from research_core.agents.literature_agent import LiteratureAgent
+from research_core.config.settings import Settings
+from research_core.mcp.mcp_client import MCPClient
+from research_core.mcp.mcp_server import TOOLS
+from research_core.mcp.permissions import CAPABILITIES, LOCAL_SEARCH, PUBLIC_SEARCH
+from research_core.runtime.reliability import GatewayError
+from research_core.services import Project
+from research_core.workflow.node_specs import NODE_SPECS
 
 
 class SearchRoutingTests(unittest.IsolatedAsyncioTestCase):
@@ -96,7 +96,7 @@ class SearchRoutingTests(unittest.IsolatedAsyncioTestCase):
     async def test_empty_outline_never_sends_fallback_goal(self):
         self.ctx.results["outline"]["queries"] = []
         with patch(
-            "orchestra.literature.paper_search_service.FreePaperSearch.search",
+            "research_core.literature.paper_search_service.FreePaperSearch.search",
             side_effect=AssertionError("private query escaped"),
         ):
             result = await LiteratureAgent().search(self.ctx)
@@ -110,7 +110,7 @@ class SearchRoutingTests(unittest.IsolatedAsyncioTestCase):
         data = project.from_folder(materials, language="en", online_search=True)
         with Offline("wrong_reference", latency=0).providers():
             with patch(
-                "orchestra.literature.paper_search_service.FreePaperSearch.search", return_value=[]
+                "research_core.literature.paper_search_service.FreePaperSearch.search", return_value=[]
             ) as online:
                 state = await project.run("repair", data)
         self.assertEqual(state["status"], "completed", state["reason"])
@@ -172,7 +172,7 @@ class SearchRoutingTests(unittest.IsolatedAsyncioTestCase):
         with (
             Offline("supplied", latency=0).providers(),
             patch(
-                "orchestra.literature.paper_search_service.FreePaperSearch.search", return_value=[]
+                "research_core.literature.paper_search_service.FreePaperSearch.search", return_value=[]
             ) as online,
         ):
             project.workflow.supervisor.available = lambda tool: tool != PUBLIC_SEARCH

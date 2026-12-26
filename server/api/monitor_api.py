@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from orchestra.runtime.reliability import dashboard
+from research_core.runtime.reliability import dashboard
 
 from .access_api import Who
 

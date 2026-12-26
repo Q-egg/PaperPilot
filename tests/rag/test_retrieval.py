@@ -7,13 +7,13 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from orchestra.literature.deduplicator import group_records, same_work
-from orchestra.literature.http_client import LiteratureHTTP, SearchError
-from orchestra.literature.metadata_resolver import MetadataResolver
-from orchestra.literature.models import SearchHit
-from orchestra.literature.paper_search_service import FreePaperSearch, candidate, search_papers
-from orchestra.literature.providers import DBLP, Arxiv, OpenAlex
-from orchestra.manuscript.bibliography import bibliography
+from research_core.literature.deduplicator import group_records, same_work
+from research_core.literature.http_client import LiteratureHTTP, SearchError
+from research_core.literature.metadata_resolver import MetadataResolver
+from research_core.literature.models import SearchHit
+from research_core.literature.paper_search_service import FreePaperSearch, candidate, search_papers
+from research_core.literature.providers import DBLP, Arxiv, OpenAlex
+from research_core.manuscript.bibliography import bibliography
 
 ATOM = b"""<feed xmlns="http://www.w3.org/2005/Atom">
   <entry><id>http://arxiv.org/abs/1706.03762v7</id><title>Attention Is All You Need</title>

@@ -5,7 +5,7 @@
 ## 05 建立论文库并核对论点
 
 ```python
-from orchestra.rag.evidence_library import EvidenceLibrary
+from research_core.rag.evidence_library import EvidenceLibrary
 
 library = EvidenceLibrary(root, user, project)
 metadata = library.index_pdf("paper.pdf", doc_id="Li2024", title="Sparse routing",
@@ -26,7 +26,7 @@ audit = library.audit(sections, citations)
 ## 06 查看、修正与删除记忆
 
 ```python
-from orchestra.memory import MemoryStore
+from research_core.memory import MemoryStore
 
 memory = MemoryStore(root, user, project)
 entry = memory.remember("只使用验证集选型", "experiment.md", source_version="v1")
@@ -45,7 +45,7 @@ memory.delete(entry["key"])
 ## 07 只修改出错段落
 
 ```python
-from orchestra.agents.fact_check_agent import FactCheckAgent
+from research_core.agents.fact_check_agent import FactCheckAgent
 
 agent = FactCheckAgent(library, max_revisions=2, approvals=())
 figures = [{"name": "accuracy.png", "caption": "Validation accuracy",

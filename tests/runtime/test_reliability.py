@@ -16,7 +16,7 @@ from unittest.mock import Mock, patch
 
 import requests
 
-from orchestra.runtime.reliability import (
+from research_core.runtime.reliability import (
     Charge,
     ContextExecutor,
     GatewayError,
@@ -122,7 +122,7 @@ class AdmissionTests(RuntimeCase):
             backoff.set()
             self.assertTrue(resume.wait(4))
 
-        with self.scope(), patch("orchestra.runtime.reliability.pause", side_effect=wait), ContextExecutor(1) as pool:
+        with self.scope(), patch("research_core.runtime.reliability.pause", side_effect=wait), ContextExecutor(1) as pool:
             future = pool.submit(call, "model", "api", "chat", lambda: check_http(transport()))
             try:
                 self.assertTrue(backoff.wait(3))
@@ -212,7 +212,7 @@ class AdmissionTests(RuntimeCase):
         self.configure(user_rpm=1, rpm=3, queue=0)
         script = """
 import sys
-from orchestra.runtime.reliability import call,execution_scope
+from research_core.runtime.reliability import call,execution_scope
 with execution_scope(sys.argv[1],"task","alice","study","write"):
     call("model","provider","chat",lambda: 1,estimated_cost=.05,tokens=10)
 """
@@ -374,8 +374,8 @@ class MutationTests(RuntimeCase):
     def test_durable_receipt_recovers_after_crash_before_commit_marker(self):
         script = """
 import os,sys
-from orchestra.runtime import receipts
-from orchestra.runtime.reliability import call,execution_scope
+from research_core.runtime import receipts
+from research_core.runtime.reliability import call,execution_scope
 save = receipts.atomic_json
 def crash(path, data):
     save(path, data)
@@ -400,7 +400,7 @@ with execution_scope(sys.argv[1],"task","alice","study","write"):
         create.assert_not_called()
 
     def test_valid_receipt_of_live_worker_is_never_overrideable(self):
-        from orchestra.common.file_utils import atomic_json
+        from research_core.common.file_utils import atomic_json
         stored, release = Event(), Event()
 
         def pause_after_persist(path, data):
@@ -408,7 +408,7 @@ with execution_scope(sys.argv[1],"task","alice","study","write"):
             stored.set()
             release.wait(3)
 
-        with self.scope(), patch("orchestra.runtime.receipts.atomic_json", pause_after_persist), ContextExecutor(1) as pool:
+        with self.scope(), patch("research_core.runtime.receipts.atomic_json", pause_after_persist), ContextExecutor(1) as pool:
             future = pool.submit(call, "image", "provider", "generate", lambda: "live", write_key="fig")
             try:
                 self.assertTrue(stored.wait(2))
@@ -446,7 +446,7 @@ with execution_scope(sys.argv[1],"task","alice","study","write"):
     def test_process_killed_after_dispatch_requires_reconciliation(self):
         script = """
 import os,sys
-from orchestra.runtime.reliability import call,execution_scope
+from research_core.runtime.reliability import call,execution_scope
 with execution_scope(sys.argv[1],"task","alice","study","write"):
     call("image","provider","generate",lambda: os._exit(35),write_key="fig")
 """

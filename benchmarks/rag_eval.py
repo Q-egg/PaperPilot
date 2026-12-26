@@ -113,7 +113,7 @@ def evaluate(library, questions, docs, rounds):
 
 
 def run(root):
-    from orchestra.rag.evidence_library import EvidenceLibrary
+    from research_core.rag.evidence_library import EvidenceLibrary
 
     docs, questions, summary = load_dataset()
     # Sorting by a digest separates document order from topic and gold label order.

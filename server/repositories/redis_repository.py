@@ -5,9 +5,9 @@ from functools import lru_cache
 
 from redis import Redis, RedisError, WatchError
 
-from orchestra.common.hash_utils import scope_digest as scope_id
-from orchestra.memory.short_term_memory import SessionMemory
-from orchestra.runtime.reliability import degrade
+from research_core.common.hash_utils import scope_digest as scope_id
+from research_core.memory.short_term_memory import SessionMemory
+from research_core.runtime.reliability import degrade
 from server.config import settings
 
 from .mysql_repository import dumps

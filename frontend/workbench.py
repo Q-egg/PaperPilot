@@ -24,14 +24,14 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 
-from orchestra.common.file_utils import try_lock
-from orchestra.common.hash_utils import digest
-from orchestra.llm.model_config import configuration_errors
-from orchestra.llm.providers.qwen_image import normalize_png
-from orchestra.manuscript import validate_fragment
-from orchestra.prompts.system_prompt import PROMPT_LIMITS
-from orchestra.runtime.reliability import GatewayError, dashboard, resolve_write
-from orchestra.services.project_service import (
+from research_core.common.file_utils import try_lock
+from research_core.common.hash_utils import digest
+from research_core.llm.model_config import configuration_errors
+from research_core.llm.providers.qwen_image import normalize_png
+from research_core.manuscript import validate_fragment
+from research_core.prompts.system_prompt import PROMPT_LIMITS
+from research_core.runtime.reliability import GatewayError, dashboard, resolve_write
+from research_core.services.project_service import (
     DEFAULT_ROOT,
     GATES,
     LABELS,
@@ -40,7 +40,7 @@ from orchestra.services.project_service import (
     delivery,
     report_text,
 )
-from orchestra.workflow.checkpoint import Checkpoint
+from research_core.workflow.checkpoint import Checkpoint
 
 _PAGES = ("新建任务", "任务与审批", "文献与记忆", "运行看板", "科研助手")
 _NAMES = {"outline": "大纲", "plot": "绘图", "search": "检索", "write": "写作", "review": "核查",
@@ -796,7 +796,7 @@ def _task(project, prefix, tasks):
 
 
 def _assistant(project, prefix, tasks):
-    from orchestra.agents.intent_agent import LABELS as INTENTS
+    from research_core.agents.intent_agent import LABELS as INTENTS
 
     st.header("科研助手")
     st.caption("先查看任务类型和改写后的要求，再决定是否执行。会话保留最近 8 轮，24 小时无新消息后失效。")

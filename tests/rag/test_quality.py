@@ -8,9 +8,9 @@ from unittest.mock import Mock, patch
 
 import pymupdf
 
-from orchestra.agents.fact_check_agent import FactCheckAgent
-from orchestra.memory import ContextOverflow, MemoryStore
-from orchestra.rag.evidence_library import EvidenceLibrary
+from research_core.agents.fact_check_agent import FactCheckAgent
+from research_core.memory import ContextOverflow, MemoryStore
+from research_core.rag.evidence_library import EvidenceLibrary
 
 QUOTE = "Sparse routing reached 92% accuracy."
 CLAIM = r"Sparse routing reached 92\% accuracy"

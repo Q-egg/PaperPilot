@@ -3,10 +3,10 @@ import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from orchestra.agents.agent_registry import AgentRegistry
-from orchestra.common.hash_utils import scope_digest as digest
-from orchestra.manuscript import FIELDS
-from orchestra.runtime.reliability import call
+from research_core.agents.agent_registry import AgentRegistry
+from research_core.common.hash_utils import scope_digest as digest
+from research_core.manuscript import FIELDS
+from research_core.runtime.reliability import call
 from server.repositories.library_repository import MySQLLibrary
 from server.repositories.mysql_repository import transaction
 

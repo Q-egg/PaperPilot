@@ -20,10 +20,10 @@ from unittest.mock import patch
 import requests
 from PIL import Image
 
-from orchestra.literature.http_client import LiteratureHTTP, SearchError
-from orchestra.llm.providers.deepseek import chat, get_deepseek_client
-from orchestra.llm.providers.qwen_image import generate_image_with_qwen
-from orchestra.runtime.reliability import (
+from research_core.literature.http_client import LiteratureHTTP, SearchError
+from research_core.llm.providers.deepseek import chat, get_deepseek_client
+from research_core.llm.providers.qwen_image import generate_image_with_qwen
+from research_core.runtime.reliability import (
     ContextExecutor,
     GatewayError,
     call,
@@ -255,7 +255,7 @@ class ProviderTests(ProductionCase):
 
         failure = SimpleNamespace(status_code=503, headers={})
         success = SimpleNamespace(status_code=200, headers={}, json=lambda: ["public"])
-        with patch.dict("orchestra.literature.http_client.INTERVALS", {"arxiv": 0}), patch(
+        with patch.dict("research_core.literature.http_client.INTERVALS", {"arxiv": 0}), patch(
             "requests.get", side_effect=[failure, failure, success, failure, failure, failure],
         ) as remote:
             with self.scope(), ContextExecutor(4) as pool:
@@ -325,8 +325,8 @@ class TraceTests(ProductionCase):
         self.assertEqual(self.detail()["tokens"], 15)
 
     def test_real_workflow_links_failed_node_to_retries_and_delivery(self):
-        from orchestra.config.settings import Settings
-        from orchestra.services.project_service import Project
+        from research_core.config.settings import Settings
+        from research_core.services.project_service import Project
 
         self.configure("bearer")
         project = Project(self.root, "private-user", "private-project", settings=Settings(model="writer"))
@@ -355,15 +355,15 @@ class TraceTests(ProductionCase):
     @unittest.skipUnless(shutil.which("pdflatex") and shutil.which("bibtex"), "requires TeX")
     def test_real_workflow_finishes_with_unavailable_collector(self):
         from benchmarks.offline import MODEL, Offline, prepare
-        from orchestra.config.settings import Settings
-        from orchestra.services.project_service import Project
+        from research_core.config.settings import Settings
+        from research_core.services.project_service import Project
 
         folder = self.root / "inputs"
         prepare(folder, "supplied")
         project = Project(self.root, "private-user", "private-project", settings=Settings(model=MODEL))
         with Offline("supplied", latency=0).providers(), patch(
             "requests.post", side_effect=requests.ConnectionError("collector offline")
-        ), self.assertLogs("orchestra.runtime.telemetry", level="WARNING"):
+        ), self.assertLogs("research_core.runtime.telemetry", level="WARNING"):
             self.configure("bearer")
             inputs = project.from_folder(folder, language="en", online_search=True)
             state = asyncio.run(project.run("private-task", inputs))
@@ -394,7 +394,7 @@ class TraceTests(ProductionCase):
     def test_unavailable_collector_does_not_abort_writing(self):
         self.configure("bearer")
         with patch("requests.post", side_effect=requests.ConnectionError("private error")), \
-                self.assertLogs("orchestra.runtime.telemetry", level="WARNING") as logs:
+                self.assertLogs("research_core.runtime.telemetry", level="WARNING") as logs:
             self.outcome("failed")
             with self.scope():
                 self.assertEqual(call("model", "demo", "chat", lambda: "paper"), "paper")

@@ -14,7 +14,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from orchestra.figures.chart_renderer import render_chart
+from research_core.figures.chart_renderer import render_chart
 
 LOG = "Baseline accuracy: 82%\nRouter accuracy: 91%"
 CLAIM = "Sparse routing activates selected experts."

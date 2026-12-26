@@ -4,10 +4,10 @@ import time
 from contextlib import contextmanager
 from uuid import uuid4
 
-from orchestra.common.hash_utils import digest
-from orchestra.common.hash_utils import scope_digest as scope_id
-from orchestra.memory import MemoryStore
-from orchestra.memory.context_builder import _required
+from research_core.common.hash_utils import digest
+from research_core.common.hash_utils import scope_digest as scope_id
+from research_core.memory import MemoryStore
+from research_core.memory.context_builder import _required
 
 from .mysql_repository import scoped_lock, transaction
 

@@ -3,7 +3,7 @@ import json
 import unittest
 
 from benchmarks.chart_swaps import FIXTURE, evaluate
-from orchestra.agents.fact_check_agent import FactCheckAgent
+from research_core.agents.fact_check_agent import FactCheckAgent
 
 
 def conflicts(log, labels, metric, values):

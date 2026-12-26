@@ -6,10 +6,10 @@ from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
 
 from benchmarks.offline import MODEL, Offline, prepare
-from orchestra.config.settings import Settings
-from orchestra.memory import ContextOverflow, MemoryStore
-from orchestra.services.project_service import Project, delivery
-from orchestra.workflow import compile_node
+from research_core.config.settings import Settings
+from research_core.memory import ContextOverflow, MemoryStore
+from research_core.services.project_service import Project, delivery
+from research_core.workflow import compile_node
 
 
 class MemoryConsistencyTests(IsolatedAsyncioTestCase):
@@ -58,7 +58,7 @@ class MemoryConsistencyTests(IsolatedAsyncioTestCase):
             return result
 
         with Offline("supplied", latency=.001).providers():
-            with patch("orchestra.workflow.compile_node.compile_paper", side_effect=change):
+            with patch("research_core.workflow.compile_node.compile_paper", side_effect=change):
                 draft = await self.app.run("final", self.inputs())
             self.assertEqual(draft["status"], "draft")
             self.assertNotIn("compile", draft["results"])

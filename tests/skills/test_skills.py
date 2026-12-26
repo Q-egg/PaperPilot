@@ -7,12 +7,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from benchmarks.offline import MODEL, Offline, prepare
-from orchestra.agents.agent_registry import AgentRegistry
-from orchestra.agents.base_agent import ask_model
-from orchestra.config.settings import Settings
-from orchestra.memory import ContextOverflow, MemoryStore
-from orchestra.services import Project
-from orchestra.skills import SkillManager, SkillRegistry, load_skill
+from research_core.agents.agent_registry import AgentRegistry
+from research_core.agents.base_agent import ask_model
+from research_core.config.settings import Settings
+from research_core.memory import ContextOverflow, MemoryStore
+from research_core.services import Project
+from research_core.skills import SkillManager, SkillRegistry, load_skill
 
 
 class SkillTests(unittest.IsolatedAsyncioTestCase):
@@ -117,7 +117,7 @@ required_tools: [{tools}]
             },
         )
         with patch(
-            "orchestra.agents.base_agent.call_llm_with_text_prompt",
+            "research_core.agents.base_agent.call_llm_with_text_prompt",
             return_value={"parsed_response": {"title": "Example"}},
         ) as predict:
             result = ask_model(ctx, "outline", {}, skills=self.manager())

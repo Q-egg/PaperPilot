@@ -11,11 +11,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from benchmarks.offline import MODEL, Offline, prepare
-from orchestra.__main__ import main
-from orchestra.agents.intent_agent import rules
-from orchestra.config.settings import Settings
-from orchestra.memory.short_term_memory import SessionMemory
-from orchestra.services.project_service import Project
+from research_core.__main__ import main
+from research_core.agents.intent_agent import rules
+from research_core.config.settings import Settings
+from research_core.memory.short_term_memory import SessionMemory
+from research_core.services.project_service import Project
 
 
 def reply(obj):
@@ -49,7 +49,7 @@ class IntakeTests(unittest.TestCase):
         self.a = self.p.assistant("main")
 
     def model(self, replies):
-        api = self.enterContext(patch("orchestra.llm.providers.deepseek.get_deepseek_client"))
+        api = self.enterContext(patch("research_core.llm.providers.deepseek.get_deepseek_client"))
         send = api.return_value.chat.completions.create
         send.side_effect = replies
         return send
@@ -180,7 +180,7 @@ class IntakeTests(unittest.TestCase):
             asyncio.run(self.a.execute(turn["version"]))
 
     def test_rewrite_does_not_broaden_source_or_relax_strict_bound(self):
-        from orchestra.agents.rewrite_agent import _parse
+        from research_core.agents.rewrite_agent import _parse
         for original, prompt in [
             ("只对照附件", "只对照附件，同时核对实验记录。"),
             ("少于2500字", "起草论文，不超过2500字。"),

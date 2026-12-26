@@ -11,7 +11,7 @@ from urllib.parse import unquote
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from orchestra.common.hash_utils import scope_digest as digest
+from research_core.common.hash_utils import scope_digest as digest
 from server.config import settings
 from server.repositories import job_repository as jobs
 from server.repositories.redis_repository import redis_sessions

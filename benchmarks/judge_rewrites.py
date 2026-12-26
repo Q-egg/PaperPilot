@@ -72,10 +72,10 @@ def resolve(review, items, mapping):
 
 
 def live_judge(items):
-    from orchestra.agents.intent_agent import decode
-    from orchestra.llm.model_config import TEXT_MODEL
-    from orchestra.llm.providers.deepseek import structured_call
-    from orchestra.runtime.reliability import execution_scope, stats
+    from research_core.agents.intent_agent import decode
+    from research_core.llm.model_config import TEXT_MODEL
+    from research_core.llm.providers.deepseek import structured_call
+    from research_core.runtime.reliability import execution_scope, stats
 
     def parse(raw):
         obj = decode(raw)
