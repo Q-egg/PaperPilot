@@ -1,0 +1,86 @@
+[
+  {
+    "id": "h47",
+    "thread": "willow",
+    "text": "请以城市绿地对夏季地表温度的影响为题，写一篇完整的研究论文，从摘要写到结论，缺失的实测数据留空。",
+    "intent": "paper",
+    "section": ""
+  },
+  {
+    "id": "h83",
+    "thread": "willow",
+    "text": "先只改这篇的引言，开头聚焦老城区，最后点出研究空白。",
+    "intent": "section",
+    "section": "introduction"
+  },
+  {
+    "id": "h19",
+    "thread": "oak",
+    "text": "Find recent peer-reviewed studies comparing drip and sprinkler irrigation in wheat. Include the DOI for each.",
+    "intent": "search",
+    "section": ""
+  },
+  {
+    "id": "h62",
+    "thread": "pine",
+    "text": "请核对《Attention Is All You Need》的发表年份和会议名称。参考文献里写的 2018 年 ICML 对吗？",
+    "intent": "verify",
+    "section": ""
+  },
+  {
+    "id": "h34",
+    "thread": "maple",
+    "text": "Plot mean seedling height against day as a line chart. Days 1, 3, 5, 7 had means of 2, 4, 7, 9 cm.",
+    "intent": "plot",
+    "section": ""
+  },
+  {
+    "id": "h71",
+    "thread": "elm",
+    "text": "手头有一批湿地调查资料，能帮我处理一下吗？",
+    "intent": "clarify",
+    "section": ""
+  },
+  {
+    "id": "h26",
+    "thread": "birch",
+    "text": "Tighten this abstract without adding claims. “We tested two soil mixes. Seedlings grew faster in mix B.”",
+    "intent": "section",
+    "section": "abstract"
+  },
+  {
+    "id": "h52",
+    "thread": "cedar",
+    "text": "Draft a full review article on acoustic monitoring of birds, from abstract to conclusions, with references.",
+    "intent": "paper",
+    "section": ""
+  },
+  {
+    "id": "h93",
+    "thread": "fir",
+    "text": "帮我检索近五年用无人机估算森林冠层高度的实证研究，列出题名、作者和出处。",
+    "intent": "search",
+    "section": ""
+  },
+  {
+    "id": "h15",
+    "thread": "ash",
+    "text": "I have three papers about coastal erosion. Can you help me with them?",
+    "intent": "clarify",
+    "section": ""
+  },
+  {
+    "id": "h68",
+    "thread": "beech",
+    "text": "请把三个样地的物种丰富度画成柱状图，甲为 18 种、乙为 24 种、丙为 15 种，纵轴从零开始。",
+    "intent": "plot",
+    "section": ""
+  },
+  {
+    "id": "h39",
+    "thread": "larch",
+    "text": "Does the original BERT paper report a larger training corpus than GPT-1? Check both papers for evidence.",
+    "intent": "verify",
+    "section": ""
+  }
+]

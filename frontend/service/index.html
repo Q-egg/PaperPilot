@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PaperPilot · 科研工作台</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <section id="login">
+      <form id="connect" class="signin">
+        <div class="brand"><img alt="" src="/static/mark.svg" />PaperPilot</div>
+        <div class="illustration" aria-hidden="true"><img alt="" src="/static/paper.svg" /></div>
+        <h1>科研工作台</h1>
+        <p>从研究问题到可逐条核对的论文草稿。</p>
+        <label
+          >工作台令牌<input
+            type="password"
+            name="token"
+            autocomplete="current-password"
+            placeholder="PAPER_API_TOKEN"
+            required
+        /></label>
+        <button class="primary wide">进入工作台</button>
+        <p id="loginHint" class="hint">
+          也可以双击项目内的「打开科研工作台.command」，通过一次性链接登录。
+        </p>
+      </form>
+    </section>
+    <div id="workspace" hidden>
+      <aside>
+        <div class="brand"><img src="/static/mark.svg" alt="" />PaperPilot</div>
+        <button id="project" class="project"></button>
+        <nav id="nav"></nav>
+        <div class="navBottom">
+          <a href="/docs" target="_blank" rel="noopener">API 文档 ↗</a>
+          <div id="service"></div>
+          <button id="logout">退出登录</button>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <span id="breadcrumb"></span>
+          <div id="headerControls"></div>
+        </header>
+        <div id="view"></div>
+      </main>
+    </div>
+    <dialog id="switcher">
+      <form id="switch">
+        <h2>切换项目</h2>
+        <p>项目之间的任务、论文和记忆分别保存。输入新标识即可开始新项目。</p>
+        <label>项目标识<input type="text" name="project" maxlength="96" required /></label>
+        <div class="actions">
+          <button type="button" id="dismiss">取消</button><button class="primary">切换</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

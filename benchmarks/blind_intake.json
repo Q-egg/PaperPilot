@@ -1,0 +1,723 @@
+[
+  {
+    "id": "b001",
+    "text": "请逐字对照原文，看看第32页的“样方内未发现新芽”是不是《溪灯林地调查》里的直接引语，别润色。",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "第32页",
+      "样方内未发现新芽",
+      "溪灯林地调查",
+      "别润色"
+    ]
+  },
+  {
+    "id": "b002",
+    "text": "有人说铜雀桥行人计数项目是2017年启动的，能查证一下真假吗？别拿开源年份当启动年份。",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "铜雀桥",
+      "行人计数",
+      "2017年",
+      "别拿开源年份当启动年份"
+    ]
+  },
+  {
+    "id": "b003",
+    "text": "把云笺-7的双语标题纠错实验写成一篇会议短文吧。全文4页，没测的指标别编。",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "云笺-7",
+      "双语标题纠错",
+      "4页",
+      "没测的指标别编"
+    ]
+  },
+  {
+    "id": "b004",
+    "text": "我这篇讲松果巷共享书柜的稿子，开头的引言太绕了。帮我改成两段，别动后面。",
+    "intent": "section",
+    "section": "introduction",
+    "keep": [
+      "松果巷",
+      "共享书柜",
+      "两段",
+      "别动后面"
+    ]
+  },
+  {
+    "id": "b005",
+    "text": "No need to draft anything yet. Look up conference proceedings that mention both “LarchInk” and “page skew” in the title.",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "No need to draft",
+      "conference proceedings",
+      "LarchInk",
+      "page skew",
+      "in the title"
+    ]
+  },
+  {
+    "id": "b006",
+    "text": "想把折柳河的水深和流速放在一张散点图里，横轴是水深，别加拟合线。",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "折柳河",
+      "水深",
+      "流速",
+      "散点图",
+      "横轴是水深",
+      "别加拟合线"
+    ]
+  },
+  {
+    "id": "b007",
+    "text": "Plot the CinderRow germination rates for plots A, B and C as dots at 62%, 78% and 73%. Keep the y-axis at 0–100%.",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "CinderRow",
+      "germination rates",
+      "A, B and C",
+      "62%",
+      "78%",
+      "73%",
+      "0–100%"
+    ]
+  },
+  {
+    "id": "b008",
+    "text": "Can I get a first draft of the entire survey paper on ceramic reuse in the Nine Reeds district? No new fieldwork claims, please.",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "ceramic reuse",
+      "Nine Reeds",
+      "No new fieldwork claims"
+    ]
+  },
+  {
+    "id": "b009",
+    "text": "请检索同时讨论杉穗纸和再生纤维的期刊文章，限2018—2023年，排除学位论文。",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "杉穗纸",
+      "再生纤维",
+      "2018—2023年",
+      "排除学位论文"
+    ]
+  },
+  {
+    "id": "b010",
+    "text": "用青纸集的评测表生成一张混淆矩阵热力图，按行归一化，格子里显示百分比。",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "青纸集",
+      "混淆矩阵热力图",
+      "按行归一化",
+      "百分比"
+    ]
+  },
+  {
+    "id": "b011",
+    "text": "请只写一篇完整的逐浪湾研究论文，同时只给我参考文献清单，不能有正文。",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "只写一篇完整的逐浪湾研究论文",
+      "只给我参考文献清单",
+      "不能有正文"
+    ]
+  },
+  {
+    "id": "b012",
+    "text": "I'm after peer-reviewed studies that used the CoralSled drift archive after 2019. Exclude preprints.",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "peer-reviewed",
+      "CoralSled",
+      "after 2019",
+      "Exclude preprints"
+    ]
+  },
+  {
+    "id": "b013",
+    "text": "Find me sources in French or English about the Kestrel Plain footpath survey, ideally with open access.",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "French or English",
+      "Kestrel Plain",
+      "footpath survey",
+      "open access"
+    ]
+  },
+  {
+    "id": "b014",
+    "text": "I need a scatter plot for the Dawnbrick clay samples, density versus porosity. Colour by kiln and export as SVG.",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "scatter plot",
+      "Dawnbrick",
+      "density",
+      "porosity",
+      "Colour by kiln",
+      "SVG"
+    ]
+  },
+  {
+    "id": "b015",
+    "text": "最近有谁在做盐镜湾潮沟提取？给我搜几篇能下载全文的文章就好，先不用写综述。",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "盐镜湾",
+      "潮沟提取",
+      "能下载全文",
+      "先不用写综述"
+    ]
+  },
+  {
+    "id": "b016",
+    "text": "Please draft just the conclusion for the Mossquay ferry study. Mention the winter sampling gap without proposing new routes.",
+    "intent": "section",
+    "section": "conclusion",
+    "keep": [
+      "Mossquay",
+      "winter sampling gap",
+      "without proposing new routes"
+    ]
+  },
+  {
+    "id": "b017",
+    "text": "Could you rewrite the methods section in past tense? We ran KiteSort v1.3 on 240 scans and skipped the blank pages.",
+    "intent": "section",
+    "section": "method",
+    "keep": [
+      "past tense",
+      "KiteSort v1.3",
+      "240 scans",
+      "skipped the blank pages"
+    ]
+  },
+  {
+    "id": "b018",
+    "text": "The related work section reads like a list. Rewrite it around the contrast between manual indexing and LeafDial, keeping [7] and [11].",
+    "intent": "section",
+    "section": "related",
+    "keep": [
+      "manual indexing",
+      "LeafDial",
+      "[7]",
+      "[11]"
+    ]
+  },
+  {
+    "id": "b019",
+    "text": "先别只列提纲了。围绕青屿市公共自行车的跨区流动，直接写整篇研究报告，正文用英文。",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "青屿市",
+      "公共自行车",
+      "跨区流动",
+      "正文用英文"
+    ]
+  },
+  {
+    "id": "b020",
+    "text": "能画个箱线图比较一下风瓦村三处观测点的午间气温吗？黑白打印用，保留离群点。",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "风瓦村",
+      "三处观测点",
+      "午间气温",
+      "箱线图",
+      "黑白打印",
+      "保留离群点"
+    ]
+  },
+  {
+    "id": "b021",
+    "text": "把云沙站周一到周五的到站人数画成折线图，依次是32、45、41、58、60，纵轴从0开始。",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "云沙站",
+      "周一到周五",
+      "32、45、41、58、60",
+      "纵轴从0开始"
+    ]
+  },
+  {
+    "id": "b022",
+    "text": "题目叫《纸鸢港湿地鸟声的季节变化》。从摘要一直写到结论，先给我一版完整初稿，不要附录。",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "纸鸢港",
+      "湿地鸟声",
+      "季节变化",
+      "不要附录"
+    ]
+  },
+  {
+    "id": "b023",
+    "text": "帮我核对下《冬苇港年报》表4，文中说空载率是14.2%，这个数抄对了吗？",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "冬苇港年报",
+      "表4",
+      "空载率",
+      "14.2%"
+    ]
+  },
+  {
+    "id": "b024",
+    "text": "Does the 2022 Windbell Atlas really report a median wait of 9 minutes? Check whether I mixed up the mean and median.",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "2022",
+      "Windbell Atlas",
+      "9 minutes",
+      "mean",
+      "median"
+    ]
+  },
+  {
+    "id": "b025",
+    "text": "Use the second option for the ThistleQuay data, same settings as last time.",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "second option",
+      "ThistleQuay",
+      "same settings as last time"
+    ]
+  },
+  {
+    "id": "b026",
+    "text": "帮我找5篇用过星萝街区树冠数据的英文论文，2020年以前的不要。",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "5篇",
+      "星萝街区",
+      "树冠",
+      "英文论文",
+      "2020年以前的不要"
+    ]
+  },
+  {
+    "id": "b027",
+    "text": "Here's the topic for our lab meeting, “Rain shadows in Bellgrove”. Could you get something ready in English?",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "Rain shadows in Bellgrove",
+      "in English"
+    ]
+  },
+  {
+    "id": "b028",
+    "text": "The BrackenBell results need work. Could you sort that out without touching the raw data?",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "BrackenBell",
+      "without touching the raw data"
+    ]
+  },
+  {
+    "id": "b029",
+    "text": "Is the quote “no audible echo” actually on page 18 of the CloverVault field notes? Don't paraphrase it.",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "no audible echo",
+      "page 18",
+      "CloverVault",
+      "Don't paraphrase"
+    ]
+  },
+  {
+    "id": "b030",
+    "text": "Trim the abstract for our ReedMark punctuation paper to 120 words. Please keep the term “soft boundary” as is.",
+    "intent": "section",
+    "section": "abstract",
+    "keep": [
+      "ReedMark",
+      "punctuation",
+      "120 words",
+      "soft boundary"
+    ]
+  },
+  {
+    "id": "b031",
+    "text": "给棠雨园的样方数做个横向条形图吧，草地18，灌丛12，林地7。不要图例。",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "棠雨园",
+      "横向条形图",
+      "草地18",
+      "灌丛12",
+      "林地7",
+      "不要图例"
+    ]
+  },
+  {
+    "id": "b032",
+    "text": "槐序-2这篇，麻烦把实验部分改写一下。数据按7:2:1切分，随机种子是42，别写成五折交叉验证。",
+    "intent": "section",
+    "section": "experiments",
+    "keep": [
+      "槐序-2",
+      "7:2:1",
+      "42",
+      "别写成五折交叉验证"
+    ]
+  },
+  {
+    "id": "b033",
+    "text": "我手上有9篇关于浮叶塘的论文，有什么办法处理一下吗？",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "9篇",
+      "浮叶塘"
+    ]
+  },
+  {
+    "id": "b034",
+    "text": "I need a complete workshop manuscript about the OrrisBay tide logs. Compare the two gauges, but don't infer a long-term trend.",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "OrrisBay",
+      "tide logs",
+      "two gauges",
+      "don't infer a long-term trend"
+    ]
+  },
+  {
+    "id": "b035",
+    "text": "替我重写一下摘要，开头就说清楚月沼湖水位预测的误差从0.8米降到0.6米，别超过180字。",
+    "intent": "section",
+    "section": "abstract",
+    "keep": [
+      "月沼湖",
+      "水位预测",
+      "0.8米",
+      "0.6米",
+      "别超过180字"
+    ]
+  },
+  {
+    "id": "b036",
+    "text": "晨岭档案那个数不太对，还是按之前说的来一下，别改单位。",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "晨岭档案",
+      "别改单位"
+    ]
+  },
+  {
+    "id": "b037",
+    "text": "帮我起草一篇完整的中文论文，研究雾松谷步道的客流和降雨，用公开的逐日记录，控制在3500字以内。",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "雾松谷",
+      "客流",
+      "降雨",
+      "逐日记录",
+      "3500字以内"
+    ]
+  },
+  {
+    "id": "b038",
+    "text": "Turn our small study of caption timing in LumaShelf into a journal article, start to finish. Write in British English.",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "caption timing",
+      "LumaShelf",
+      "British English"
+    ]
+  },
+  {
+    "id": "b039",
+    "text": "给我做个和白藤站有关的东西，明天组会上用，最多一页。",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "白藤站",
+      "明天组会",
+      "最多一页"
+    ]
+  },
+  {
+    "id": "b040",
+    "text": "Could you draft a full paper on how the Tintleaf corpus handles dialect spelling? Keep it under 2,500 words and leave the results blank for now.",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "Tintleaf",
+      "dialect spelling",
+      "under 2,500 words",
+      "leave the results blank"
+    ]
+  },
+  {
+    "id": "b041",
+    "text": "想查查“檐下声景”这个术语最早出现在哪些文献里，列出题名和出处。",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "檐下声景",
+      "最早",
+      "题名",
+      "出处"
+    ]
+  },
+  {
+    "id": "b042",
+    "text": "有没有拿RillTag做古籍页码识别的公开论文？中英文各找3篇，附链接。",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "RillTag",
+      "古籍页码识别",
+      "中英文各找3篇",
+      "附链接"
+    ]
+  },
+  {
+    "id": "b043",
+    "text": "I need exactly one output for Oakveil. Give me only a graph and also only a written report with no figures.",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "exactly one output",
+      "Oakveil",
+      "only a graph",
+      "only a written report",
+      "no figures"
+    ]
+  },
+  {
+    "id": "b044",
+    "text": "方法那一节帮我写细些，蓝砚镇的街景每隔50米采样一次，行人和车牌都做了遮挡。",
+    "intent": "section",
+    "section": "method",
+    "keep": [
+      "蓝砚镇",
+      "街景",
+      "50米",
+      "行人",
+      "车牌",
+      "遮挡"
+    ]
+  },
+  {
+    "id": "b045",
+    "text": "Could you turn the FogHarbor timing table into a histogram with 5-second bins? Leave out missing values.",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "FogHarbor",
+      "histogram",
+      "5-second bins",
+      "Leave out missing values"
+    ]
+  },
+  {
+    "id": "b046",
+    "text": "For the introduction only, write a short opening on why the Amberfold sound archive needs time stamps. No equations.",
+    "intent": "section",
+    "section": "introduction",
+    "keep": [
+      "Amberfold",
+      "sound archive",
+      "time stamps",
+      "No equations"
+    ]
+  },
+  {
+    "id": "b047",
+    "text": "Can you pull together a reading list on low-light sign recognition at Fernbridge Station? Cap it at six papers.",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "low-light sign recognition",
+      "Fernbridge Station",
+      "six papers"
+    ]
+  },
+  {
+    "id": "b048",
+    "text": "Check the author order for “Roof Moss in Palehaven” against the publisher's record. I have T. Vale before R. Deen.",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "Roof Moss in Palehaven",
+      "T. Vale",
+      "R. Deen"
+    ]
+  },
+  {
+    "id": "b049",
+    "text": "只补一节相关工作，按年份梳理拾音舟语料库上的口音分类研究，不要按模型分组。",
+    "intent": "section",
+    "section": "related",
+    "keep": [
+      "拾音舟",
+      "口音分类",
+      "按年份",
+      "不要按模型分组"
+    ]
+  },
+  {
+    "id": "b050",
+    "text": "引用[16]真的支持“海棠岭的夜间温差缩小了2°C”吗？只判断证据够不够。",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "[16]",
+      "海棠岭",
+      "夜间温差",
+      "2°C",
+      "只判断证据够不够"
+    ]
+  },
+  {
+    "id": "b051",
+    "text": "Write up the whole BirchLoop bus delay study as a 6-page conference paper. The only data we used were open timetables.",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "BirchLoop",
+      "bus delay",
+      "6-page",
+      "open timetables"
+    ]
+  },
+  {
+    "id": "b052",
+    "text": "雾簇岛的那份材料，帮我弄成老师要的样子吧。",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "雾簇岛",
+      "老师要的样子"
+    ]
+  },
+  {
+    "id": "b053",
+    "text": "Would you verify that citation [8] refers to the 2020 edition of the FablePier manual and not the 2016 one?",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "[8]",
+      "2020",
+      "FablePier",
+      "not the 2016 one"
+    ]
+  },
+  {
+    "id": "b054",
+    "text": "Make a stacked bar chart from the Brightfen visitor counts by season and ticket type. Use counts, not percentages.",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "stacked bar chart",
+      "Brightfen",
+      "season",
+      "ticket type",
+      "not percentages"
+    ]
+  },
+  {
+    "id": "b055",
+    "text": "想投校刊，能把“露台菜园里的夜间光照”写成一篇小论文吗？我们观察了12个屋顶，连续8周。",
+    "intent": "paper",
+    "section": "",
+    "keep": [
+      "露台菜园",
+      "夜间光照",
+      "12个屋顶",
+      "8周"
+    ]
+  },
+  {
+    "id": "b056",
+    "text": "Can you help with my Wrenvale archive project? I'm stuck and the deadline is Friday.",
+    "intent": "clarify",
+    "section": "",
+    "keep": [
+      "Wrenvale",
+      "Friday"
+    ]
+  },
+  {
+    "id": "b057",
+    "text": "Track down papers on seed dispersal in Ternwick Park. Just the 4 most cited ones, with DOIs if available.",
+    "intent": "search",
+    "section": "",
+    "keep": [
+      "seed dispersal",
+      "Ternwick Park",
+      "4 most cited",
+      "DOIs"
+    ]
+  },
+  {
+    "id": "b058",
+    "text": "Draw a line graph of the PlumeBench scores across epochs 1 to 20. Don't smooth the curves or change the labels.",
+    "intent": "plot",
+    "section": "",
+    "keep": [
+      "line graph",
+      "PlumeBench",
+      "epochs 1 to 20",
+      "Don't smooth the curves or change the labels"
+    ]
+  },
+  {
+    "id": "b059",
+    "text": "这条参考文献是不是编出来的？林小汀，2021，《白茅滩沙纹图谱》，《河口观察》第9卷。",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "林小汀",
+      "2021",
+      "白茅滩沙纹图谱",
+      "河口观察",
+      "第9卷"
+    ]
+  },
+  {
+    "id": "b060",
+    "text": "Please fact-check this one sentence against the open Siltway census. All 37 surveyed bridges had cycle lanes.",
+    "intent": "verify",
+    "section": "",
+    "keep": [
+      "Siltway",
+      "All 37",
+      "cycle lanes"
+    ]
+  }
+]

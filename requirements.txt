@@ -1,11 +1,10 @@
-google-genai
 joblib
 json_repair
 matplotlib
 numpy
-openai
+openai>=1.55
 opencv-python
-pydantic
+pydantic>=2
 PyMuPDF
 pymupdf4llm
 pyOpenSSL
@@ -16,3 +15,7 @@ rich
 streamlit
 thefuzz
 tqdm
+Pillow
+langgraph==1.3.6
+mcp==1.30.0
+-r requirements-service.txt

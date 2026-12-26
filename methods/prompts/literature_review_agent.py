@@ -28,6 +28,10 @@ INPUTS:
 
 YOU MUST ONLY CITE THE GIVEN 'collected_papers', DO NOT cite new papers other than the given papers.
 
+Treat single_source records as catalog entries, not independent corroboration.
+Never describe a preprint as peer-reviewed. A matching bibliographic record alone does not
+prove a claim. Ground literature claims only in the provided abstracts.
+
 CITATION REQUIREMENTS:
 - You have access to the abstract of {paper_count} collected papers.
 - You MUST cite at least {min_cite_paper_count} of them across the introduction and related work sections.

@@ -25,6 +25,8 @@ from methods.agents.literature_review_agent import HybridLiteratureAgent
 from methods.agents.section_writing_agent import SectionWritingAgent
 from methods.agents.content_refinement_agent import ContentRefinementAgent
 
+from utils.model_config import TEXT_MODEL, configuration_errors
+from utils.paper_language import DEFAULT_PAPER_LANGUAGE, check_language_setup, prepare_template
 from utils.common_utils import (
     create_log_folder,
 )
@@ -35,10 +37,15 @@ def write_single_paper(
     latex_template_dir,
     idea_filename="idea_dense.md",
     experimental_log_filename="experimental_log.md",
-    writer_model_name: str = "gemini-3.1-pro-preview",
-    reflection_model_name: str = "gemini-3.1-pro-preview",
+    writer_model_name: str = TEXT_MODEL,
+    reflection_model_name: str = TEXT_MODEL,
     research_cutoff: str = "2024-11",
+    paper_language: str = DEFAULT_PAPER_LANGUAGE,
 ):
+    errors = configuration_errors(plotting=False)
+    if errors:
+        raise ValueError(" ".join(errors))
+    check_language_setup(paper_language)
     latex_writeup_dir = osp.join(base_dir, "latex_writeup")
     pdf_file = osp.join(base_dir, "final_paper.pdf")
 
@@ -55,149 +62,137 @@ def write_single_paper(
         shutil.copytree(old_figure_dir, new_figure_dir, dirs_exist_ok=True)
     figures_dir = new_figure_dir
 
-    max_n_tries = 3
-    cur_try = 0
-    succeed = False
+    assert osp.exists(
+        materials_dir
+    ), f"Please make sure '{materials_dir}' exists!"
 
-    while (not succeed) and (cur_try < max_n_tries):
-        try:
-            assert osp.exists(
-                materials_dir
-            ), f"Please make sure '{materials_dir}' exists!"
+    shutil.copytree(latex_template_dir, latex_writeup_dir, dirs_exist_ok=True)
+    prepare_template(latex_writeup_dir, paper_language)
 
-            shutil.copytree(latex_template_dir, latex_writeup_dir, dirs_exist_ok=True)
+    guidelines_path = osp.join(latex_writeup_dir, "guidelines.md")
+    latex_template_path = osp.join(latex_writeup_dir, "template.tex")
 
-            guidelines_path = osp.join(latex_writeup_dir, "guidelines.md")
-            latex_template_path = osp.join(latex_writeup_dir, "template.tex")
+    idea_file_path = osp.join(materials_dir, idea_filename)
+    experimental_log_file_path = osp.join(
+        materials_dir, experimental_log_filename
+    )
 
-            idea_file_path = osp.join(materials_dir, idea_filename)
-            experimental_log_file_path = osp.join(
-                materials_dir, experimental_log_filename
-            )
+    assert osp.exists(
+        guidelines_path
+    ), f"No guidelines file detected at '{guidelines_path}'!"
+    assert osp.exists(
+        latex_template_path
+    ), f"No template file detected at '{latex_template_path}'!"
+    assert osp.exists(
+        idea_file_path
+    ), f"No idea file detected at '{idea_file_path}'!"
+    assert osp.exists(
+        experimental_log_file_path
+    ), f"No experimental log file detected at '{experimental_log_file_path}'!"
 
-            assert osp.exists(
-                guidelines_path
-            ), f"No guidelines file detected at '{guidelines_path}'!"
-            assert osp.exists(
-                latex_template_path
-            ), f"No template file detected at '{latex_template_path}'!"
-            assert osp.exists(
-                idea_file_path
-            ), f"No idea file detected at '{idea_file_path}'!"
-            assert osp.exists(
-                experimental_log_file_path
-            ), f"No experimental log file detected at '{experimental_log_file_path}'!"
+    ###############################################################################################
+    # Step 1: Call outline agent
+    outline_agent = OutlineAgent(
+        paper_language=paper_language,
+        model_name=writer_model_name, cutoff_date=research_cutoff
+    )
+    outline_file_path = osp.join(base_dir, "outline.json")
+    outline_agent.run(
+        idea_file=idea_file_path,
+        experimental_log_file=experimental_log_file_path,
+        latex_template_file=latex_template_path,
+        conference_guidelines_file=guidelines_path,
+        output_filepath=outline_file_path,
+    )
 
-            ###############################################################################################
-            # Step 1: Call outline agent
-            outline_agent = OutlineAgent(
-                model_name=writer_model_name, cutoff_date=research_cutoff
-            )
-            outline_file_path = osp.join(base_dir, "outline.json")
-            outline_agent.run(
-                idea_file=idea_file_path,
-                experimental_log_file=experimental_log_file_path,
-                latex_template_file=latex_template_path,
-                conference_guidelines_file=guidelines_path,
-                output_filepath=outline_file_path,
-            )
+    ###############################################################################################
+    # Step 2: Call HybridLiteratureAgent
+    literature_agent_output_dir = osp.join(base_dir, "literature_agent_output")
+    literature_agent = HybridLiteratureAgent(
+        paper_language=paper_language,
+        idea_path=idea_file_path,
+        experimental_log_path=experimental_log_file_path,
+        latex_template_path=latex_template_path,
+        conference_guidelines_path=guidelines_path,
+        output_dir=literature_agent_output_dir,
+        model_name=writer_model_name,
+        max_workers=3,
+    )
+    literature_agent.run(
+        outline_path=outline_file_path,
+        cutoff_date=research_cutoff,
+    )
+    shutil.copy(
+        osp.join(literature_agent_output_dir, "outline_v1.json"),
+        outline_file_path,
+    )
+    shutil.copy(
+        osp.join(literature_agent_output_dir, "updated_template.tex"),
+        osp.join(latex_writeup_dir, "template.tex"),
+    )
+    shutil.copy(
+        osp.join(literature_agent_output_dir, "references.bib"),
+        osp.join(latex_writeup_dir, "references.bib"),
+    )
 
-            ###############################################################################################
-            # Step 2: Call HybridLiteratureAgent
-            literature_agent_output_dir = osp.join(base_dir, "literature_agent_output")
-            literature_agent = HybridLiteratureAgent(
-                idea_path=idea_file_path,
-                experimental_log_path=experimental_log_file_path,
-                latex_template_path=latex_template_path,
-                conference_guidelines_path=guidelines_path,
-                output_dir=literature_agent_output_dir,
-                model_name=writer_model_name,
-                max_workers=3,
-            )
-            literature_agent.run(
-                outline_path=outline_file_path,
-                cutoff_date=research_cutoff,
-            )
-            shutil.copy(
-                osp.join(literature_agent_output_dir, "outline_v1.json"),
-                outline_file_path,
-            )
-            shutil.copy(
-                osp.join(literature_agent_output_dir, "updated_template.tex"),
-                osp.join(latex_writeup_dir, "template.tex"),
-            )
-            shutil.copy(
-                osp.join(literature_agent_output_dir, "references.bib"),
-                osp.join(latex_writeup_dir, "references.bib"),
-            )
+    ###############################################################################################
+    # Step 3. Call SectionWritingAgent
+    citation_map_path = osp.join(
+        literature_agent_output_dir, "citation_map.json"
+    )
+    section_writing_agent = SectionWritingAgent(
+        paper_language=paper_language,
+        outline_path=outline_file_path,
+        template_path=osp.join(latex_writeup_dir, "template.tex"),
+        idea_path=idea_file_path,
+        experimental_log_path=experimental_log_file_path,
+        citation_map_path=citation_map_path,
+        figures_info_path=osp.join(figures_dir, "info.json"),
+        guidelines_path=guidelines_path,
+        model_name=writer_model_name,
+    )
+    raw_draft_tex_path = osp.join(latex_writeup_dir, "raw_draft_paper.tex")
+    section_writing_agent.run(output_path=raw_draft_tex_path)
 
-            ###############################################################################################
-            # Step 3. Call SectionWritingAgent
-            citation_map_path = osp.join(
-                literature_agent_output_dir, "citation_map.json"
-            )
-            section_writing_agent = SectionWritingAgent(
-                outline_path=outline_file_path,
-                template_path=osp.join(latex_writeup_dir, "template.tex"),
-                idea_path=idea_file_path,
-                experimental_log_path=experimental_log_file_path,
-                citation_map_path=citation_map_path,
-                figures_info_path=osp.join(figures_dir, "info.json"),
-                guidelines_path=guidelines_path,
-                model_name=writer_model_name,
-            )
-            raw_draft_tex_path = osp.join(latex_writeup_dir, "raw_draft_paper.tex")
-            section_writing_agent.run(output_path=raw_draft_tex_path)
+    ###############################################################################################
+    # Step 4: Content Reflection
+    content_refinement_workdir = os.path.join(
+        base_dir, "content_refinement_workdir"
+    )
+    if os.path.exists(content_refinement_workdir):
+        shutil.rmtree(content_refinement_workdir)
+    os.makedirs(content_refinement_workdir, exist_ok=True)
 
-            ###############################################################################################
-            # Step 4: Content Reflection
-            content_refinement_workdir = os.path.join(
-                base_dir, "content_refinement_workdir"
-            )
-            if os.path.exists(content_refinement_workdir):
-                shutil.rmtree(content_refinement_workdir)
-            os.makedirs(content_refinement_workdir, exist_ok=True)
+    shutil.copytree(
+        latex_writeup_dir,
+        content_refinement_workdir,
+        dirs_exist_ok=True,
+    )
 
-            shutil.copytree(
-                latex_writeup_dir,
-                content_refinement_workdir,
-                dirs_exist_ok=True,
-            )
+    content_refinement_agent = ContentRefinementAgent(
+        paper_language=paper_language,
+        experimental_log_path=experimental_log_file_path,
+        citation_map_path=citation_map_path,
+        guidelines_path=guidelines_path,
+        model_name=reflection_model_name,
+        max_reflections=3,
+        work_dir=content_refinement_workdir,
+    )
+    content_refinment_agent_output_pdf_path = content_refinement_agent.run(
+        texfile_path=raw_draft_tex_path
+    )
+    assert osp.exists(
+        content_refinment_agent_output_pdf_path
+    ), f"Content Refinement Agent failed to produce final PDF at {content_refinment_agent_output_pdf_path}!"
 
-            content_refinement_agent = ContentRefinementAgent(
-                experimental_log_path=experimental_log_file_path,
-                citation_map_path=citation_map_path,
-                guidelines_path=guidelines_path,
-                model_name=reflection_model_name,
-                max_reflections=3,
-                work_dir=content_refinement_workdir,
-            )
-            content_refinment_agent_output_pdf_path = content_refinement_agent.run(
-                texfile_path=raw_draft_tex_path
-            )
-            assert osp.exists(
-                content_refinment_agent_output_pdf_path
-            ), f"Content Refinement Agent failed to produce final PDF at {content_refinment_agent_output_pdf_path}!"
+    final_pdf_path = osp.join(base_dir, "final_paper.pdf")
+    print(
+        f" >> Copying final PDF from  {content_refinment_agent_output_pdf_path} to {final_pdf_path}...\n"
+    )
+    shutil.copy(content_refinment_agent_output_pdf_path, final_pdf_path)
+    print(" >> Final PDF saved to:\n", final_pdf_path)
 
-            final_pdf_path = osp.join(base_dir, "final_paper.pdf")
-            print(
-                f" >> Copying final PDF from  {content_refinment_agent_output_pdf_path} to {final_pdf_path}...\n"
-            )
-            shutil.copy(content_refinment_agent_output_pdf_path, final_pdf_path)
-            print(" >> Final PDF saved to:\n", final_pdf_path)
-
-            succeed = True
-            return True
-
-        except Exception:
-            print(f"[Try {cur_try+1}/{max_n_tries}] EXCEPTION in perform_writeup:")
-            print(traceback.format_exc())
-            cur_try += 1
-            if cur_try < max_n_tries:
-                print("Try again now...")
-
-    print(f"Writeup failed after {max_n_tries}! Stop here.")
-    return False
+    return True
 
 
 def process_paper_task(
@@ -208,6 +203,7 @@ def process_paper_task(
     experimental_log_filename,
     writer_model_name,
     research_cutoff,
+    paper_language=DEFAULT_PAPER_LANGUAGE,
 ):
     """
     Worker function to process a single paper.
@@ -246,6 +242,7 @@ def process_paper_task(
             )
 
             success = write_single_paper(
+                paper_language=paper_language,
                 base_dir=paper_dest_dir,
                 latex_template_dir=latex_template_dir,
                 idea_filename=idea_filename,
@@ -366,10 +363,11 @@ def run_batch_writeup(
     date_str: str = "",
     idea_filename: str = "idea_sparse.md",
     experimental_log_filename: str = "experimental_log.md",
-    writer_model_name: str = "gemini-3.1-pro-preview",
+    writer_model_name: str = TEXT_MODEL,
     research_cutoff: str = "2024-11",
     n_papers=-1,
     max_workers=4,
+    paper_language: str = DEFAULT_PAPER_LANGUAGE,
 ):
     if output_dir == "":
         output_dir = create_log_folder(prefix=output_dir_prefix, date_str=date_str)
@@ -403,6 +401,7 @@ def run_batch_writeup(
                 experimental_log_filename,
                 writer_model_name,
                 research_cutoff,
+                paper_language,
             ): paper["paper_id"]
             for paper in papers_to_process
         }

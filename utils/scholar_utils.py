@@ -12,89 +12,40 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import warnings
-import os
-import requests
-import time
-from typing import List, Dict, Union, Optional
-from thefuzz import fuzz  # type: ignore
-import datetime
+"""Semantic Scholar verification, independent of candidate discovery and generation."""
+import re
 
-from dotenv import load_dotenv  # type: ignore
+from thefuzz import fuzz
 
-cur_dir = os.path.dirname(os.path.realpath(__file__))
-load_dotenv(os.path.join(cur_dir, "../.env"))
-S2_API_KEY = os.environ.get("SEMANTIC_SCHOLAR_API_KEY")
-print(f"Semantic Scholar API key: {'Set' if S2_API_KEY else 'Not Set'}")
+from utils.literature.records import before_cutoff, normalized_title
+from utils.literature.transport import LiteratureHTTP
+from utils.model_config import setting
+
+_URL = "https://api.semanticscholar.org/graph/v1/paper/search/match"
+_FIELDS = "paperId,title,authors,venue,year,abstract,citationCount,journal,publicationDate,externalIds,url"
 
 
-# --- SEMANTIC SCHOLAR UTILS ---
-
-
-def s2_title_search(
-    title_query: str, year_hint: int = None, cutoff_date: str = None
-) -> Optional[Dict]:
-    headers = {"X-API-KEY": S2_API_KEY} if S2_API_KEY else {}
-
-    def is_date_valid(p_date, p_year, cutoff_str):
-        if not cutoff_str:
-            return True
-        try:
-            c_year, c_month = map(int, cutoff_str.split("-"))
-            cutoff_dt = datetime.datetime(c_year, c_month, 1)
-            if p_date:
-                try:
-                    p_dt = datetime.datetime.strptime(p_date, "%Y-%m-%d")
-                    return p_dt < cutoff_dt
-                except ValueError:
-                    pass
-            if p_year:
-                if p_year < c_year:
-                    return True
-                if p_year == c_year and c_month > 1:
-                    return True
-                return False
-            return True
-        except Exception:
-            return True
-
-    try:
-        rsp = requests.get(
-            "https://api.semanticscholar.org/graph/v1/paper/search",
-            headers=headers,
-            params={
-                "query": title_query,
-                "limit": 3,
-                "fields": "title,authors,venue,year,abstract,citationCount,journal,publicationDate",
-            },
-            timeout=5,
-        )
-        if rsp.status_code != 200:
-            return None
-        results = rsp.json().get("data", [])
-        if not results:
-            return None
-
-        best_match = None
-        highest_ratio = 0
-
-        for r in results:
-            if not r.get("title"):
-                continue
-            if not is_date_valid(r.get("publicationDate"), r.get("year"), cutoff_date):
-                continue
-
-            ratio = fuzz.ratio(title_query.lower(), r["title"].lower())
-            if year_hint and r.get("year") == year_hint:
-                ratio += 10
-
-            if ratio > highest_ratio:
-                highest_ratio = ratio
-                best_match = r
-
-        if highest_ratio > 70:
-            return best_match
+def s2_title_search(title_query, year_hint=None, cutoff_date=None, *, api_key=None, http=None):
+    title = normalized_title(title_query)
+    if not title:
         return None
-    except Exception as e:
-        print(f"      ⚠️ S2 Error for '{title_query}': {e}")
-        return None
+    key = setting("SEMANTIC_SCHOLAR_API_KEY") if api_key is None else api_key
+    rows = (http or LiteratureHTTP()).fetch(
+        "s2", _URL, {"query": title_query, "fields": _FIELDS},
+        lambda response: response.json().get("data") or [],
+        headers={"x-api-key": key} if key else {}, missing_ok=True,
+    )
+    for row in rows:
+        if not row.get("paperId") or not row.get("title") or not before_cutoff(row, cutoff_date):
+            continue
+        other = normalized_title(row["title"])
+        # Near-identical titles can refer to different editions, model versions or years.
+        if re.findall(r"\d+", title) != re.findall(r"\d+", other):
+            continue
+        score = fuzz.ratio(title, other)
+        if title != other and (len(title) < 25 or score < 94):
+            continue
+        if year_hint and row.get("year") and abs(row["year"] - year_hint) > 1:
+            continue
+        return row
+    return None

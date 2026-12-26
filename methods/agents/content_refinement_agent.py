@@ -16,13 +16,13 @@ import os
 import traceback
 import json
 import shutil
-from google.genai import types  # type: ignore
+from utils.paper_language import DEFAULT_PAPER_LANGUAGE, language_instruction, manuscript_tex
+from utils.model_config import TEXT_MODEL
 
 from utils.pdf_utils import compile_latex, load_paper, pdf_to_grid_images
-from utils.gemini_utils import (
-    call_gemini_with_contents,
-    parse_gemini_json_latex_response,
-    call_gemini_with_images,
+from utils.llm_backend_utils import (
+    call_llm_with_images, call_llm_with_text_prompt, parse_revision,
+    parse_latex, validate_citations,
 )
 
 from autoraters.agent_review import perform_review_agentreview
@@ -38,9 +38,10 @@ class ContentRefinementAgent:
         experimental_log_path: str,
         citation_map_path: str,
         guidelines_path: str,
-        model_name: str = "gemini-3.1-pro-preview",
+        model_name: str = TEXT_MODEL,
         max_reflections: int = 3,
         work_dir: str = "./paper_workspace",
+        paper_language: str = DEFAULT_PAPER_LANGUAGE,
     ):
         """
         Agent responsible for refining a paper by dynamically generating reviews
@@ -48,7 +49,8 @@ class ContentRefinementAgent:
         """
         self.model_name = model_name
         self.max_reflections = max_reflections
-        self.system_prompt = content_refinement_agent_system_prompt
+        self.paper_language = paper_language
+        self.system_prompt = content_refinement_agent_system_prompt + language_instruction(paper_language, manuscript=True)
         self.work_dir = work_dir
 
         os.makedirs(self.work_dir, exist_ok=True)
@@ -89,10 +91,11 @@ class ContentRefinementAgent:
 
             review = perform_review_agentreview(
                 text=paper_text,
+                paper_language=self.paper_language,
                 model_name=self.model_name,
             )
 
-            score = review.get("Overall", 0)
+            score = review["Overall"]
             print(f" >> [Reviewer] Score for {iteration_label}: {score}/10")
 
             version_name = "v0" if iteration_label == "initial" else iteration_label
@@ -100,13 +103,13 @@ class ContentRefinementAgent:
                 self.work_dir, "peer_reviews", f"review_{version_name}.json"
             )
             with open(review_path, "w", encoding="utf-8") as f:
-                json.dump(review, f, indent=4)
+                json.dump(review, f, indent=4, ensure_ascii=False)
 
             return review, float(score)
         except Exception as e:
             print(f" >> [Reviewer] Error generating review: {e}")
             traceback.print_exc()
-            return {"Error": str(e), "Overall": 0}, 0.0
+            raise RuntimeError("Peer review failed") from e
 
     def _get_formatting_review(self, pdf_path: str, iteration_label: str) -> dict:
         """Helper to call VLM for formatting feedback."""
@@ -162,9 +165,11 @@ Respond in JSON format with the following structure:
 ```
 """
             )
-            response_dict = call_gemini_with_images(
+            response_dict = call_llm_with_images(
                 prompt=prompt,
                 images=image_paths,
+                generation_configs={"system_instruction": language_instruction(self.paper_language)
+                                    + ' Keep the literal "None" for absent issues.'},
                 model_name=self.model_name,
             )
 
@@ -174,7 +179,7 @@ Respond in JSON format with the following structure:
         except Exception as e:
             print(f" >> [VLM] Error generating formatting review: {e}")
             traceback.print_exc()
-            return {"Error": str(e)}
+            raise RuntimeError("Layout review failed") from e
 
     def _extract_scores(self, review: dict) -> dict:
         """Extracts numerical scores from the review dictionary for comparison."""
@@ -216,6 +221,9 @@ Respond in JSON format with the following structure:
             "citations": self._read_file(self.citation_map_path),
         }
 
+        citation_map = json.loads(context_files["citations"])
+        validate_citations(self.current_tex, citation_map, require_citation=True)
+
         # --- STEP 0: Initial Compilation & Baseline Review ---
         print("\n=== Initial Baseline Review ===")
         initial_pdf_path = os.path.join(self.work_dir, "initial_draft.pdf")
@@ -225,18 +233,18 @@ Respond in JSON format with the following structure:
         ) as f:
             f.write(self.current_tex)
 
-        compile_latex(self.work_dir, initial_pdf_path, "initial_draft")
+        compile_latex(self.work_dir, initial_pdf_path, "initial_draft", paper_language=self.paper_language)
         print(f" >> Initial PDF saved to {initial_pdf_path}")
 
         if not os.path.exists(initial_pdf_path):
             print(" >> Error: Initial PDF failed to compile. Cannot review.")
-            return f" >> Error: Initial PDF '{initial_pdf_path}' failed to compile. Cannot review."
+            raise RuntimeError(f"Initial PDF failed to compile: {initial_pdf_path}")
 
         v0_screenshots_dir = os.path.join(
             self.work_dir, "pdf_screenshots", "content_refinement", "v0"
         )
         print(f" >> Generating snapshots for V0...")
-        pdf_to_grid_images(initial_pdf_path, v0_screenshots_dir)
+        review_images = pdf_to_grid_images(initial_pdf_path, v0_screenshots_dir)
 
         current_peer_review, self.current_score = self._get_peer_review(
             initial_pdf_path, "initial"
@@ -253,7 +261,7 @@ Respond in JSON format with the following structure:
             cur_pdf_path = os.path.join(self.work_dir, f"{cur_filename}.pdf")
 
             previous_log_str = (
-                json.dumps(self.worklogs, indent=4) if self.worklogs else "None"
+                json.dumps(self.worklogs, indent=4, ensure_ascii=False) if self.worklogs else "None"
             )
 
             user_prompt_text = f"""
@@ -263,7 +271,7 @@ REFLECTION ITERATION {i+1}.
 {previous_log_str}
 
 --- CURRENT REVIEWER FEEDBACK (Score: {self.current_score}) ---
-{json.dumps(current_peer_review, indent=2)}
+{json.dumps(current_peer_review, indent=2, ensure_ascii=False)}
 
 --- CONFERENCE GUIDELINES ---
 {context_files['guidelines']}
@@ -283,31 +291,18 @@ INSTRUCTION:
 3. Output the JSON Worklog first, then the Full Revised LaTeX.
 """
 
-            valid_pdf_for_context = final_valid_pdf_path
-
-            with open(valid_pdf_for_context, "rb") as f:
-                pdf_bytes = f.read()
-
             print(" >> calling Refinement Agent...")
             try:
-                response_dict = call_gemini_with_contents(
-                    contents=[
-                        types.Part.from_bytes(
-                            data=pdf_bytes, mime_type="application/pdf"
-                        ),
-                        types.Part.from_text(text=user_prompt_text),
-                    ],
+                response_dict = call_llm_with_images(
+                    prompt=user_prompt_text,
+                    images=review_images,
                     generation_configs={"system_instruction": self.system_prompt},
                     model_name=self.model_name,
-                    result_parsing_func=parse_gemini_json_latex_response,
+                    result_parsing_func=parse_revision,
                 )
-
-                parsed = json.loads(response_dict["parsed_response"])
-
-                new_tex = parsed["latex"]
-                if not new_tex:
-                    print(" >> Error: No LaTeX generated.")
-                    break
+                parsed = response_dict["parsed_response"]
+                new_tex = manuscript_tex(parsed["latex"], self.paper_language)
+                validate_citations(new_tex, citation_map, require_citation=True)
 
                 with open(
                     os.path.join(self.work_dir, f"{cur_filename}.tex"),
@@ -317,7 +312,7 @@ INSTRUCTION:
                     f.write(new_tex)
 
                 print(" >> Compiling new draft...")
-                compile_latex(self.work_dir, cur_pdf_path, cur_filename)
+                compile_latex(self.work_dir, cur_pdf_path, cur_filename, paper_language=self.paper_language)
 
                 if not os.path.exists(cur_pdf_path):
                     print(" >> Compilation Failed. Retrying with previous version...")
@@ -329,7 +324,7 @@ INSTRUCTION:
                     self.work_dir, "pdf_screenshots", "content_refinement", f"v{i+1}"
                 )
                 print(f" >> Generating snapshots for v{i+1}...")
-                pdf_to_grid_images(cur_pdf_path, screenshots_dir)
+                candidate_images = pdf_to_grid_images(cur_pdf_path, screenshots_dir)
 
                 new_review, new_score = self._get_peer_review(cur_pdf_path, f"v{i+1}")
 
@@ -385,10 +380,11 @@ INSTRUCTION:
                     self.current_score = new_score
                     current_peer_review = new_review
                     final_valid_pdf_path = cur_pdf_path
+                    review_images = candidate_images
 
                     # Save Log and Continue loop
                     with open(worklog_save_path, "w", encoding="utf-8") as f:
-                        json.dump(self.worklogs, f, indent=4)
+                        json.dump(self.worklogs, f, indent=4, ensure_ascii=False)
 
                 # Case 2: Overall Decreased -> FAIL -> BREAK & REVERT
                 elif new_metrics["Overall"] < old_metrics["Overall"]:
@@ -401,7 +397,7 @@ INSTRUCTION:
 
                     # Save Log and Break
                     with open(worklog_save_path, "w", encoding="utf-8") as f:
-                        json.dump(self.worklogs, f, indent=4)
+                        json.dump(self.worklogs, f, indent=4, ensure_ascii=False)
                     break
 
                 # Case 3: Overall Same
@@ -417,7 +413,7 @@ INSTRUCTION:
 
                         # Save Log and Break
                         with open(worklog_save_path, "w", encoding="utf-8") as f:
-                            json.dump(self.worklogs, f, indent=4)
+                            json.dump(self.worklogs, f, indent=4, ensure_ascii=False)
                         break
                     else:
                         # Case 3a: Gain >= Drop -> ACCEPT & CONTINUE
@@ -432,10 +428,11 @@ INSTRUCTION:
                         self.current_score = new_score
                         current_peer_review = new_review
                         final_valid_pdf_path = cur_pdf_path
+                        review_images = candidate_images
 
                         # Save Log and Continue loop
                         with open(worklog_save_path, "w", encoding="utf-8") as f:
-                            json.dump(self.worklogs, f, indent=4)
+                            json.dump(self.worklogs, f, indent=4, ensure_ascii=False)
             except Exception as e:
                 print(f" >> Error during refinement loop: {e}")
                 traceback.print_exc()
@@ -494,14 +491,14 @@ INSTRUCTION:
                 print(" >> No critical formatting issues found. Breaking loop.")
                 break
 
-            print(" >> [VLM] Found formatting issues. Calling Gemini to fix...")
+            print(" >> [VLM] Found formatting issues. Calling DeepSeek to fix...")
 
             prompt = f"""You are a LaTeX formatting expert. Your task is to fix the formatting issues identified in the feedback below.
 You must STRICTLY follow the provided formatting guidelines.
 CRITICAL: You are ONLY allowed to make formatting, layout, and spacing adjustments. You MUST NOT change any content, text, claims, data, or citations in the paper unless explicitly allowed by the feedback.
 
 --- CURRENT FORMATTING FEEDBACK ---
-{json.dumps(formatting_review, indent=2)}
+{json.dumps(formatting_review, indent=2, ensure_ascii=False)}
 
 --- CONFERENCE GUIDELINES ---
 {self._read_file(self.guidelines_path)}
@@ -517,20 +514,14 @@ block.
 """
 
             try:
-                response_dict = call_gemini_with_contents(
-                    contents=[
-                        types.Part.from_text(text=prompt),
-                    ],
-                    model_name=self.model_name,
-                    result_parsing_func=lambda x: {"raw_response": x},
-                    check_parsed_response_not_none=False,
+                response_dict = call_llm_with_text_prompt(
+                    prompt, self.model_name, result_parsing_func=parse_latex,
+                    generation_configs={"system_instruction": language_instruction(
+                        self.paper_language, manuscript=True
+                    )},
                 )
-
-                raw_response = response_dict["raw_response"]
-                if "```latex" in raw_response:
-                    new_tex = raw_response.split("```latex")[1].split("```")[0].strip()
-                else:
-                    new_tex = raw_response.strip()
+                new_tex = manuscript_tex(response_dict["parsed_response"], self.paper_language)
+                validate_citations(new_tex, citation_map, require_citation=True)
 
                 candidate_tex_name = f"formatted_candidate_v{fmt_i+1}"
                 candidate_tex_path = os.path.join(
@@ -543,7 +534,7 @@ block.
                 with open(candidate_tex_path, "w", encoding="utf-8") as f:
                     f.write(new_tex)
 
-                compile_latex(self.work_dir, candidate_pdf_path, candidate_tex_name)
+                compile_latex(self.work_dir, candidate_pdf_path, candidate_tex_name, paper_language=self.paper_language)
 
                 if os.path.exists(candidate_pdf_path):
                     print(f" >> Formatting iteration {fmt_i+1} compiled successfully.")
@@ -569,7 +560,7 @@ block.
                     self.work_dir, "format_refinement_worklog.json"
                 )
                 with open(format_worklog_save_path, "w", encoding="utf-8") as f:
-                    json.dump(self.format_worklogs, f, indent=4)
+                    json.dump(self.format_worklogs, f, indent=4, ensure_ascii=False)
 
             except Exception as e:
                 print(f" >> Error during formatting iteration: {e}")
@@ -585,7 +576,7 @@ block.
         if os.path.exists(final_valid_pdf_path):
             shutil.copy(final_valid_pdf_path, final_pdf_output_path)
         else:
-            compile_latex(self.work_dir, final_pdf_output_path, "final_refined_paper")
+            compile_latex(self.work_dir, final_pdf_output_path, "final_refined_paper", paper_language=self.paper_language)
 
         print(
             f" >> Process Complete. Final Score: {self.current_score}, Final PDF at: {final_pdf_output_path}"

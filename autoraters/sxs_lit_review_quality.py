@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from utils.model_config import TEXT_MODEL
+
 import json
 import os
 import threading
@@ -26,54 +28,16 @@ FILE_LOCK = threading.Lock()
 
 
 def rate_sxs_lit_review(
-    paper1_text: str, paper2_text: str, model_name: str = "gemini-3.1-pro-preview"
+    paper1_text: str, paper2_text: str, model_name: str = TEXT_MODEL
 ):
-    max_retries = 5
-    cur_try = 0
-    succeed = False
-
     prompt = f"Paper 1:\n{paper1_text}\n\n---\n\nPaper 2:\n{paper2_text}\n\nTask: Compare the literature review quality of these two papers side by side."
 
-    while (not succeed) and cur_try < max_retries:
-        try:
-            if "gemini" in model_name:
-                response_dict = call_llm_with_text_prompt(
-                    prompt=prompt,
-                    model_name=model_name,
-                    generation_configs={
-                        "system_instruction": sxs_lit_review_quality_system_prompt,
-                        "temperature": 0.0,
-                    },
-                )
-                succeed = True
-                return (
-                    response_dict.get("parsed_response", response_dict)
-                    if isinstance(response_dict, dict)
-                    else response_dict
-                )
-            elif "gpt" in model_name:
-                response_dict = call_llm_with_text_prompt(
-                    prompt=prompt,
-                    model_name=model_name,
-                    generation_configs={
-                        "system_instruction": sxs_lit_review_quality_system_prompt,
-                    },
-                )
-                succeed = True
-                return (
-                    response_dict.get("parsed_response", response_dict)
-                    if isinstance(response_dict, dict)
-                    else response_dict
-                )
-
-        except Exception as e:
-            print(
-                f"Error processing SxS: {e}. Retrying [{cur_try + 1}/{max_retries}]...",
-                flush=True,
-            )
-            cur_try += 1
-
-    return {}
+    return call_llm_with_text_prompt(
+        prompt, model_name, generation_configs={
+            "system_instruction": sxs_lit_review_quality_system_prompt,
+            "temperature": 0.0,
+        },
+    )["parsed_response"]
 
 
 def _process_and_save_single_sxs(
@@ -183,7 +147,7 @@ def perform_sxs_lit_review_batch(
     exp1_name: str,
     exp2_name: str,
     output_folder: str = "./logs/sxs_lit_review_quality",
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = TEXT_MODEL,
 ):
     print(f"Starting Enhanced SxS Lit Review batch execution...", flush=True)
     print(f"Project 1: {project_folder_1} ({rel_path_1})", flush=True)

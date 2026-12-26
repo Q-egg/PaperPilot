@@ -1,0 +1,83 @@
+"""Small per-process pool. A transaction never spans a model request."""
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+from queue import LifoQueue, Empty, Full
+
+import pymysql
+from pymysql.cursors import DictCursor
+
+from .config import settings
+
+_pool = LifoQueue(maxsize=12)
+
+
+def dumps(value):
+    # Preserve section order. MySQL native JSON canonicalization can reorder object keys.
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
+def _connect():
+    cfg = settings()
+    return pymysql.connect(host=cfg.mysql_host, port=cfg.mysql_port, user=cfg.mysql_user,
+                           password=cfg.mysql_password, database="paper", charset="utf8mb4",
+                           cursorclass=DictCursor, autocommit=False, connect_timeout=4,
+                           read_timeout=20, write_timeout=20)
+
+
+@contextmanager
+def transaction():
+    pid = os.getpid()
+    try:
+        owner, connection = _pool.get_nowait()
+        if owner != pid:
+            connection = _connect()
+        else:
+            try:
+                connection.ping(reconnect=False)
+            except pymysql.Error:
+                connection = _connect()
+    except Empty:
+        connection = _connect()
+    try:
+        connection.begin()
+        with connection.cursor() as db:
+            yield db
+        connection.commit()
+    except BaseException:
+        try:
+            connection.rollback()
+        finally:
+            connection.close()
+        raise
+    else:
+        try:
+            _pool.put_nowait((pid, connection))
+        except Full:
+            connection.close()
+
+
+def migrate():
+    with transaction() as db:
+        for sql in Path(__file__).with_name("schema.sql").read_text().split(";"):
+            if sql.strip():
+                db.execute(sql)
+
+
+def one(query, params=()):
+    with transaction() as db:
+        db.execute(query, params)
+        return db.fetchone()
+
+
+def many(query, params=()):
+    with transaction() as db:
+        db.execute(query, params)
+        return db.fetchall()
+
+
+def scoped_lock(db, scope):
+    db.execute("SELECT scope FROM paper_scopes WHERE scope=%s FOR UPDATE", (scope,))
+    if not db.fetchone():
+        raise RuntimeError("Unregistered scope")

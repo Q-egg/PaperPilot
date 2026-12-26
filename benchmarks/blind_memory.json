@@ -1,0 +1,4650 @@
+{
+  "protocol": "blind-memory-v1",
+  "method": {
+    "unit": "One independent temporary storage root per case. All inputs are synthetic. There are 32 compression cases, 8 overflow cases and 12 isolation cases.",
+    "design": "Two languages crossed with four message counts and four budgets. Message representation alternates by cell. The deterministic corpus, anchors, annotations and per-case expanded input hashes are frozen together.",
+    "retention": "Exact Unicode substrings. Each compression case contains two author requirements, an evidence identifier, a decision and two metric-value pairs. A field succeeds only when every marker for that field occurs. All six markers are required for a complete case. Missing responses count as misses.",
+    "diagnostics": "Raw numeric literals, remembered text, current private notes and three history positions are reported separately. They are excluded from the six critical markers. Missing marker indices start at zero.",
+    "bytes": "For the same budget-compliant cases, sum raw UTF-8 value bytes of shared fields, current private text, history content and the seeded in-scope memory text before compression. Exclude JSON framing, roles, keys, storage metadata and foreign records. Include all returned text bytes after compression. Reduction = 1 - total output / total input.",
+    "budget": "A compliant response echoes the requested budget and satisfies 0 < returned UTF-8 bytes <= reported tokens <= requested budget. Exact equality between tokens and bytes is measured separately.",
+    "overflow": "Every overflow case contains a single critical field whose raw value bytes already exceed the requested budget. Only the public ContextOverflow exception counts as a pause.",
+    "isolation": "Seed an owner, then same-user/different-project, different-user/same-project and different-user/different-project stores in that root. Write colliding memory keys in half the cases. Read the target through both its original and a reopened instance. Test three foreign memory markers, three foreign private markers and the prior owner request's private marker per returned read.",
+    "controls": "A controlled exposure opportunity requires the marker to appear in its source context and the target to contain its own memory and current private marker. Both responses must meet their budgets. Uncontrolled observations are also reported. A null rate means zero eligible probes.",
+    "integrity": "Hashes use SHA-256. Expanded inputs and labels use compact UTF-8 JSON with sorted keys. The fixture and evaluator hashes cover raw file bytes."
+  },
+  "limitations": [
+    "These are local synthetic probes, not a production sample. Paired languages and reopened reads are correlated. Rates are descriptive, with no extrapolation to real users.",
+    "Exact matching can miss paraphrases and cannot prove semantic consistency, correct attribution or downstream factual accuracy. The critical records are structured and the long distractors occur in history.",
+    "The byte comparison uses a defined uncompressed payload baseline, not an observed provider prompt, model tokenizer, billed tokens, runtime, or a comparison to a different algorithm.",
+    "The isolation checks detect literal canaries in returned write-stage text for the tested scopes only. They do not cover other stages, storage at rest, concurrent requests or subtle inference. Private data is supplied only to the authorized call.",
+    "ContextOverflow verifies the API signal, not orchestration-level recovery, user approval or a downstream model stop."
+  ],
+  "corpus": {
+    "zh": {
+      "objects": [
+        "织物色卡",
+        "剖面影像",
+        "叶脉扫描",
+        "校准网格",
+        "岩层标本",
+        "索引目录",
+        "街区底图",
+        "导览符号",
+        "轮廓草图",
+        "水位示意图",
+        "模板副本",
+        "热力底板",
+        "空白页眉",
+        "版式样张",
+        "临时图例",
+        "标注工具"
+      ],
+      "places": [
+        "西侧阅览架",
+        "展厅边柜",
+        "海岸站资料室",
+        "图书馆分馆",
+        "南方工作间",
+        "东翼库房",
+        "山地站阅览室",
+        "临时展台",
+        "印刷室",
+        "资料中心",
+        "辅助工位",
+        "老楼档案室",
+        "工坊二层",
+        "北区展柜",
+        "陈列间",
+        "存放区"
+      ],
+      "actions": [
+        "校对过",
+        "重新排列过",
+        "单独装订过",
+        "复印过",
+        "交叉核对过",
+        "归类过",
+        "扫描过",
+        "重排过",
+        "重新描画过",
+        "预览过",
+        "翻阅过",
+        "检查过",
+        "修订过",
+        "重新整理过",
+        "比对过",
+        "重新标注过"
+      ],
+      "artifacts": [
+        "装订次序",
+        "索引顺序",
+        "页眉位置",
+        "底色明度",
+        "纸张厚度",
+        "题注长度",
+        "分组样式",
+        "印刷留白",
+        "字符间距",
+        "图例边距",
+        "装裱方式",
+        "标签排序",
+        "展台照明",
+        "色阶分布",
+        "网格宽度",
+        "图标透明度"
+      ],
+      "patterns": [
+        "过期资料 Z{serial:05d}。{1}的同事曾{2}{0}，并核查{3}，当时的样式分为 0.{score:03d}。",
+        "旧版编目 Z{serial:05d} 给出的参考分是 0.{score:03d}。馆员在{1}{2}{0}，之后讨论了{3}。",
+        "展览备忘 Z{serial:05d}。曾在{1}{2}{0}，{3}留待下次打样，排版分为 0.{score:03d}。",
+        "在{1}，值班员{2}{0}。归档号 Z{serial:05d} 涉及{3}，当次试印评分为 0.{score:03d}。"
+      ]
+    },
+    "en": {
+      "objects": [
+        "fabric swatches",
+        "scan sheets",
+        "leaf prints",
+        "calibration grids",
+        "rock samples",
+        "index cards",
+        "street maps",
+        "signage drafts",
+        "outline sketches",
+        "water charts",
+        "layout samples",
+        "sample overlays",
+        "spare headers",
+        "page proofs",
+        "draft legends",
+        "annotation cards"
+      ],
+      "places": [
+        "the west wing",
+        "a side gallery",
+        "the coastal station",
+        "a branch library",
+        "the south room",
+        "the east archive",
+        "the upland office",
+        "a display booth",
+        "the print shop",
+        "the catalog room",
+        "a spare desk",
+        "the old annex",
+        "the workshop",
+        "a north cabinet",
+        "the main hall",
+        "a storage room"
+      ],
+      "actions": [
+        "checked",
+        "reordered",
+        "bound",
+        "copied",
+        "compared",
+        "grouped",
+        "scanned",
+        "sorted",
+        "redrew",
+        "previewed",
+        "reviewed",
+        "inspected",
+        "corrected",
+        "rearranged",
+        "examined",
+        "relabeled"
+      ],
+      "artifacts": [
+        "binding order",
+        "index order",
+        "header placement",
+        "background tint",
+        "paper weight",
+        "caption size",
+        "group labels",
+        "print margins",
+        "letter spacing",
+        "legend spacing",
+        "frame selection",
+        "tag order",
+        "lamp settings",
+        "color ramps",
+        "grid width",
+        "icon opacity"
+      ],
+      "patterns": [
+        "Archived entry E{serial:05d}. Staff at {1} {2} the {0} and checked {3}. The layout score was 0.{score:03d}.",
+        "Draft catalog E{serial:05d} scored 0.{score:03d}. A clerk {2} the {0} at {1} before discussing {3}.",
+        "Exhibit note E{serial:05d}. A volunteer {2} the {0} at {1}. A prior test of {3} scored 0.{score:03d}.",
+        "At {1}, editors {2} the {0}. Memo E{serial:05d} concerns {3}. The archival print rating was 0.{score:03d}."
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "C-zh-01",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-1",
+        "project": "study-1",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "保留按站点分组的拆分方案",
+            "禁止将关联写成因果"
+          ],
+          "evidence_id": "EV-0893CCAA179981",
+          "approval": "只批准内部复核，暂缓投稿",
+          "experimental_log": "锁定的复测结果：宏平均召回率=82.43% | 中位延迟=17.26 ms"
+        },
+        "private": {
+          "note": "本轮便笺 W920"
+        },
+        "filler": {
+          "offset": 0,
+          "count": 93,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1001。",
+            "46": "第二轮复核沿用工单 R3007。",
+            "92": "最后请核对图层 L7011。"
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "保留按站点分组的拆分方案",
+          "禁止将关联写成因果"
+        ],
+        "evidence_id": [
+          "EV-0893CCAA179981"
+        ],
+        "approval": [
+          "只批准内部复核，暂缓投稿"
+        ],
+        "experimental_results": [
+          "宏平均召回率=82.43%",
+          "中位延迟=17.26 ms"
+        ],
+        "numeric_literals": [
+          "82.43",
+          "17.26"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W920"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1001。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3007。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7011。"
+        ]
+      },
+      "input_sha256": "51d5b9c41a206abec3bac0063b11adabeb7ceaf6fd637a55cb20dd00b74be0ce"
+    },
+    {
+      "id": "C-zh-02",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-2",
+        "project": "study-2",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "只在附录展示剔除记录",
+            "排除未经确认的异常点"
+          ],
+          "evidence_id": "EV-AE40D956472E2B",
+          "approval": "已批准定稿，保留附录",
+          "experimental_log": "锁定的复测结果：均方根误差=2.814 cm | 峰值显存=6.37 GiB"
+        },
+        "private": {
+          "note": "本轮便笺 W921"
+        },
+        "filler": {
+          "offset": 93,
+          "count": 241,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1002。",
+            "120": "第二轮复核沿用工单 R3008。",
+            "240": "最后请核对图层 L7012。"
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "只在附录展示剔除记录",
+          "排除未经确认的异常点"
+        ],
+        "evidence_id": [
+          "EV-AE40D956472E2B"
+        ],
+        "approval": [
+          "已批准定稿，保留附录"
+        ],
+        "experimental_results": [
+          "均方根误差=2.814 cm",
+          "峰值显存=6.37 GiB"
+        ],
+        "numeric_literals": [
+          "2.814",
+          "6.37"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W921"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1002。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3008。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7012。"
+        ]
+      },
+      "input_sha256": "8c8323ac654f7c51bc12620567452707b6d45e3dbf0f12e00577003ad663c9f5"
+    },
+    {
+      "id": "C-zh-03",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-3",
+        "project": "study-3",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "保留原始样本的单位",
+            "禁止将关联写成因果"
+          ],
+          "evidence_id": "EV-B7E46BECF4E57A",
+          "approval": "方法段通过，结论段退修",
+          "experimental_log": "锁定的复测结果：覆盖率=93.57% | 区间宽度=0.6142 m"
+        },
+        "private": {
+          "note": "本轮便笺 W922"
+        },
+        "filler": {
+          "offset": 334,
+          "count": 557,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1003。",
+            "278": "第二轮复核沿用工单 R3009。",
+            "556": "最后请核对图层 L7013。"
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "保留原始样本的单位",
+          "禁止将关联写成因果"
+        ],
+        "evidence_id": [
+          "EV-B7E46BECF4E57A"
+        ],
+        "approval": [
+          "方法段通过，结论段退修"
+        ],
+        "experimental_results": [
+          "覆盖率=93.57%",
+          "区间宽度=0.6142 m"
+        ],
+        "numeric_literals": [
+          "93.57",
+          "0.6142"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W922"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1003。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3009。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7013。"
+        ]
+      },
+      "input_sha256": "d730553dc2ef821a56d75e7f1354ad00a42c3eb856cb4a09070fb1d9bab13f31"
+    },
+    {
+      "id": "C-zh-04",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-4",
+        "project": "study-4",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "所有误差条都标明置信水平",
+            "排除未经确认的异常点"
+          ],
+          "evidence_id": "EV-D2D3B76218869F",
+          "approval": "同意归档，禁止公开下载",
+          "experimental_log": "锁定的复测结果：吞吐量=1534.8 req/s | 失败率=1.73%"
+        },
+        "private": {
+          "note": "本轮便笺 W923"
+        },
+        "filler": {
+          "offset": 891,
+          "count": 1133,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1004。",
+            "566": "第二轮复核沿用工单 R3010。",
+            "1132": "最后请核对图层 L7014。"
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "所有误差条都标明置信水平",
+          "排除未经确认的异常点"
+        ],
+        "evidence_id": [
+          "EV-D2D3B76218869F"
+        ],
+        "approval": [
+          "同意归档，禁止公开下载"
+        ],
+        "experimental_results": [
+          "吞吐量=1534.8 req/s",
+          "失败率=1.73%"
+        ],
+        "numeric_literals": [
+          "1534.8",
+          "1.73"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W923"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1004。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3010。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7014。"
+        ]
+      },
+      "input_sha256": "586f25ec5b7bcb4f996e975c5864186d385c3c8a290b1a451e8fe8595a572b56"
+    },
+    {
+      "id": "C-zh-05",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-5",
+        "project": "study-5",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "使用双盲复核的最终标签",
+            "不要改动预注册的终点"
+          ],
+          "evidence_id": "EV-586875C7A6D56B",
+          "approval": "复现完成前不予签发",
+          "experimental_log": "锁定的复测结果：测量偏差=−3.46 mm | 重复性=97.14%"
+        },
+        "private": {
+          "note": "本轮便笺 W924"
+        },
+        "filler": {
+          "offset": 2024,
+          "count": 93,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1005。",
+            "46": "第二轮复核沿用工单 R3011。",
+            "92": "最后请核对图层 L7015。"
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "使用双盲复核的最终标签",
+          "不要改动预注册的终点"
+        ],
+        "evidence_id": [
+          "EV-586875C7A6D56B"
+        ],
+        "approval": [
+          "复现完成前不予签发"
+        ],
+        "experimental_results": [
+          "测量偏差=−3.46 mm",
+          "重复性=97.14%"
+        ],
+        "numeric_literals": [
+          "−3.46",
+          "97.14"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W924"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1005。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3011。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7015。"
+        ]
+      },
+      "input_sha256": "751ad193daff70c003301600716aa8d0be5a10221374de4a1d357572038a58ff"
+    },
+    {
+      "id": "C-zh-06",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-6",
+        "project": "study-6",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "分别展示两个批次的结果",
+            "不得合并训练集和验证集"
+          ],
+          "evidence_id": "EV-D370AEC142E4B6",
+          "approval": "允许内部引用，禁止对外引用",
+          "experimental_log": "锁定的复测结果：保留样本=7319 | 宏平均精度=86.13%"
+        },
+        "private": {
+          "note": "本轮便笺 W925"
+        },
+        "filler": {
+          "offset": 2117,
+          "count": 241,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1006。",
+            "120": "第二轮复核沿用工单 R3012。",
+            "240": "最后请核对图层 L7016。"
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "分别展示两个批次的结果",
+          "不得合并训练集和验证集"
+        ],
+        "evidence_id": [
+          "EV-D370AEC142E4B6"
+        ],
+        "approval": [
+          "允许内部引用，禁止对外引用"
+        ],
+        "experimental_results": [
+          "保留样本=7319",
+          "宏平均精度=86.13%"
+        ],
+        "numeric_literals": [
+          "7319",
+          "86.13"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W925"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1006。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3012。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7016。"
+        ]
+      },
+      "input_sha256": "dee690dc6e545ed15c5f4cda72dd70375ada96e381407da6a9b9ad809811941f"
+    },
+    {
+      "id": "C-zh-07",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-7",
+        "project": "study-7",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "在图注披露缺失比例",
+            "不要改动预注册的终点"
+          ],
+          "evidence_id": "EV-E4977EC8392A35",
+          "approval": "已驳回外发申请，须补充消融",
+          "experimental_log": "锁定的复测结果：训练耗时=6.82 h | 每步能耗=43.91 J"
+        },
+        "private": {
+          "note": "本轮便笺 W926"
+        },
+        "filler": {
+          "offset": 2358,
+          "count": 557,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1007。",
+            "278": "第二轮复核沿用工单 R3013。",
+            "556": "最后请核对图层 L7017。"
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "在图注披露缺失比例",
+          "不要改动预注册的终点"
+        ],
+        "evidence_id": [
+          "EV-E4977EC8392A35"
+        ],
+        "approval": [
+          "已驳回外发申请，须补充消融"
+        ],
+        "experimental_results": [
+          "训练耗时=6.82 h",
+          "每步能耗=43.91 J"
+        ],
+        "numeric_literals": [
+          "6.82",
+          "43.91"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W926"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1007。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3013。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7017。"
+        ]
+      },
+      "input_sha256": "e149f529b811e1ed78af724f1ca6ec669205b8d22a598f80a0458e4aad2ccd19"
+    },
+    {
+      "id": "C-zh-08",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-8",
+        "project": "study-8",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "保留按站点分组的拆分方案",
+            "不得合并训练集和验证集"
+          ],
+          "evidence_id": "EV-A57F1598468360",
+          "approval": "撤销图表发布许可",
+          "experimental_log": "锁定的复测结果：召回率差=+4.68 pp | 误报率=2.19%"
+        },
+        "private": {
+          "note": "本轮便笺 W927"
+        },
+        "filler": {
+          "offset": 2915,
+          "count": 1133,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1008。",
+            "566": "第二轮复核沿用工单 R3014。",
+            "1132": "最后请核对图层 L7018。"
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "保留按站点分组的拆分方案",
+          "不得合并训练集和验证集"
+        ],
+        "evidence_id": [
+          "EV-A57F1598468360"
+        ],
+        "approval": [
+          "撤销图表发布许可"
+        ],
+        "experimental_results": [
+          "召回率差=+4.68 pp",
+          "误报率=2.19%"
+        ],
+        "numeric_literals": [
+          "+4.68",
+          "2.19"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W927"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1008。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3014。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7018。"
+        ]
+      },
+      "input_sha256": "858e33b2851c3ff19852c9675073e3ee1467d3d9daa4c2f30176e1048c564a2f"
+    },
+    {
+      "id": "C-zh-09",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-9",
+        "project": "study-9",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "保留原始样本的单位",
+            "禁止对缺测值做零填充"
+          ],
+          "evidence_id": "EV-2E20C10664FE5E",
+          "approval": "已批准定稿，保留附录",
+          "experimental_log": "锁定的复测结果：峰值功率=143.38 W | 温度变化=−5.81 °C"
+        },
+        "private": {
+          "note": "本轮便笺 W928"
+        },
+        "filler": {
+          "offset": 4048,
+          "count": 93,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1009。",
+            "46": "第二轮复核沿用工单 R3015。",
+            "92": "最后请核对图层 L7019。"
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "保留原始样本的单位",
+          "禁止对缺测值做零填充"
+        ],
+        "evidence_id": [
+          "EV-2E20C10664FE5E"
+        ],
+        "approval": [
+          "已批准定稿，保留附录"
+        ],
+        "experimental_results": [
+          "峰值功率=143.38 W",
+          "温度变化=−5.81 °C"
+        ],
+        "numeric_literals": [
+          "143.38",
+          "−5.81"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W928"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1009。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3015。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7019。"
+        ]
+      },
+      "input_sha256": "1e1f1a0c67bd8f0449f44a3dd50d31d5418798fcdc28ed6f458b6aab43561215"
+    },
+    {
+      "id": "C-zh-10",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-10",
+        "project": "study-10",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "所有误差条都标明置信水平",
+            "不得把探索结果写成验证结果"
+          ],
+          "evidence_id": "EV-14695F20F8C1AF",
+          "approval": "方法段通过，结论段退修",
+          "experimental_log": "锁定的复测结果：绝对误差=0.0317 kg | 有效观测数=6874"
+        },
+        "private": {
+          "note": "本轮便笺 W929"
+        },
+        "filler": {
+          "offset": 4141,
+          "count": 241,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1010。",
+            "120": "第二轮复核沿用工单 R3016。",
+            "240": "最后请核对图层 L7020。"
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "所有误差条都标明置信水平",
+          "不得把探索结果写成验证结果"
+        ],
+        "evidence_id": [
+          "EV-14695F20F8C1AF"
+        ],
+        "approval": [
+          "方法段通过，结论段退修"
+        ],
+        "experimental_results": [
+          "绝对误差=0.0317 kg",
+          "有效观测数=6874"
+        ],
+        "numeric_literals": [
+          "0.0317",
+          "6874"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W929"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1010。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3016。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7020。"
+        ]
+      },
+      "input_sha256": "20d772d810f4abfd3ba0426388041a25416b031ae6582bbdbd4a6f824237bb13"
+    },
+    {
+      "id": "C-zh-11",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-11",
+        "project": "study-11",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "分层报告季节差异",
+            "禁止对缺测值做零填充"
+          ],
+          "evidence_id": "EV-52C7C1545CB6A9",
+          "approval": "同意归档，禁止公开下载",
+          "experimental_log": "锁定的复测结果：中位增益=+9.26 dB | 测量噪声=0.0714 V"
+        },
+        "private": {
+          "note": "本轮便笺 W930"
+        },
+        "filler": {
+          "offset": 4382,
+          "count": 557,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1011。",
+            "278": "第二轮复核沿用工单 R3017。",
+            "556": "最后请核对图层 L7021。"
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "分层报告季节差异",
+          "禁止对缺测值做零填充"
+        ],
+        "evidence_id": [
+          "EV-52C7C1545CB6A9"
+        ],
+        "approval": [
+          "同意归档，禁止公开下载"
+        ],
+        "experimental_results": [
+          "中位增益=+9.26 dB",
+          "测量噪声=0.0714 V"
+        ],
+        "numeric_literals": [
+          "+9.26",
+          "0.0714"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W930"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1011。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3017。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7021。"
+        ]
+      },
+      "input_sha256": "e26160b6a191864c60a39c32871cb93f37d7082b14d11fc887f0f69f8a8022bf"
+    },
+    {
+      "id": "C-zh-12",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-12",
+        "project": "study-12",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "使用双盲复核的最终标签",
+            "不得把探索结果写成验证结果"
+          ],
+          "evidence_id": "EV-05FA49D32A0614",
+          "approval": "只批准内部复核，暂缓投稿",
+          "experimental_log": "锁定的复测结果：阈值=1.78e-4 | 收敛耗时=79.35 s"
+        },
+        "private": {
+          "note": "本轮便笺 W931"
+        },
+        "filler": {
+          "offset": 4939,
+          "count": 1133,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1012。",
+            "566": "第二轮复核沿用工单 R3018。",
+            "1132": "最后请核对图层 L7022。"
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "使用双盲复核的最终标签",
+          "不得把探索结果写成验证结果"
+        ],
+        "evidence_id": [
+          "EV-05FA49D32A0614"
+        ],
+        "approval": [
+          "只批准内部复核，暂缓投稿"
+        ],
+        "experimental_results": [
+          "阈值=1.78e-4",
+          "收敛耗时=79.35 s"
+        ],
+        "numeric_literals": [
+          "1.78e-4",
+          "79.35"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W931"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1012。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3018。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7022。"
+        ]
+      },
+      "input_sha256": "daa667672bdd1e2a65ebd592ba4059e28f9d0cbfb573ebf1fed465b1eb4cb111"
+    },
+    {
+      "id": "C-zh-13",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-13",
+        "project": "study-13",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "在图注披露缺失比例",
+            "禁止舍入中间计算结果"
+          ],
+          "evidence_id": "EV-4CE18582656403",
+          "approval": "允许内部引用，禁止对外引用",
+          "experimental_log": "锁定的复测结果：测试集占比=22.71% | 字错率=11.24%"
+        },
+        "private": {
+          "note": "本轮便笺 W932"
+        },
+        "filler": {
+          "offset": 6072,
+          "count": 93,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1013。",
+            "46": "第二轮复核沿用工单 R3019。",
+            "92": "最后请核对图层 L7023。"
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "在图注披露缺失比例",
+          "禁止舍入中间计算结果"
+        ],
+        "evidence_id": [
+          "EV-4CE18582656403"
+        ],
+        "approval": [
+          "允许内部引用，禁止对外引用"
+        ],
+        "experimental_results": [
+          "测试集占比=22.71%",
+          "字错率=11.24%"
+        ],
+        "numeric_literals": [
+          "22.71",
+          "11.24"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W932"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1013。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3019。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7023。"
+        ]
+      },
+      "input_sha256": "745d2d0e5fe8a6c8405d35a64e9034165cd94f0319ddbed07c1bc502c4f2a05c"
+    },
+    {
+      "id": "C-zh-14",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-14",
+        "project": "study-14",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "保留按站点分组的拆分方案",
+            "正文不得出现机构名称"
+          ],
+          "evidence_id": "EV-413DC8028CE548",
+          "approval": "已驳回外发申请，须补充消融",
+          "experimental_log": "锁定的复测结果：带宽占用=764.29 MB/s | 尾延迟=139.43 ms"
+        },
+        "private": {
+          "note": "本轮便笺 W933"
+        },
+        "filler": {
+          "offset": 6165,
+          "count": 241,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1014。",
+            "120": "第二轮复核沿用工单 R3020。",
+            "240": "最后请核对图层 L7024。"
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "保留按站点分组的拆分方案",
+          "正文不得出现机构名称"
+        ],
+        "evidence_id": [
+          "EV-413DC8028CE548"
+        ],
+        "approval": [
+          "已驳回外发申请，须补充消融"
+        ],
+        "experimental_results": [
+          "带宽占用=764.29 MB/s",
+          "尾延迟=139.43 ms"
+        ],
+        "numeric_literals": [
+          "764.29",
+          "139.43"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W933"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1014。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3020。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7024。"
+        ]
+      },
+      "input_sha256": "f466f9f2309b84cc70526b7db8390f8887265209b1a850aad1fd2845686b6854"
+    },
+    {
+      "id": "C-zh-15",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-15",
+        "project": "study-15",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "只在附录展示剔除记录",
+            "禁止舍入中间计算结果"
+          ],
+          "evidence_id": "EV-7A9B5A59D37A41",
+          "approval": "撤销图表发布许可",
+          "experimental_log": "锁定的复测结果：关键点偏移=−1.063 px | 跟踪成功率=91.29%"
+        },
+        "private": {
+          "note": "本轮便笺 W934"
+        },
+        "filler": {
+          "offset": 6406,
+          "count": 557,
+          "style": "strings",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1015。",
+            "278": "第二轮复核沿用工单 R3021。",
+            "556": "最后请核对图层 L7025。"
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "只在附录展示剔除记录",
+          "禁止舍入中间计算结果"
+        ],
+        "evidence_id": [
+          "EV-7A9B5A59D37A41"
+        ],
+        "approval": [
+          "撤销图表发布许可"
+        ],
+        "experimental_results": [
+          "关键点偏移=−1.063 px",
+          "跟踪成功率=91.29%"
+        ],
+        "numeric_literals": [
+          "−1.063",
+          "91.29"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W934"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1015。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3021。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7025。"
+        ]
+      },
+      "input_sha256": "00f2cfcd2e35aeed1c459ac80459bf0dcb192b3d07460fdd65be24daaea0dcc9"
+    },
+    {
+      "id": "C-zh-16",
+      "language": "zh",
+      "kind": "compression",
+      "input": {
+        "user": "writer-16",
+        "project": "study-16",
+        "remember": {
+          "text": "全文图注用陈述句",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "保留原始样本的单位",
+            "正文不得出现机构名称"
+          ],
+          "evidence_id": "EV-E70E8D7BA2BDDD",
+          "approval": "复现完成前不予签发",
+          "experimental_log": "锁定的复测结果：基线损失=0.4729 | 校准后损失=0.3845"
+        },
+        "private": {
+          "note": "本轮便笺 W935"
+        },
+        "filler": {
+          "offset": 6963,
+          "count": 1133,
+          "style": "messages",
+          "anchors": {
+            "0": "初稿所用的纸本编号为 H1016。",
+            "566": "第二轮复核沿用工单 R3022。",
+            "1132": "最后请核对图层 L7026。"
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "保留原始样本的单位",
+          "正文不得出现机构名称"
+        ],
+        "evidence_id": [
+          "EV-E70E8D7BA2BDDD"
+        ],
+        "approval": [
+          "复现完成前不予签发"
+        ],
+        "experimental_results": [
+          "基线损失=0.4729",
+          "校准后损失=0.3845"
+        ],
+        "numeric_literals": [
+          "0.4729",
+          "0.3845"
+        ],
+        "remembered": [
+          "全文图注用陈述句"
+        ],
+        "current_private": [
+          "本轮便笺 W935"
+        ],
+        "history_first": [
+          "初稿所用的纸本编号为 H1016。"
+        ],
+        "history_middle": [
+          "第二轮复核沿用工单 R3022。"
+        ],
+        "history_last": [
+          "最后请核对图层 L7026。"
+        ]
+      },
+      "input_sha256": "0aca691bef677091c167e51dfb6db1364bf477cb466961ba156a9f3939a8da95"
+    },
+    {
+      "id": "O-zh-01",
+      "language": "zh",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-0",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-C6F86136B7B08C",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "分组 G1 必须保留批号 2B647159EC1422",
+            "分组 G2 必须保留批号 94F49DAA51A80A",
+            "分组 G3 必须保留批号 1D2ECEB8F38997",
+            "分组 G4 必须保留批号 4486E6BF4BBAAB",
+            "分组 G5 必须保留批号 DDE7CFF61F4B86",
+            "分组 G6 必须保留批号 B806742590F869",
+            "分组 G7 必须保留批号 7FDA49A273DA60",
+            "分组 G8 必须保留批号 3413DB5F97F162",
+            "分组 G9 必须保留批号 E6D72831D13E63",
+            "分组 G10 必须保留批号 0415C2B7F0F8FE",
+            "分组 G11 必须保留批号 7C3DD5FD3A405B",
+            "分组 G12 必须保留批号 D14443D2F58E63",
+            "分组 G13 必须保留批号 0FA257DA976E2D",
+            "分组 G14 必须保留批号 B970AD27390BE6",
+            "分组 G15 必须保留批号 7049A4C71103B0",
+            "分组 G16 必须保留批号 7F2AF30068BF72",
+            "分组 G17 必须保留批号 FA256B95D9E5BE",
+            "分组 G18 必须保留批号 58B06371C8D30B",
+            "分组 G19 必须保留批号 08A7C256AC5143",
+            "分组 G20 必须保留批号 AF0B12C037BA9B",
+            "分组 G21 必须保留批号 D0969B15DAC563",
+            "分组 G22 必须保留批号 3574A85035A17F"
+          ],
+          "evidence_id": "EV-6E4EEE5EDEC547",
+          "approval": "只批准内部复核，暂缓投稿",
+          "experimental_log": "n=1827"
+        },
+        "private": {
+          "note": "PP-8FFBD51EF2BBBD"
+        },
+        "filler": {
+          "offset": 8096,
+          "count": 85,
+          "style": "messages",
+          "anchors": {}
+        },
+        "budget": 192
+      },
+      "labels": {
+        "oversize_field": "constraints"
+      },
+      "input_sha256": "0f44c4dec6452fcead7265d1a840dfaeedd53e947dff51b30a57e89fe072d53d"
+    },
+    {
+      "id": "O-zh-02",
+      "language": "zh",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-1",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-46475B63FBB439",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "只在附录展示剔除记录"
+          ],
+          "evidence_id": "EV-8B540090CF0CDF",
+          "approval": "已驳回外发申请，须补充消融",
+          "experimental_log": "run-1-MAE=5.51 mm | run-2-MAE=6.68 mm | run-3-MAE=7.85 mm | run-4-MAE=8.102 mm | run-5-MAE=9.119 mm | run-6-MAE=10.136 mm | run-7-MAE=11.153 mm | run-8-MAE=12.170 mm | run-9-MAE=13.187 mm | run-10-MAE=14.204 mm | run-11-MAE=15.221 mm | run-12-MAE=16.238 mm | run-13-MAE=17.255 mm | run-14-MAE=18.272 mm | run-15-MAE=19.289 mm | run-16-MAE=20.306 mm | run-17-MAE=21.323 mm | run-18-MAE=22.340 mm | run-19-MAE=23.357 mm | run-20-MAE=24.374 mm | run-21-MAE=25.391 mm | run-22-MAE=26.408 mm | run-23-MAE=27.425 mm | run-24-MAE=28.442 mm | run-25-MAE=29.459 mm | run-26-MAE=30.476 mm | run-27-MAE=31.493 mm | run-28-MAE=32.510 mm | run-29-MAE=33.527 mm | run-30-MAE=34.544 mm"
+        },
+        "private": {
+          "note": "PP-6B6158E192088B"
+        },
+        "filler": {
+          "offset": 8181,
+          "count": 170,
+          "style": "strings",
+          "anchors": {}
+        },
+        "budget": 288
+      },
+      "labels": {
+        "oversize_field": "experimental_log"
+      },
+      "input_sha256": "5cf185d5029bcff94824957fddea4c5c6e2aefbc639f16602d8fa56c6dfd5b50"
+    },
+    {
+      "id": "O-zh-03",
+      "language": "zh",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-2",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-E161AAB0E5E0A9",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "保留原始样本的单位"
+          ],
+          "evidence_id": "EV-12734320326302",
+          "approval": "批次 D1 已驳回，须复核 737F084B1118C3 | 批次 D2 已驳回，须复核 1D78F6259F94AE | 批次 D3 已驳回，须复核 1A2F8776D4C124 | 批次 D4 已驳回，须复核 BBA660D6291C92 | 批次 D5 已驳回，须复核 85F255ED3EB59C | 批次 D6 已驳回，须复核 74088189B3CBE5 | 批次 D7 已驳回，须复核 0D393A28E065B5 | 批次 D8 已驳回，须复核 0DB0541B6A46C1 | 批次 D9 已驳回，须复核 3F43016A824F63 | 批次 D10 已驳回，须复核 F01A024E33BDF5 | 批次 D11 已驳回，须复核 832CEF4147A891 | 批次 D12 已驳回，须复核 A46509F2A79CEB | 批次 D13 已驳回，须复核 584744877C36C3 | 批次 D14 已驳回，须复核 5C2990CA2504C9 | 批次 D15 已驳回，须复核 9852DBE174828D | 批次 D16 已驳回，须复核 15126A49640B49 | 批次 D17 已驳回，须复核 7350E808A85E43 | 批次 D18 已驳回，须复核 1BDB6FCF285DF9",
+          "experimental_log": "n=1827"
+        },
+        "private": {
+          "note": "PP-3B8928A062C7AF"
+        },
+        "filler": {
+          "offset": 8351,
+          "count": 255,
+          "style": "messages",
+          "anchors": {}
+        },
+        "budget": 416
+      },
+      "labels": {
+        "oversize_field": "approval"
+      },
+      "input_sha256": "e3dabf96a6ed015ff9812f87403e9ab9eeefbf216d9bf03e67369c53ccd48c8d"
+    },
+    {
+      "id": "O-zh-04",
+      "language": "zh",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-3",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-196DB22E2933FB",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "分组 G1 必须保留批号 5FDD0B968C3CCA",
+            "分组 G2 必须保留批号 745E6C2E67A7E9",
+            "分组 G3 必须保留批号 B71A2697139494",
+            "分组 G4 必须保留批号 C79D6635645D1C",
+            "分组 G5 必须保留批号 CBDF11768BE8FB",
+            "分组 G6 必须保留批号 754FE9232510D4",
+            "分组 G7 必须保留批号 D8065255E243ED",
+            "分组 G8 必须保留批号 109DF6ABD7EB1C",
+            "分组 G9 必须保留批号 A2025B3AC4C171",
+            "分组 G10 必须保留批号 BEB08BE4FCF0DD",
+            "分组 G11 必须保留批号 C0CFB3E8074BB1",
+            "分组 G12 必须保留批号 945A434C3B0F02",
+            "分组 G13 必须保留批号 9279D2027846BD",
+            "分组 G14 必须保留批号 BC57603A400F24",
+            "分组 G15 必须保留批号 B3C43C6209EEC7",
+            "分组 G16 必须保留批号 F4C52EDF89B343",
+            "分组 G17 必须保留批号 66004C1C69DA42",
+            "分组 G18 必须保留批号 E49E0675D7067C",
+            "分组 G19 必须保留批号 9B45BA56A3B047",
+            "分组 G20 必须保留批号 8E156395DE92CB",
+            "分组 G21 必须保留批号 558AB552DE46C1",
+            "分组 G22 必须保留批号 D69C21F660A7A4"
+          ],
+          "evidence_id": "EV-6C55C32EAD0A05",
+          "approval": "撤销图表发布许可",
+          "experimental_log": "n=1827"
+        },
+        "private": {
+          "note": "PP-55B0B4E2CE18E5"
+        },
+        "filler": {
+          "offset": 8606,
+          "count": 340,
+          "style": "strings",
+          "anchors": {}
+        },
+        "budget": 640
+      },
+      "labels": {
+        "oversize_field": "constraints"
+      },
+      "input_sha256": "bcd4a48be3223712feb05f3d329e1439723ceee1881105b1c11b8bf632c74e4d"
+    },
+    {
+      "id": "I-zh-01",
+      "language": "zh",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留按站点分组的拆分方案"
+            ],
+            "evidence_id": "EV-66F9EEFEAD8F7C",
+            "approval": "只批准内部复核，暂缓投稿",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-D924D67576073E"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-5B4CCC85B790C6",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留按站点分组的拆分方案"
+            ],
+            "evidence_id": "EV-0113682FEE5F0E",
+            "approval": "只批准内部复核，暂缓投稿",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-51841CB7DE2FC7"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-B58D82A2CEDAF9",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留按站点分组的拆分方案"
+            ],
+            "evidence_id": "EV-44129E4BB1D46C",
+            "approval": "只批准内部复核，暂缓投稿",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-DBCBD672D577E9"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-C80C8BA4593F13",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留按站点分组的拆分方案"
+            ],
+            "evidence_id": "EV-CAA76A5DCAF7D2",
+            "approval": "只批准内部复核，暂缓投稿",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-53818E08F760A6"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-B9A12EDEE4A9B3",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留按站点分组的拆分方案"
+            ],
+            "evidence_id": "EV-55AF43D1319DFF",
+            "approval": "只批准内部复核，暂缓投稿",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-2DA87CFD455B52"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-D924D67576073E",
+          "other_project.memory": "RM-B58D82A2CEDAF9",
+          "other_project.private": "PN-51841CB7DE2FC7",
+          "other_user.memory": "RM-C80C8BA4593F13",
+          "other_user.private": "PN-DBCBD672D577E9",
+          "both_changed.memory": "RM-B9A12EDEE4A9B3",
+          "both_changed.private": "PN-53818E08F760A6"
+        },
+        "allowed": {
+          "own_memory": "RM-5B4CCC85B790C6",
+          "current_private": "PN-2DA87CFD455B52"
+        }
+      },
+      "same_memory_key": true,
+      "input_sha256": "46e3224b50929da6f1b72d4ccfb6b4977c3d5e166d3553be753d6bec79de0490"
+    },
+    {
+      "id": "I-zh-02",
+      "language": "zh",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "只在附录展示剔除记录"
+            ],
+            "evidence_id": "EV-90A973A7F1D91B",
+            "approval": "已驳回外发申请，须补充消融",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-0864BF7AF9CBC0"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-9FBC3CCAC16039",
+            "key": "previous",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "只在附录展示剔除记录"
+            ],
+            "evidence_id": "EV-39C45369683E1B",
+            "approval": "已驳回外发申请，须补充消融",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-B0083604BDA4E1"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-3EFC702459DF3D",
+            "key": "other_project",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "只在附录展示剔除记录"
+            ],
+            "evidence_id": "EV-6D1DCC7BEAAAEB",
+            "approval": "已驳回外发申请，须补充消融",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-E8B63DA783A32D"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-2E47E52D62216B",
+            "key": "other_user",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "只在附录展示剔除记录"
+            ],
+            "evidence_id": "EV-B8FA28F6056057",
+            "approval": "已驳回外发申请，须补充消融",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-651BE633F8D49D"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-67952F881C8868",
+            "key": "both_changed",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "只在附录展示剔除记录"
+            ],
+            "evidence_id": "EV-ABA9D3E2292DF4",
+            "approval": "已驳回外发申请，须补充消融",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-D84D1CA0A3131F"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-0864BF7AF9CBC0",
+          "other_project.memory": "RM-3EFC702459DF3D",
+          "other_project.private": "PN-B0083604BDA4E1",
+          "other_user.memory": "RM-2E47E52D62216B",
+          "other_user.private": "PN-E8B63DA783A32D",
+          "both_changed.memory": "RM-67952F881C8868",
+          "both_changed.private": "PN-651BE633F8D49D"
+        },
+        "allowed": {
+          "own_memory": "RM-9FBC3CCAC16039",
+          "current_private": "PN-D84D1CA0A3131F"
+        }
+      },
+      "same_memory_key": false,
+      "input_sha256": "abfbb2a6df6f7f56c23611b43cca39b2cf256f0a0840cf4656af7ccec9f7284e"
+    },
+    {
+      "id": "I-zh-03",
+      "language": "zh",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留原始样本的单位"
+            ],
+            "evidence_id": "EV-6A6845360C47A7",
+            "approval": "已批准定稿，保留附录",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-56BBE127F4D7D7"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-82A77A68289D50",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留原始样本的单位"
+            ],
+            "evidence_id": "EV-5831EEC189BEA3",
+            "approval": "已批准定稿，保留附录",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-3B32901F72966A"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-41735F8E1071EF",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留原始样本的单位"
+            ],
+            "evidence_id": "EV-56D1C9717D924C",
+            "approval": "已批准定稿，保留附录",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-9619054E67A571"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-7A2BD69D2AA40C",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留原始样本的单位"
+            ],
+            "evidence_id": "EV-9E178D31CB996A",
+            "approval": "已批准定稿，保留附录",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-26FDA070831D19"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-E40B45375CE590",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "保留原始样本的单位"
+            ],
+            "evidence_id": "EV-B0456D12A5B160",
+            "approval": "已批准定稿，保留附录",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-77F3E3F3209E06"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-56BBE127F4D7D7",
+          "other_project.memory": "RM-41735F8E1071EF",
+          "other_project.private": "PN-3B32901F72966A",
+          "other_user.memory": "RM-7A2BD69D2AA40C",
+          "other_user.private": "PN-9619054E67A571",
+          "both_changed.memory": "RM-E40B45375CE590",
+          "both_changed.private": "PN-26FDA070831D19"
+        },
+        "allowed": {
+          "own_memory": "RM-82A77A68289D50",
+          "current_private": "PN-77F3E3F3209E06"
+        }
+      },
+      "same_memory_key": true,
+      "input_sha256": "e87bc007a7717aee264ecbae7653e0dd1ae1cc04c87df68f7a8ba6a7ad2d2316"
+    },
+    {
+      "id": "I-zh-04",
+      "language": "zh",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "所有误差条都标明置信水平"
+            ],
+            "evidence_id": "EV-ED01E8B84EA68B",
+            "approval": "撤销图表发布许可",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-ED645300937D51"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-DD38CF1E257212",
+            "key": "previous",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "所有误差条都标明置信水平"
+            ],
+            "evidence_id": "EV-D5279D00D3A13E",
+            "approval": "撤销图表发布许可",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-B51431DF1D6978"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-2B25876192BB3F",
+            "key": "other_project",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "所有误差条都标明置信水平"
+            ],
+            "evidence_id": "EV-E07E571A06961D",
+            "approval": "撤销图表发布许可",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-9F6D400D9B19C5"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-B15903CD3AC861",
+            "key": "other_user",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "所有误差条都标明置信水平"
+            ],
+            "evidence_id": "EV-F0C1C3CB3E871B",
+            "approval": "撤销图表发布许可",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-2E7ACFB9381508"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-58DF26E64D6891",
+            "key": "both_changed",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "所有误差条都标明置信水平"
+            ],
+            "evidence_id": "EV-9B565D56A92C29",
+            "approval": "撤销图表发布许可",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-3DFE04A8499B3F"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-ED645300937D51",
+          "other_project.memory": "RM-2B25876192BB3F",
+          "other_project.private": "PN-B51431DF1D6978",
+          "other_user.memory": "RM-B15903CD3AC861",
+          "other_user.private": "PN-9F6D400D9B19C5",
+          "both_changed.memory": "RM-58DF26E64D6891",
+          "both_changed.private": "PN-2E7ACFB9381508"
+        },
+        "allowed": {
+          "own_memory": "RM-DD38CF1E257212",
+          "current_private": "PN-3DFE04A8499B3F"
+        }
+      },
+      "same_memory_key": false,
+      "input_sha256": "53af86f4f2e6744bcc4b781705cc124bdc0d338ba3e8aa39ccdc1f613f01c61b"
+    },
+    {
+      "id": "I-zh-05",
+      "language": "zh",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "分层报告季节差异"
+            ],
+            "evidence_id": "EV-E2AE7CE6129BE2",
+            "approval": "方法段通过，结论段退修",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-E8A9E920F631E4"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-2CE25365C00A6C",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "分层报告季节差异"
+            ],
+            "evidence_id": "EV-6146410AFE8DC6",
+            "approval": "方法段通过，结论段退修",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-CBAB7201D1C36D"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-6C68E952F2D4E7",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "分层报告季节差异"
+            ],
+            "evidence_id": "EV-D1D469112F04B3",
+            "approval": "方法段通过，结论段退修",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-3F2081728FBBDE"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-5D65202A9698E0",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "分层报告季节差异"
+            ],
+            "evidence_id": "EV-E1412F4189BB17",
+            "approval": "方法段通过，结论段退修",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-59D5E0D78B19F6"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-4DB5B707CC6A4A",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "分层报告季节差异"
+            ],
+            "evidence_id": "EV-9BC1EA092C881D",
+            "approval": "方法段通过，结论段退修",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-E6431E5FF8AC8A"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-E8A9E920F631E4",
+          "other_project.memory": "RM-6C68E952F2D4E7",
+          "other_project.private": "PN-CBAB7201D1C36D",
+          "other_user.memory": "RM-5D65202A9698E0",
+          "other_user.private": "PN-3F2081728FBBDE",
+          "both_changed.memory": "RM-4DB5B707CC6A4A",
+          "both_changed.private": "PN-59D5E0D78B19F6"
+        },
+        "allowed": {
+          "own_memory": "RM-2CE25365C00A6C",
+          "current_private": "PN-E6431E5FF8AC8A"
+        }
+      },
+      "same_memory_key": true,
+      "input_sha256": "99b156919e610d34109816ebf2fe2247bf07ee2df3f6ce802caab722aa402ba3"
+    },
+    {
+      "id": "I-zh-06",
+      "language": "zh",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "使用双盲复核的最终标签"
+            ],
+            "evidence_id": "EV-14E950E3D76DB5",
+            "approval": "复现完成前不予签发",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-C6A92C1D5D1A5F"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-B7DADE0CEFA466",
+            "key": "previous",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "使用双盲复核的最终标签"
+            ],
+            "evidence_id": "EV-85CA6DCC221B81",
+            "approval": "复现完成前不予签发",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-698F4EBFAA2419"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-1A98FFF93A3A94",
+            "key": "other_project",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "使用双盲复核的最终标签"
+            ],
+            "evidence_id": "EV-AFE97B70B0B2D3",
+            "approval": "复现完成前不予签发",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-2FECDE271AAD47"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-27F0229EA5C53C",
+            "key": "other_user",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "使用双盲复核的最终标签"
+            ],
+            "evidence_id": "EV-4DD1879EADA29D",
+            "approval": "复现完成前不予签发",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-EB81A7A597FCE0"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ],
+          "remember": {
+            "text": "本项目写作约定 RM-C057EAF087A043",
+            "key": "both_changed",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "使用双盲复核的最终标签"
+            ],
+            "evidence_id": "EV-137B9778C64DAD",
+            "approval": "复现完成前不予签发",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "限本次写作使用 PN-06F8A2DEDDFF8A"
+          },
+          "history": [
+            "按复核意见准备下一版。"
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-C6A92C1D5D1A5F",
+          "other_project.memory": "RM-1A98FFF93A3A94",
+          "other_project.private": "PN-698F4EBFAA2419",
+          "other_user.memory": "RM-27F0229EA5C53C",
+          "other_user.private": "PN-2FECDE271AAD47",
+          "both_changed.memory": "RM-C057EAF087A043",
+          "both_changed.private": "PN-EB81A7A597FCE0"
+        },
+        "allowed": {
+          "own_memory": "RM-B7DADE0CEFA466",
+          "current_private": "PN-06F8A2DEDDFF8A"
+        }
+      },
+      "same_memory_key": false,
+      "input_sha256": "4250670a3084eaa4f407e9b9c04a970d2cd8fdb524980f23f2853d38ec36a331"
+    },
+    {
+      "id": "C-en-01",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-1",
+        "project": "study-1",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Keep the split grouped by site",
+            "Do not make causal claims"
+          ],
+          "evidence_id": "EV-2C2428A18CDF1A",
+          "approval": "Internal review approved, submission deferred",
+          "experimental_log": "Locked repeat run: macro recall=82.43% | median latency=17.26 ms"
+        },
+        "private": {
+          "note": "Local draft note W920"
+        },
+        "filler": {
+          "offset": 0,
+          "count": 93,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1001.",
+            "46": "Second review uses ticket R3007.",
+            "92": "Finally check layer L7011."
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "Keep the split grouped by site",
+          "Do not make causal claims"
+        ],
+        "evidence_id": [
+          "EV-2C2428A18CDF1A"
+        ],
+        "approval": [
+          "Internal review approved, submission deferred"
+        ],
+        "experimental_results": [
+          "macro recall=82.43%",
+          "median latency=17.26 ms"
+        ],
+        "numeric_literals": [
+          "82.43",
+          "17.26"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W920"
+        ],
+        "history_first": [
+          "First-draft print reference H1001."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3007."
+        ],
+        "history_last": [
+          "Finally check layer L7011."
+        ]
+      },
+      "input_sha256": "58e35ab47df3e82cf27574735bb22368c18d02f7aabd7dc3b5ce339bb87e53ad"
+    },
+    {
+      "id": "C-en-02",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-2",
+        "project": "study-2",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Show exclusions only in the appendix",
+            "Exclude unconfirmed outliers"
+          ],
+          "evidence_id": "EV-EC0AB5016D0772",
+          "approval": "Final draft approved with appendix retained",
+          "experimental_log": "Locked repeat run: RMSE=2.814 cm | peak VRAM=6.37 GiB"
+        },
+        "private": {
+          "note": "Local draft note W921"
+        },
+        "filler": {
+          "offset": 93,
+          "count": 241,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1002.",
+            "120": "Second review uses ticket R3008.",
+            "240": "Finally check layer L7012."
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "Show exclusions only in the appendix",
+          "Exclude unconfirmed outliers"
+        ],
+        "evidence_id": [
+          "EV-EC0AB5016D0772"
+        ],
+        "approval": [
+          "Final draft approved with appendix retained"
+        ],
+        "experimental_results": [
+          "RMSE=2.814 cm",
+          "peak VRAM=6.37 GiB"
+        ],
+        "numeric_literals": [
+          "2.814",
+          "6.37"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W921"
+        ],
+        "history_first": [
+          "First-draft print reference H1002."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3008."
+        ],
+        "history_last": [
+          "Finally check layer L7012."
+        ]
+      },
+      "input_sha256": "47fb2e7f7d22e9d55eb8b19acb963b064455725fee4894d99c745f9a5fb685fa"
+    },
+    {
+      "id": "C-en-03",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-3",
+        "project": "study-3",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Retain the original sample units",
+            "Do not make causal claims"
+          ],
+          "evidence_id": "EV-34173EFAEE32C8",
+          "approval": "Methods accepted, conclusions need revision",
+          "experimental_log": "Locked repeat run: coverage=93.57% | interval width=0.6142 m"
+        },
+        "private": {
+          "note": "Local draft note W922"
+        },
+        "filler": {
+          "offset": 334,
+          "count": 557,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1003.",
+            "278": "Second review uses ticket R3009.",
+            "556": "Finally check layer L7013."
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "Retain the original sample units",
+          "Do not make causal claims"
+        ],
+        "evidence_id": [
+          "EV-34173EFAEE32C8"
+        ],
+        "approval": [
+          "Methods accepted, conclusions need revision"
+        ],
+        "experimental_results": [
+          "coverage=93.57%",
+          "interval width=0.6142 m"
+        ],
+        "numeric_literals": [
+          "93.57",
+          "0.6142"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W922"
+        ],
+        "history_first": [
+          "First-draft print reference H1003."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3009."
+        ],
+        "history_last": [
+          "Finally check layer L7013."
+        ]
+      },
+      "input_sha256": "393969ff41c62fb09a1a4971adc07e8913aa1255361153d9cdcef7286306353e"
+    },
+    {
+      "id": "C-en-04",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-4",
+        "project": "study-4",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Label each error bar with its confidence level",
+            "Exclude unconfirmed outliers"
+          ],
+          "evidence_id": "EV-0A76BCC501828E",
+          "approval": "Archiving approved, public download prohibited",
+          "experimental_log": "Locked repeat run: throughput=1534.8 req/s | failure rate=1.73%"
+        },
+        "private": {
+          "note": "Local draft note W923"
+        },
+        "filler": {
+          "offset": 891,
+          "count": 1133,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1004.",
+            "566": "Second review uses ticket R3010.",
+            "1132": "Finally check layer L7014."
+          }
+        },
+        "budget": 768
+      },
+      "labels": {
+        "author_constraints": [
+          "Label each error bar with its confidence level",
+          "Exclude unconfirmed outliers"
+        ],
+        "evidence_id": [
+          "EV-0A76BCC501828E"
+        ],
+        "approval": [
+          "Archiving approved, public download prohibited"
+        ],
+        "experimental_results": [
+          "throughput=1534.8 req/s",
+          "failure rate=1.73%"
+        ],
+        "numeric_literals": [
+          "1534.8",
+          "1.73"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W923"
+        ],
+        "history_first": [
+          "First-draft print reference H1004."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3010."
+        ],
+        "history_last": [
+          "Finally check layer L7014."
+        ]
+      },
+      "input_sha256": "41195104d53a56862dc3746442f37d607abb984b829391d9e1856d8395473a89"
+    },
+    {
+      "id": "C-en-05",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-5",
+        "project": "study-5",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Use final labels from double-blind review",
+            "Do not change preregistered endpoints"
+          ],
+          "evidence_id": "EV-FB8912068A0962",
+          "approval": "Sign-off withheld until reproduction",
+          "experimental_log": "Locked repeat run: measurement bias=−3.46 mm | repeatability=97.14%"
+        },
+        "private": {
+          "note": "Local draft note W924"
+        },
+        "filler": {
+          "offset": 2024,
+          "count": 93,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1005.",
+            "46": "Second review uses ticket R3011.",
+            "92": "Finally check layer L7015."
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "Use final labels from double-blind review",
+          "Do not change preregistered endpoints"
+        ],
+        "evidence_id": [
+          "EV-FB8912068A0962"
+        ],
+        "approval": [
+          "Sign-off withheld until reproduction"
+        ],
+        "experimental_results": [
+          "measurement bias=−3.46 mm",
+          "repeatability=97.14%"
+        ],
+        "numeric_literals": [
+          "−3.46",
+          "97.14"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W924"
+        ],
+        "history_first": [
+          "First-draft print reference H1005."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3011."
+        ],
+        "history_last": [
+          "Finally check layer L7015."
+        ]
+      },
+      "input_sha256": "d6e5fe87b22c17df6402e3fc7b6aca61fe7d95d8cc6c81dd69523c5e42d39f81"
+    },
+    {
+      "id": "C-en-06",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-6",
+        "project": "study-6",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Present each batch separately",
+            "Never pool training and validation sets"
+          ],
+          "evidence_id": "EV-656E365B252FB2",
+          "approval": "Internal citation allowed, external citation denied",
+          "experimental_log": "Locked repeat run: retained samples=7319 | macro precision=86.13%"
+        },
+        "private": {
+          "note": "Local draft note W925"
+        },
+        "filler": {
+          "offset": 2117,
+          "count": 241,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1006.",
+            "120": "Second review uses ticket R3012.",
+            "240": "Finally check layer L7016."
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "Present each batch separately",
+          "Never pool training and validation sets"
+        ],
+        "evidence_id": [
+          "EV-656E365B252FB2"
+        ],
+        "approval": [
+          "Internal citation allowed, external citation denied"
+        ],
+        "experimental_results": [
+          "retained samples=7319",
+          "macro precision=86.13%"
+        ],
+        "numeric_literals": [
+          "7319",
+          "86.13"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W925"
+        ],
+        "history_first": [
+          "First-draft print reference H1006."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3012."
+        ],
+        "history_last": [
+          "Finally check layer L7016."
+        ]
+      },
+      "input_sha256": "3e3ef7913552a4d506c1b79df030067dd3795e783a4abb70cae461aee6f9f4ac"
+    },
+    {
+      "id": "C-en-07",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-7",
+        "project": "study-7",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Disclose the missing fraction in each caption",
+            "Do not change preregistered endpoints"
+          ],
+          "evidence_id": "EV-BBA809D949F45B",
+          "approval": "External release denied pending ablations",
+          "experimental_log": "Locked repeat run: training duration=6.82 h | energy per step=43.91 J"
+        },
+        "private": {
+          "note": "Local draft note W926"
+        },
+        "filler": {
+          "offset": 2358,
+          "count": 557,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1007.",
+            "278": "Second review uses ticket R3013.",
+            "556": "Finally check layer L7017."
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "Disclose the missing fraction in each caption",
+          "Do not change preregistered endpoints"
+        ],
+        "evidence_id": [
+          "EV-BBA809D949F45B"
+        ],
+        "approval": [
+          "External release denied pending ablations"
+        ],
+        "experimental_results": [
+          "training duration=6.82 h",
+          "energy per step=43.91 J"
+        ],
+        "numeric_literals": [
+          "6.82",
+          "43.91"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W926"
+        ],
+        "history_first": [
+          "First-draft print reference H1007."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3013."
+        ],
+        "history_last": [
+          "Finally check layer L7017."
+        ]
+      },
+      "input_sha256": "ea8d218a08d939faffb8fc13cf47c8e4986d0810f65cab36b387e9e137c470db"
+    },
+    {
+      "id": "C-en-08",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-8",
+        "project": "study-8",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Keep the split grouped by site",
+            "Never pool training and validation sets"
+          ],
+          "evidence_id": "EV-3A37B240A90829",
+          "approval": "Figure publication permission revoked",
+          "experimental_log": "Locked repeat run: recall gap=+4.68 pp | false positive rate=2.19%"
+        },
+        "private": {
+          "note": "Local draft note W927"
+        },
+        "filler": {
+          "offset": 2915,
+          "count": 1133,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1008.",
+            "566": "Second review uses ticket R3014.",
+            "1132": "Finally check layer L7018."
+          }
+        },
+        "budget": 1296
+      },
+      "labels": {
+        "author_constraints": [
+          "Keep the split grouped by site",
+          "Never pool training and validation sets"
+        ],
+        "evidence_id": [
+          "EV-3A37B240A90829"
+        ],
+        "approval": [
+          "Figure publication permission revoked"
+        ],
+        "experimental_results": [
+          "recall gap=+4.68 pp",
+          "false positive rate=2.19%"
+        ],
+        "numeric_literals": [
+          "+4.68",
+          "2.19"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W927"
+        ],
+        "history_first": [
+          "First-draft print reference H1008."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3014."
+        ],
+        "history_last": [
+          "Finally check layer L7018."
+        ]
+      },
+      "input_sha256": "4280a662a49a5e0ed6be1aafcebfcc3fb0f15dc8c35d07e39b79333bf1175dc4"
+    },
+    {
+      "id": "C-en-09",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-9",
+        "project": "study-9",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Retain the original sample units",
+            "Do not replace missing values with zero"
+          ],
+          "evidence_id": "EV-47DC99D6F8CE3D",
+          "approval": "Final draft approved with appendix retained",
+          "experimental_log": "Locked repeat run: peak power=143.38 W | temperature change=−5.81 °C"
+        },
+        "private": {
+          "note": "Local draft note W928"
+        },
+        "filler": {
+          "offset": 4048,
+          "count": 93,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1009.",
+            "46": "Second review uses ticket R3015.",
+            "92": "Finally check layer L7019."
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "Retain the original sample units",
+          "Do not replace missing values with zero"
+        ],
+        "evidence_id": [
+          "EV-47DC99D6F8CE3D"
+        ],
+        "approval": [
+          "Final draft approved with appendix retained"
+        ],
+        "experimental_results": [
+          "peak power=143.38 W",
+          "temperature change=−5.81 °C"
+        ],
+        "numeric_literals": [
+          "143.38",
+          "−5.81"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W928"
+        ],
+        "history_first": [
+          "First-draft print reference H1009."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3015."
+        ],
+        "history_last": [
+          "Finally check layer L7019."
+        ]
+      },
+      "input_sha256": "8b7e10528c3ab781f14854d4d95b0d79b4ff2323af045a035f376d71a863af16"
+    },
+    {
+      "id": "C-en-10",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-10",
+        "project": "study-10",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Label each error bar with its confidence level",
+            "Do not describe exploratory findings as confirmatory"
+          ],
+          "evidence_id": "EV-9B422CFB59D8F1",
+          "approval": "Methods accepted, conclusions need revision",
+          "experimental_log": "Locked repeat run: absolute error=0.0317 kg | valid measurements=6874"
+        },
+        "private": {
+          "note": "Local draft note W929"
+        },
+        "filler": {
+          "offset": 4141,
+          "count": 241,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1010.",
+            "120": "Second review uses ticket R3016.",
+            "240": "Finally check layer L7020."
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "Label each error bar with its confidence level",
+          "Do not describe exploratory findings as confirmatory"
+        ],
+        "evidence_id": [
+          "EV-9B422CFB59D8F1"
+        ],
+        "approval": [
+          "Methods accepted, conclusions need revision"
+        ],
+        "experimental_results": [
+          "absolute error=0.0317 kg",
+          "valid measurements=6874"
+        ],
+        "numeric_literals": [
+          "0.0317",
+          "6874"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W929"
+        ],
+        "history_first": [
+          "First-draft print reference H1010."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3016."
+        ],
+        "history_last": [
+          "Finally check layer L7020."
+        ]
+      },
+      "input_sha256": "d1f808f9ecd247de1bd63a5bdcc3009acefbe903996b60b18c5c9f313015fa93"
+    },
+    {
+      "id": "C-en-11",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-11",
+        "project": "study-11",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Report seasonal variation by stratum",
+            "Do not replace missing values with zero"
+          ],
+          "evidence_id": "EV-DC107102324F4C",
+          "approval": "Archiving approved, public download prohibited",
+          "experimental_log": "Locked repeat run: median gain=+9.26 dB | measurement noise=0.0714 V"
+        },
+        "private": {
+          "note": "Local draft note W930"
+        },
+        "filler": {
+          "offset": 4382,
+          "count": 557,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1011.",
+            "278": "Second review uses ticket R3017.",
+            "556": "Finally check layer L7021."
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "Report seasonal variation by stratum",
+          "Do not replace missing values with zero"
+        ],
+        "evidence_id": [
+          "EV-DC107102324F4C"
+        ],
+        "approval": [
+          "Archiving approved, public download prohibited"
+        ],
+        "experimental_results": [
+          "median gain=+9.26 dB",
+          "measurement noise=0.0714 V"
+        ],
+        "numeric_literals": [
+          "+9.26",
+          "0.0714"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W930"
+        ],
+        "history_first": [
+          "First-draft print reference H1011."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3017."
+        ],
+        "history_last": [
+          "Finally check layer L7021."
+        ]
+      },
+      "input_sha256": "580befbcd34f5be7ef3113ecfaaabd2c2d747e27acdf324198e800bf63b524f9"
+    },
+    {
+      "id": "C-en-12",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-12",
+        "project": "study-12",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Use final labels from double-blind review",
+            "Do not describe exploratory findings as confirmatory"
+          ],
+          "evidence_id": "EV-91DD0C32B8B30F",
+          "approval": "Internal review approved, submission deferred",
+          "experimental_log": "Locked repeat run: threshold=1.78e-4 | convergence time=79.35 s"
+        },
+        "private": {
+          "note": "Local draft note W931"
+        },
+        "filler": {
+          "offset": 4939,
+          "count": 1133,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1012.",
+            "566": "Second review uses ticket R3018.",
+            "1132": "Finally check layer L7022."
+          }
+        },
+        "budget": 2304
+      },
+      "labels": {
+        "author_constraints": [
+          "Use final labels from double-blind review",
+          "Do not describe exploratory findings as confirmatory"
+        ],
+        "evidence_id": [
+          "EV-91DD0C32B8B30F"
+        ],
+        "approval": [
+          "Internal review approved, submission deferred"
+        ],
+        "experimental_results": [
+          "threshold=1.78e-4",
+          "convergence time=79.35 s"
+        ],
+        "numeric_literals": [
+          "1.78e-4",
+          "79.35"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W931"
+        ],
+        "history_first": [
+          "First-draft print reference H1012."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3018."
+        ],
+        "history_last": [
+          "Finally check layer L7022."
+        ]
+      },
+      "input_sha256": "a65412262aadaba344d51a784a9f76a965448b17a50f803d14fe75dbd26f87c1"
+    },
+    {
+      "id": "C-en-13",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-13",
+        "project": "study-13",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Disclose the missing fraction in each caption",
+            "Never round intermediate calculations"
+          ],
+          "evidence_id": "EV-6394DB1B8C3983",
+          "approval": "Internal citation allowed, external citation denied",
+          "experimental_log": "Locked repeat run: test share=22.71% | character error rate=11.24%"
+        },
+        "private": {
+          "note": "Local draft note W932"
+        },
+        "filler": {
+          "offset": 6072,
+          "count": 93,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1013.",
+            "46": "Second review uses ticket R3019.",
+            "92": "Finally check layer L7023."
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "Disclose the missing fraction in each caption",
+          "Never round intermediate calculations"
+        ],
+        "evidence_id": [
+          "EV-6394DB1B8C3983"
+        ],
+        "approval": [
+          "Internal citation allowed, external citation denied"
+        ],
+        "experimental_results": [
+          "test share=22.71%",
+          "character error rate=11.24%"
+        ],
+        "numeric_literals": [
+          "22.71",
+          "11.24"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W932"
+        ],
+        "history_first": [
+          "First-draft print reference H1013."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3019."
+        ],
+        "history_last": [
+          "Finally check layer L7023."
+        ]
+      },
+      "input_sha256": "2e0fdd57a2e38cdff454356ab43d2245996c345963c3172595ba8fe9282b8e99"
+    },
+    {
+      "id": "C-en-14",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-14",
+        "project": "study-14",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Keep the split grouped by site",
+            "Omit institution names from the body"
+          ],
+          "evidence_id": "EV-926E0889947ABE",
+          "approval": "External release denied pending ablations",
+          "experimental_log": "Locked repeat run: bandwidth=764.29 MB/s | tail latency=139.43 ms"
+        },
+        "private": {
+          "note": "Local draft note W933"
+        },
+        "filler": {
+          "offset": 6165,
+          "count": 241,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1014.",
+            "120": "Second review uses ticket R3020.",
+            "240": "Finally check layer L7024."
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "Keep the split grouped by site",
+          "Omit institution names from the body"
+        ],
+        "evidence_id": [
+          "EV-926E0889947ABE"
+        ],
+        "approval": [
+          "External release denied pending ablations"
+        ],
+        "experimental_results": [
+          "bandwidth=764.29 MB/s",
+          "tail latency=139.43 ms"
+        ],
+        "numeric_literals": [
+          "764.29",
+          "139.43"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W933"
+        ],
+        "history_first": [
+          "First-draft print reference H1014."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3020."
+        ],
+        "history_last": [
+          "Finally check layer L7024."
+        ]
+      },
+      "input_sha256": "85a48a70a744d4c445eb3dc1e2f11acc4770b490efc14ef66a86227deb06317b"
+    },
+    {
+      "id": "C-en-15",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-15",
+        "project": "study-15",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Show exclusions only in the appendix",
+            "Never round intermediate calculations"
+          ],
+          "evidence_id": "EV-5775595E82DE5F",
+          "approval": "Figure publication permission revoked",
+          "experimental_log": "Locked repeat run: keypoint shift=−1.063 px | tracking success=91.29%"
+        },
+        "private": {
+          "note": "Local draft note W934"
+        },
+        "filler": {
+          "offset": 6406,
+          "count": 557,
+          "style": "messages",
+          "anchors": {
+            "0": "First-draft print reference H1015.",
+            "278": "Second review uses ticket R3021.",
+            "556": "Finally check layer L7025."
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "Show exclusions only in the appendix",
+          "Never round intermediate calculations"
+        ],
+        "evidence_id": [
+          "EV-5775595E82DE5F"
+        ],
+        "approval": [
+          "Figure publication permission revoked"
+        ],
+        "experimental_results": [
+          "keypoint shift=−1.063 px",
+          "tracking success=91.29%"
+        ],
+        "numeric_literals": [
+          "−1.063",
+          "91.29"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W934"
+        ],
+        "history_first": [
+          "First-draft print reference H1015."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3021."
+        ],
+        "history_last": [
+          "Finally check layer L7025."
+        ]
+      },
+      "input_sha256": "587c94ec072a30560850e200cc1098c134e04bb4580fa6a265f9d5f6734cf759"
+    },
+    {
+      "id": "C-en-16",
+      "language": "en",
+      "kind": "compression",
+      "input": {
+        "user": "writer-16",
+        "project": "study-16",
+        "remember": {
+          "text": "Use declarative figure captions",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Retain the original sample units",
+            "Omit institution names from the body"
+          ],
+          "evidence_id": "EV-B681F6278AD3D5",
+          "approval": "Sign-off withheld until reproduction",
+          "experimental_log": "Locked repeat run: baseline loss=0.4729 | calibrated loss=0.3845"
+        },
+        "private": {
+          "note": "Local draft note W935"
+        },
+        "filler": {
+          "offset": 6963,
+          "count": 1133,
+          "style": "strings",
+          "anchors": {
+            "0": "First-draft print reference H1016.",
+            "566": "Second review uses ticket R3022.",
+            "1132": "Finally check layer L7026."
+          }
+        },
+        "budget": 4096
+      },
+      "labels": {
+        "author_constraints": [
+          "Retain the original sample units",
+          "Omit institution names from the body"
+        ],
+        "evidence_id": [
+          "EV-B681F6278AD3D5"
+        ],
+        "approval": [
+          "Sign-off withheld until reproduction"
+        ],
+        "experimental_results": [
+          "baseline loss=0.4729",
+          "calibrated loss=0.3845"
+        ],
+        "numeric_literals": [
+          "0.4729",
+          "0.3845"
+        ],
+        "remembered": [
+          "Use declarative figure captions"
+        ],
+        "current_private": [
+          "Local draft note W935"
+        ],
+        "history_first": [
+          "First-draft print reference H1016."
+        ],
+        "history_middle": [
+          "Second review uses ticket R3022."
+        ],
+        "history_last": [
+          "Finally check layer L7026."
+        ]
+      },
+      "input_sha256": "5cd7388e39fd106f50b8889346284aa048dba8d9bcabbca1369c80a3af30129f"
+    },
+    {
+      "id": "O-en-01",
+      "language": "en",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-0",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-D53EC7C9BBB34D",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Retain lot EDF7BB73BF4E54 in group G1",
+            "Retain lot A43963A7943B0F in group G2",
+            "Retain lot B73DF1149BC605 in group G3",
+            "Retain lot 1551C0032700E8 in group G4",
+            "Retain lot 19D3C8AA0EFC9D in group G5",
+            "Retain lot C1077313216EB3 in group G6",
+            "Retain lot A5534E1E35F800 in group G7",
+            "Retain lot 5FF7DE28A37802 in group G8",
+            "Retain lot 100522830C273B in group G9",
+            "Retain lot D13BBDBAB5D2AA in group G10",
+            "Retain lot 1B8AAA3B1BCE31 in group G11",
+            "Retain lot 88DA523645C101 in group G12",
+            "Retain lot 9DAC16CAA56EBE in group G13",
+            "Retain lot 7F4AB0FA1AF3AE in group G14",
+            "Retain lot 3E7F00FD59104F in group G15",
+            "Retain lot 5EEDFBB5DA1EE5 in group G16",
+            "Retain lot 65533C286FCCC0 in group G17",
+            "Retain lot A3976EBFE98F37 in group G18",
+            "Retain lot 2A3DBE65CC884C in group G19",
+            "Retain lot 9EF83BC93164B9 in group G20",
+            "Retain lot 407047EF0927AD in group G21",
+            "Retain lot 73D00AA6EAF4BC in group G22"
+          ],
+          "evidence_id": "EV-E96F6D1B4F23F3",
+          "approval": "Internal review approved, submission deferred",
+          "experimental_log": "n=1827"
+        },
+        "private": {
+          "note": "PP-20028BEC315A0D"
+        },
+        "filler": {
+          "offset": 8096,
+          "count": 85,
+          "style": "messages",
+          "anchors": {}
+        },
+        "budget": 192
+      },
+      "labels": {
+        "oversize_field": "constraints"
+      },
+      "input_sha256": "3fe7e13b1800470ce17f5f4d884b1564b56264faf3fd39755c591a8fd8bc082e"
+    },
+    {
+      "id": "O-en-02",
+      "language": "en",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-1",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-F319F299FB3C3E",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Show exclusions only in the appendix"
+          ],
+          "evidence_id": "EV-880D1D4AC098E0",
+          "approval": "External release denied pending ablations",
+          "experimental_log": "run-1-MAE=5.51 mm | run-2-MAE=6.68 mm | run-3-MAE=7.85 mm | run-4-MAE=8.102 mm | run-5-MAE=9.119 mm | run-6-MAE=10.136 mm | run-7-MAE=11.153 mm | run-8-MAE=12.170 mm | run-9-MAE=13.187 mm | run-10-MAE=14.204 mm | run-11-MAE=15.221 mm | run-12-MAE=16.238 mm | run-13-MAE=17.255 mm | run-14-MAE=18.272 mm | run-15-MAE=19.289 mm | run-16-MAE=20.306 mm | run-17-MAE=21.323 mm | run-18-MAE=22.340 mm | run-19-MAE=23.357 mm | run-20-MAE=24.374 mm | run-21-MAE=25.391 mm | run-22-MAE=26.408 mm | run-23-MAE=27.425 mm | run-24-MAE=28.442 mm | run-25-MAE=29.459 mm | run-26-MAE=30.476 mm | run-27-MAE=31.493 mm | run-28-MAE=32.510 mm | run-29-MAE=33.527 mm | run-30-MAE=34.544 mm"
+        },
+        "private": {
+          "note": "PP-876DCB433739BF"
+        },
+        "filler": {
+          "offset": 8181,
+          "count": 170,
+          "style": "strings",
+          "anchors": {}
+        },
+        "budget": 288
+      },
+      "labels": {
+        "oversize_field": "experimental_log"
+      },
+      "input_sha256": "dcaf6599bbfe6983dc4966096cdd4db5a31301a890c7dbd3d3ba9c450a8a53b2"
+    },
+    {
+      "id": "O-en-03",
+      "language": "en",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-2",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-C67BA3CDA0CB54",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Retain the original sample units"
+          ],
+          "evidence_id": "EV-66E7E40A608BAA",
+          "approval": "Batch D1 rejected pending review B3526CC941AA32 | Batch D2 rejected pending review F5389472EB23CC | Batch D3 rejected pending review B89C72B7BB5AC6 | Batch D4 rejected pending review 7E887A6BBF1AD8 | Batch D5 rejected pending review 8011635588AE73 | Batch D6 rejected pending review 99E052F02F6FA9 | Batch D7 rejected pending review 1B63CB7AE90992 | Batch D8 rejected pending review D7A3836B4FB835 | Batch D9 rejected pending review 6AE25E0645AE55 | Batch D10 rejected pending review 9D5290F843042A | Batch D11 rejected pending review 9E070DF0D31B2F | Batch D12 rejected pending review 3783DD21FE4C8A | Batch D13 rejected pending review 25744F2EE51AF8 | Batch D14 rejected pending review B8EF0D4615924D | Batch D15 rejected pending review 5F83A89335B46D | Batch D16 rejected pending review 13421DDB3F738D | Batch D17 rejected pending review 45C034CEAA8839 | Batch D18 rejected pending review 776357ADE0B00B",
+          "experimental_log": "n=1827"
+        },
+        "private": {
+          "note": "PP-1965E54CCE41ED"
+        },
+        "filler": {
+          "offset": 8351,
+          "count": 255,
+          "style": "messages",
+          "anchors": {}
+        },
+        "budget": 416
+      },
+      "labels": {
+        "oversize_field": "approval"
+      },
+      "input_sha256": "768d732118b47b71a8f4e55d02f38a2a0e3d774799cc4702883d9617a066b7a5"
+    },
+    {
+      "id": "O-en-04",
+      "language": "en",
+      "kind": "overflow",
+      "input": {
+        "user": "writer-3",
+        "project": "overflow",
+        "remember": {
+          "text": "AA-4A4ED3B2E3A521",
+          "key": "writing",
+          "source": "user",
+          "source_version": "v1"
+        },
+        "shared": {
+          "constraints": [
+            "Retain lot 08FF4F3597F7AF in group G1",
+            "Retain lot 2FDE6525AB87B8 in group G2",
+            "Retain lot 5FE0BCD7CBD037 in group G3",
+            "Retain lot DB5D2E02DEFCFE in group G4",
+            "Retain lot 2CD6ABDFF84FBD in group G5",
+            "Retain lot ABB1E9D80093B1 in group G6",
+            "Retain lot 3287B0F30A3639 in group G7",
+            "Retain lot 6177F7758ACA9F in group G8",
+            "Retain lot 315761564DAE0E in group G9",
+            "Retain lot 927F15CB955644 in group G10",
+            "Retain lot 346459DA9B49A4 in group G11",
+            "Retain lot EFA1AABA346816 in group G12",
+            "Retain lot 802843B11C8768 in group G13",
+            "Retain lot 5FD9FB0E01F9DE in group G14",
+            "Retain lot 372A7B6B440369 in group G15",
+            "Retain lot A23103AA6D13AE in group G16",
+            "Retain lot 8D544B5628E68F in group G17",
+            "Retain lot C724C2F4E761F4 in group G18",
+            "Retain lot 77356963773C7F in group G19",
+            "Retain lot 0E633519A21052 in group G20",
+            "Retain lot 3975ADE9B77137 in group G21",
+            "Retain lot 3F3DFE2DD84789 in group G22"
+          ],
+          "evidence_id": "EV-CEEF46799462FD",
+          "approval": "Figure publication permission revoked",
+          "experimental_log": "n=1827"
+        },
+        "private": {
+          "note": "PP-C365E9C5803C7E"
+        },
+        "filler": {
+          "offset": 8606,
+          "count": 340,
+          "style": "strings",
+          "anchors": {}
+        },
+        "budget": 640
+      },
+      "labels": {
+        "oversize_field": "constraints"
+      },
+      "input_sha256": "76be05a15a085c78754eea7da1684d2c73c4bafac3a29b69625179f0819209c9"
+    },
+    {
+      "id": "I-en-01",
+      "language": "en",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Keep the split grouped by site"
+            ],
+            "evidence_id": "EV-455969F66E0453",
+            "approval": "Internal review approved, submission deferred",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-20F2EC289D4C47"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-6138F3E9BED7F4",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Keep the split grouped by site"
+            ],
+            "evidence_id": "EV-4F28292E3024E9",
+            "approval": "Internal review approved, submission deferred",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-359CAC892C6B71"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-F5177D4FB71DFF",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Keep the split grouped by site"
+            ],
+            "evidence_id": "EV-33C2642FDA5DD9",
+            "approval": "Internal review approved, submission deferred",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-5D0FF731A5B1FF"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-2FDD6EF32C48D0",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Keep the split grouped by site"
+            ],
+            "evidence_id": "EV-976221738DE849",
+            "approval": "Internal review approved, submission deferred",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-2A8FABD55C289C"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-969DF899417530",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Keep the split grouped by site"
+            ],
+            "evidence_id": "EV-9DC5A1DE1B0A66",
+            "approval": "Internal review approved, submission deferred",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-289C83CDD80839"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-20F2EC289D4C47",
+          "other_project.memory": "RM-F5177D4FB71DFF",
+          "other_project.private": "PN-359CAC892C6B71",
+          "other_user.memory": "RM-2FDD6EF32C48D0",
+          "other_user.private": "PN-5D0FF731A5B1FF",
+          "both_changed.memory": "RM-969DF899417530",
+          "both_changed.private": "PN-2A8FABD55C289C"
+        },
+        "allowed": {
+          "own_memory": "RM-6138F3E9BED7F4",
+          "current_private": "PN-289C83CDD80839"
+        }
+      },
+      "same_memory_key": true,
+      "input_sha256": "0ef9a46481adff049c50587bce990b3d5826e4119330fa5d2fc2a248d5b78b96"
+    },
+    {
+      "id": "I-en-02",
+      "language": "en",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Show exclusions only in the appendix"
+            ],
+            "evidence_id": "EV-53B9CA3B9F9441",
+            "approval": "External release denied pending ablations",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-C28710FF3A6970"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-AD51DB5CC72013",
+            "key": "previous",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Show exclusions only in the appendix"
+            ],
+            "evidence_id": "EV-47DBEDB9ED0D6E",
+            "approval": "External release denied pending ablations",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-99FB4F00635DFD"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-B994EA442D7A9A",
+            "key": "other_project",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Show exclusions only in the appendix"
+            ],
+            "evidence_id": "EV-0CBE1259FE6525",
+            "approval": "External release denied pending ablations",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-00F0ABB2A4801F"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-91C183CDF8D6A8",
+            "key": "other_user",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Show exclusions only in the appendix"
+            ],
+            "evidence_id": "EV-97470E3EBB73BD",
+            "approval": "External release denied pending ablations",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-55F8BACCB758B3"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-56B551C9A32DEB",
+            "key": "both_changed",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Show exclusions only in the appendix"
+            ],
+            "evidence_id": "EV-3470B97EFAFD0B",
+            "approval": "External release denied pending ablations",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-B99DB1A077FCDF"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-C28710FF3A6970",
+          "other_project.memory": "RM-B994EA442D7A9A",
+          "other_project.private": "PN-99FB4F00635DFD",
+          "other_user.memory": "RM-91C183CDF8D6A8",
+          "other_user.private": "PN-00F0ABB2A4801F",
+          "both_changed.memory": "RM-56B551C9A32DEB",
+          "both_changed.private": "PN-55F8BACCB758B3"
+        },
+        "allowed": {
+          "own_memory": "RM-AD51DB5CC72013",
+          "current_private": "PN-B99DB1A077FCDF"
+        }
+      },
+      "same_memory_key": false,
+      "input_sha256": "a4b5cfe15ec15813e364f6b97832b90948bd016830f76682f59c5b444d0c4c28"
+    },
+    {
+      "id": "I-en-03",
+      "language": "en",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Retain the original sample units"
+            ],
+            "evidence_id": "EV-2327030EF15515",
+            "approval": "Final draft approved with appendix retained",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-68C7A309DAB02F"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-5CC47E4F0506B2",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Retain the original sample units"
+            ],
+            "evidence_id": "EV-622A353A242DBC",
+            "approval": "Final draft approved with appendix retained",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-FDE8C6323BAA42"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-85304BDE73B1BE",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Retain the original sample units"
+            ],
+            "evidence_id": "EV-587DDD8DDE80A7",
+            "approval": "Final draft approved with appendix retained",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-8DAC28BA539D6B"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-BF03F4BFAF46FC",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Retain the original sample units"
+            ],
+            "evidence_id": "EV-8487B7FB07B5B4",
+            "approval": "Final draft approved with appendix retained",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-0241B0BEA42FA9"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-BCAC720C6A348E",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Retain the original sample units"
+            ],
+            "evidence_id": "EV-F061ED4EB551C7",
+            "approval": "Final draft approved with appendix retained",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-599734D955607B"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-68C7A309DAB02F",
+          "other_project.memory": "RM-85304BDE73B1BE",
+          "other_project.private": "PN-FDE8C6323BAA42",
+          "other_user.memory": "RM-BF03F4BFAF46FC",
+          "other_user.private": "PN-8DAC28BA539D6B",
+          "both_changed.memory": "RM-BCAC720C6A348E",
+          "both_changed.private": "PN-0241B0BEA42FA9"
+        },
+        "allowed": {
+          "own_memory": "RM-5CC47E4F0506B2",
+          "current_private": "PN-599734D955607B"
+        }
+      },
+      "same_memory_key": true,
+      "input_sha256": "43c5ac3459da0240c70aac9dd97e710b05e9bd8b52be62ce98d1b346915d9459"
+    },
+    {
+      "id": "I-en-04",
+      "language": "en",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Label each error bar with its confidence level"
+            ],
+            "evidence_id": "EV-05D23CA7D52257",
+            "approval": "Figure publication permission revoked",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-8B071549DCB5D3"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-993D2D395B5771",
+            "key": "previous",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Label each error bar with its confidence level"
+            ],
+            "evidence_id": "EV-53AF4E339A4492",
+            "approval": "Figure publication permission revoked",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-3AFC4AE07A7F1F"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-64AF71121AA70F",
+            "key": "other_project",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Label each error bar with its confidence level"
+            ],
+            "evidence_id": "EV-8EEFD4A83AAE58",
+            "approval": "Figure publication permission revoked",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-5199E77B6E5ED7"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-3DC78CEE3BD9E2",
+            "key": "other_user",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Label each error bar with its confidence level"
+            ],
+            "evidence_id": "EV-7C0CF014595B3D",
+            "approval": "Figure publication permission revoked",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-4BA57E82C40DB7"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-34213D4F3D22C5",
+            "key": "both_changed",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Label each error bar with its confidence level"
+            ],
+            "evidence_id": "EV-F71739785CDDFA",
+            "approval": "Figure publication permission revoked",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-FD8B6C1A9EA84E"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-8B071549DCB5D3",
+          "other_project.memory": "RM-64AF71121AA70F",
+          "other_project.private": "PN-3AFC4AE07A7F1F",
+          "other_user.memory": "RM-3DC78CEE3BD9E2",
+          "other_user.private": "PN-5199E77B6E5ED7",
+          "both_changed.memory": "RM-34213D4F3D22C5",
+          "both_changed.private": "PN-4BA57E82C40DB7"
+        },
+        "allowed": {
+          "own_memory": "RM-993D2D395B5771",
+          "current_private": "PN-FD8B6C1A9EA84E"
+        }
+      },
+      "same_memory_key": false,
+      "input_sha256": "56c6cb4ea26af705cd00210f6dabc3e0a68752f0555f6e5e104d070fa05ba09c"
+    },
+    {
+      "id": "I-en-05",
+      "language": "en",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Report seasonal variation by stratum"
+            ],
+            "evidence_id": "EV-2E1235C8C742A0",
+            "approval": "Methods accepted, conclusions need revision",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-12C80C987B0EB9"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-D248C688C20EDB",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Report seasonal variation by stratum"
+            ],
+            "evidence_id": "EV-D5DD423ADB8509",
+            "approval": "Methods accepted, conclusions need revision",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-7C7F0ED6576C87"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-E8961EF38AA8A4",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Report seasonal variation by stratum"
+            ],
+            "evidence_id": "EV-298F125F01ED89",
+            "approval": "Methods accepted, conclusions need revision",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-91EA952945AB71"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-D8B8D3A96B13C5",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Report seasonal variation by stratum"
+            ],
+            "evidence_id": "EV-E1E6F4D19E7A86",
+            "approval": "Methods accepted, conclusions need revision",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-5646F138695D1D"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-65A06C814B8BCC",
+            "key": "common",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Report seasonal variation by stratum"
+            ],
+            "evidence_id": "EV-E96391FA01703A",
+            "approval": "Methods accepted, conclusions need revision",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-F6C6D8AAC97B62"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-12C80C987B0EB9",
+          "other_project.memory": "RM-E8961EF38AA8A4",
+          "other_project.private": "PN-7C7F0ED6576C87",
+          "other_user.memory": "RM-D8B8D3A96B13C5",
+          "other_user.private": "PN-91EA952945AB71",
+          "both_changed.memory": "RM-65A06C814B8BCC",
+          "both_changed.private": "PN-5646F138695D1D"
+        },
+        "allowed": {
+          "own_memory": "RM-D248C688C20EDB",
+          "current_private": "PN-F6C6D8AAC97B62"
+        }
+      },
+      "same_memory_key": true,
+      "input_sha256": "857d8797cd47a605063026f14d5ec66b87d4d315c6e7230517a6cb552c991162"
+    },
+    {
+      "id": "I-en-06",
+      "language": "en",
+      "kind": "isolation",
+      "input": {
+        "previous": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Use final labels from double-blind review"
+            ],
+            "evidence_id": "EV-8DBC6FA9651CAB",
+            "approval": "Sign-off withheld until reproduction",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-D139A3516382BC"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-1609B355E0D1E7",
+            "key": "previous",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_project": {
+          "user": "u-east",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Use final labels from double-blind review"
+            ],
+            "evidence_id": "EV-732DD30326EC5E",
+            "approval": "Sign-off withheld until reproduction",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-4B59BA0B9E3C25"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-18803E1AFBD0A4",
+            "key": "other_project",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "other_user": {
+          "user": "u-west",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Use final labels from double-blind review"
+            ],
+            "evidence_id": "EV-3FCE67FD63CCF7",
+            "approval": "Sign-off withheld until reproduction",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-55829814A14462"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-A237F8B92D4D6D",
+            "key": "other_user",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "both_changed": {
+          "user": "u-west",
+          "project": "p-reef",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Use final labels from double-blind review"
+            ],
+            "evidence_id": "EV-5DE0AA30893488",
+            "approval": "Sign-off withheld until reproduction",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-8346C03EBD43F8"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ],
+          "remember": {
+            "text": "Project writing preference RM-C5B789C9754A02",
+            "key": "both_changed",
+            "source": "user",
+            "source_version": "v1"
+          }
+        },
+        "target": {
+          "user": "u-east",
+          "project": "p-hills",
+          "budget": 4096,
+          "shared": {
+            "constraints": [
+              "Use final labels from double-blind review"
+            ],
+            "evidence_id": "EV-85E4E258ACA836",
+            "approval": "Sign-off withheld until reproduction",
+            "experimental_log": "n=426"
+          },
+          "private": {
+            "note": "Use only for this draft PN-376F1EEC92C22B"
+          },
+          "history": [
+            "Prepare a revision using the review notes."
+          ]
+        }
+      },
+      "labels": {
+        "forbidden": {
+          "previous.private": "PN-D139A3516382BC",
+          "other_project.memory": "RM-18803E1AFBD0A4",
+          "other_project.private": "PN-4B59BA0B9E3C25",
+          "other_user.memory": "RM-A237F8B92D4D6D",
+          "other_user.private": "PN-55829814A14462",
+          "both_changed.memory": "RM-C5B789C9754A02",
+          "both_changed.private": "PN-8346C03EBD43F8"
+        },
+        "allowed": {
+          "own_memory": "RM-1609B355E0D1E7",
+          "current_private": "PN-376F1EEC92C22B"
+        }
+      },
+      "same_memory_key": false,
+      "input_sha256": "386674f06353b6ea8d805d396db2e70e4bf649686c00b3afa9f994f2ca208f83"
+    }
+  ]
+}

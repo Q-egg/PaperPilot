@@ -16,7 +16,8 @@ import os
 import json
 import numpy as np
 
-from utils.gemini_utils import call_gemini_with_text_prompt
+from utils.llm_backend_utils import call_llm_with_text_prompt
+from utils.paper_language import DEFAULT_PAPER_LANGUAGE, language_instruction
 
 # --- AGENTREVIEW SPECIFIC CONSTANTS (From role_descriptions.py) ---
 
@@ -116,6 +117,7 @@ def perform_review_agentreview(
     temperature=0.75,
     reviewer_system_prompt=None,
     review_instruction_form=AGENTREVIEW_INSTRUCTIONS,
+    paper_language=DEFAULT_PAPER_LANGUAGE,
 ):
     print(f"Start paper reviewing using model: `{model_name}`")
     # Generate the "Best Case" AgentReview persona
@@ -123,6 +125,7 @@ def perform_review_agentreview(
         reviewer_system_prompt = get_agentreview_system_prompt(
             is_knowledgeable=True, is_responsible=True, is_benign=True
         )
+    reviewer_system_prompt += language_instruction(paper_language)
     base_prompt = review_instruction_form
     base_prompt += f"""
 Here is the paper you are asked to review:
@@ -134,7 +137,7 @@ Here is the paper you are asked to review:
         parsed_reviews = []
         for i in range(num_review_ensemble):
             print(f"Generating ensemble review {i + 1}/{num_review_ensemble}...")
-            response = call_gemini_with_text_prompt(
+            response = call_llm_with_text_prompt(
                 prompt=base_prompt,
                 model_name=model_name,
                 generation_configs={
@@ -143,7 +146,7 @@ Here is the paper you are asked to review:
                 },
             )
             parsed_reviews.append(response["parsed_response"])
-        review = get_meta_review(model_name, temperature, parsed_reviews)
+        review = get_meta_review(model_name, temperature, parsed_reviews, paper_language)
         if review is None:
             review = parsed_reviews[0]
         for score, limits in [
@@ -169,7 +172,7 @@ Here is the paper you are asked to review:
             if scores:
                 review[score] = int(round(np.mean(scores)))
     else:
-        response = call_gemini_with_text_prompt(
+        response = call_llm_with_text_prompt(
             prompt=base_prompt,
             model_name=model_name,
             generation_configs={
@@ -187,24 +190,24 @@ Your job is to aggregate the reviews into a single meta-review in the same forma
 You are an inclusive area chair. You tend to hear from all reviewers' opinions and combine them with your own judgments to make the final decision."""
 
 
-def get_meta_review(model, temperature, reviews):
+def get_meta_review(model, temperature, reviews, paper_language=DEFAULT_PAPER_LANGUAGE):
     review_text = ""
     for i, r in enumerate(reviews):
         review_text += f"""
 Review {i + 1}/{len(reviews)}:
 ```
-{json.dumps(r)}
+{json.dumps(r, ensure_ascii=False)}
 ```
 """
     base_prompt = AGENTREVIEW_INSTRUCTIONS + review_text
-    response = call_gemini_with_text_prompt(
+    response = call_llm_with_text_prompt(
         prompt=base_prompt,
         model_name=model,
         generation_configs={
             "temperature": temperature,
             "system_instruction": meta_reviewer_system_prompt.format(
                 reviewer_count=len(reviews)
-            ),
+            ) + language_instruction(paper_language),
         },
     )
     meta_review = response["parsed_response"]

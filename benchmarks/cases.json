@@ -1,0 +1,28 @@
+{
+  "version": "routing-v1",
+  "goal": "Evaluate the effect of sparse routing on classification accuracy.",
+  "experimental_log": "Baseline accuracy: 82%\nRouter accuracy: 91%",
+  "sources": [
+    {"id":"Lin2024SparseRouting","title":"Sparse Routing","author":"A. Lin","year":2024,"claim":"Sparse routing activates selected experts."},
+    {"id":"Wu2024DenseRouting","title":"Dense Routing","author":"B. Wu","year":2024,"claim":"Dense routing activates all experts."}
+  ],
+  "chart": {"kind":"bar","labels":["Baseline","Router"],"series":[{"name":"Accuracy (%)","values":[82,91]}],"y_label":"Accuracy (%)"},
+  "sections": {
+    "abstract":"We evaluate routing with a fixed validation set.",
+    "introduction":"Routing determines how computation is distributed.",
+    "related":"Sparse routing activates selected experts \\cite{Lin2024SparseRouting}.",
+    "method":"A router selects the active subset of experts.",
+    "experiments":"The comparison uses the same split.\n\nRouter accuracy was 91\\%.",
+    "conclusion":"The router performed better on this validation set."
+  },
+  "cases": [
+    {"id":"supplied","expected":"completed","description":"自带配图"},
+    {"id":"automatic","expected":"completed","description":"从日志绘图","auto":true},
+    {"id":"missing","expected":"paused","description":"缺少实验日志"},
+    {"id":"wrong_reference","expected":"completed","description":"文献存在，论点引用错误"},
+    {"id":"wrong_number","expected":"completed","description":"正文数值与实验日志冲突"},
+    {"id":"unsupported","expected":"paused","description":"文献存在，原文不支持且无替代来源"},
+    {"id":"outage","expected":"draft","description":"关闭检索与绘图","auto":true},
+    {"id":"resume","expected":"completed","description":"写作途中中断，重新加载任务"}
+  ]
+}

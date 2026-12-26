@@ -13,19 +13,22 @@
 # limitations under the License.
 
 from utils.common_utils import load_md_file
-from utils.gemini_utils import call_gemini_with_contents
+from utils.llm_backend_utils import call_llm_with_text_prompt
+from utils.paper_language import DEFAULT_PAPER_LANGUAGE, language_instruction
+from utils.model_config import TEXT_MODEL
 import json
-from google.genai import types  # type: ignore
 
 from methods.prompts.outline_agent import outline_agent_system_prompt
 
 
 class OutlineAgent:
     def __init__(
-        self, model_name: str = "gemini-3.1-pro-preview", cutoff_date: str = "2024-10"
+        self, model_name: str = TEXT_MODEL, cutoff_date: str = "2024-10",
+        paper_language: str = DEFAULT_PAPER_LANGUAGE,
     ):
         self.model_name = model_name
         self.cutoff_date = cutoff_date
+        self.paper_language = paper_language
 
     def run(
         self,
@@ -35,26 +38,30 @@ class OutlineAgent:
         conference_guidelines_file: str,
         output_filepath: str = None,
     ):
-        contents = [
-            types.Part.from_text(
-                text=outline_agent_system_prompt.format(cutoff_date=self.cutoff_date)
-            ),
-            types.Part.from_text(text="'idea.md':\n" + load_md_file(idea_file)),
-            types.Part.from_text(
-                text="'experimental_log.md':\n" + load_md_file(experimental_log_file)
-            ),
-            types.Part.from_text(
-                text="'template.tex':\n" + load_md_file(latex_template_file)
-            ),
-            types.Part.from_text(text=load_md_file(conference_guidelines_file)),
-        ]
-        response_dict = call_gemini_with_contents(
-            contents=contents,
-            model_name=self.model_name,
+        materials = "\n\n".join([
+            "'idea.md':\n" + load_md_file(idea_file),
+            "'experimental_log.md':\n" + load_md_file(experimental_log_file),
+            "'template.tex':\n" + load_md_file(latex_template_file),
+            load_md_file(conference_guidelines_file),
+        ])
+        system = outline_agent_system_prompt.format(cutoff_date=self.cutoff_date)
+        system += language_instruction(self.paper_language)
+        system += (
+            " Use the selected language for the outline and figure descriptions. Keep figure_id "
+            "as a unique ASCII identifier, plot_type as plot or diagram, and data_source, "
+            "aspect_ratio and file names unchanged. Use English academic terms for search queries."
+        )
+        response_dict = call_llm_with_text_prompt(
+            materials, self.model_name, generation_configs={"system_instruction": system},
         )
         json_result = response_dict["parsed_response"]
+        if not (isinstance(json_result, dict)
+                and isinstance(json_result.get("intro_related_work_plan"), dict)
+                and isinstance(json_result.get("section_plan"), list)
+                and isinstance(json_result.get("plotting_plan"), list)):
+            raise ValueError("Invalid outline: expected literature, section and plotting plans.")
         if output_filepath is not None:
             with open(output_filepath, "w") as f:
-                json.dump(json_result, f, indent=4)
+                json.dump(json_result, f, indent=4, ensure_ascii=False)
                 print(f"outline.json output written to {output_filepath}")
         return json_result

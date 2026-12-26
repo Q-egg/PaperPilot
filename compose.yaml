@@ -1,0 +1,92 @@
+name: paperpilot
+x-service: &service
+  image: paperpilot:local
+  build:
+    context: .
+  env_file:
+    - path: .env
+      required: false
+  environment: &settings
+    PAPER_DB_HOST: mysql
+    PAPER_DB_PASSWORD: ${PAPER_DB_PASSWORD:?Run scripts/create_service_env.py first}
+    PAPER_REDIS_HOST: redis
+    PAPER_REDIS_PASSWORD: ${PAPER_REDIS_PASSWORD:?Missing Redis password}
+    PAPER_CHROMA_HOST: chroma
+    PAPER_MODELS: /models/e5
+    PAPER_STATE: /state
+    PAPER_ALLOW_LIVE: ${PAPER_ALLOW_LIVE:-0}
+  volumes:
+    - state:/state
+    - ./.models/e5:/models/e5:ro
+  depends_on:
+    mysql: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    chroma: {condition: service_started}
+  init: true
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: paper
+      MYSQL_USER: scholar
+      MYSQL_PASSWORD: ${PAPER_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Missing MySQL root password}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_bin"]
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER -D paper -e 'SELECT 1' >/dev/null"]
+      interval: 4s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+  redis:
+    image: redis:8
+    environment:
+      REDISCLI_AUTH: ${PAPER_REDIS_PASSWORD}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDISCLI_AUTH\""]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  chroma:
+    image: chromadb/chroma@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6
+    volumes: [chroma:/data]
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+    restart: unless-stopped
+  api:
+    <<: *service
+    environment:
+      <<: *settings
+      PAPER_API_TOKEN: ${PAPER_API_TOKEN:?Missing API token}
+      PAPER_EXTRA_USERS: '${PAPER_EXTRA_USERS:-}'
+    ports: ["127.0.0.1:${PAPER_HTTP_PORT:-18080}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready',timeout=6)"]
+      interval: 15s
+      timeout: 10s
+      retries: 6
+      start_period: 35s
+  worker:
+    <<: *service
+    command: ["celery", "-A", "server.worker:celery", "worker", "-Q", "paper", "--loglevel=INFO", "--concurrency=2", "--max-tasks-per-child=60", "--without-gossip", "--without-mingle"]
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A server.worker:celery inspect ping --destination celery@$$HOSTNAME --timeout 4 | grep -q pong"]
+      interval: 60s
+      timeout: 12s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  mysql:
+  redis:
+  chroma:
+  state:

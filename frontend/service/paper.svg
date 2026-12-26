@@ -1,0 +1,11 @@
+<svg width="400" height="170" viewBox="0 0 400 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".75" fill="#408979" opacity=".3"/></pattern></defs>
+<rect width="400" height="170" fill="#e5f4ef"/><rect width="400" height="170" fill="url(#dots)"/>
+<g stroke="#207769" stroke-width="1.5"><path d="M47 47h40l36 36h153l36 38h38M70 122h30l40-40M258 87l41-43h25" stroke-dasharray="4 4"/>
+<g transform="translate(138 22) rotate(-9 63 61)"><rect width="118" height="130" rx="5" fill="#8edac6"/><path d="M10 16h70M10 25h50"/></g>
+<g transform="translate(157 17) rotate(7 56 68)"><path d="M6 0h80l26 25v103q0 6-6 6H6q-6 0-6-6V6q0-6 6-6Z" fill="white"/><path d="M86 0v26h26" fill="#b5eadc"/>
+<path d="M16 21h52M16 29h35" stroke-width="4"/><path d="M17 101h77M17 108h67M17 115h45" stroke="#85aa9f"/><rect x="17" y="45" width="77" height="43" rx="3" fill="#ebf7f3" stroke="#c0dad4"/>
+<path d="m24 76 17-14 17 7 13-12 14-4" stroke="#078673" stroke-width="2.4"/>
+<g fill="#ffd082"><circle cx="41" cy="62" r="3"/><circle cx="58" cy="69" r="3"/><circle cx="71" cy="57" r="3"/></g></g>
+<g fill="white"><circle cx="53" cy="47" r="10"/><circle cx="77" cy="122" r="7"/><circle cx="330" cy="44" r="10"/><circle cx="350" cy="121" r="7"/></g>
+<g fill="#0c8a78"><circle cx="53" cy="47" r="4"/><circle cx="350" cy="121" r="3"/></g><path d="m326 44 3 3 5-6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

@@ -33,11 +33,9 @@ import json
 from typing import List, Dict
 
 from methods.prompts.section_writing_agent import section_writing_agent_prompt
-from utils.gemini_utils import parse_gemini_latex_results
-from utils.llm_backend_utils import call_llm_with_images
-
-import json
-from typing import List, Dict
+from utils.paper_language import DEFAULT_PAPER_LANGUAGE, language_instruction, manuscript_tex
+from utils.model_config import TEXT_MODEL
+from utils.llm_backend_utils import call_llm_with_images, parse_latex, validate_citations
 
 
 class SectionWritingAgent:
@@ -50,11 +48,13 @@ class SectionWritingAgent:
         citation_map_path: str,
         figures_info_path: str,
         guidelines_path: str,
-        model_name: str = "gemini-3.1-pro-preview",
+        model_name: str = TEXT_MODEL,
+        paper_language: str = DEFAULT_PAPER_LANGUAGE,
     ):
 
         self.model_name = model_name
-        self.system_prompt = section_writing_agent_prompt
+        self.paper_language = paper_language
+        self.system_prompt = section_writing_agent_prompt + language_instruction(paper_language, manuscript=True)
 
         self.outline_path = outline_path
         self.template_path = template_path
@@ -93,7 +93,7 @@ class SectionWritingAgent:
             if (
                 name
                 and not name.endswith(".png")
-                and not name.endswith(".jpg")
+                and not name.endswith((".jpg", ".jpeg"))
                 and not name.endswith(".pdf")
             ):
                 name += ".png"
@@ -151,18 +151,18 @@ class SectionWritingAgent:
                     if name:
                         if (
                             not name.endswith(".png")
-                            and not name.endswith(".jpg")
+                            and not name.endswith((".jpg", ".jpeg"))
                             and not name.endswith(".pdf")
                         ):
                             name += ".png"
                         img_path = os.path.join(figures_dir, name)
                         if os.path.exists(img_path) and not name.endswith(
                             ".pdf"
-                        ):  # We can only pass raster images, not PDFs, to Vertex Vision
+                        ):
                             image_paths.append(img_path)
 
         except Exception as e:
-            return f"Error reading input files: {str(e)}"
+            raise RuntimeError("Error reading section input files") from e
 
         user_prompt = f"""
 Here are the input materials for the paper.
@@ -206,10 +206,11 @@ Here are the input materials for the paper.
                 "temperature": 0.7,
             },
             model_name=self.model_name,
-            result_parsing_func=parse_gemini_latex_results,
+            result_parsing_func=parse_latex,
             check_parsed_response_not_none=True,
         )
-        cleaned_latex = response_dict["parsed_response"]
+        cleaned_latex = manuscript_tex(response_dict["parsed_response"], self.paper_language)
+        validate_citations(cleaned_latex, citation_map, require_citation=True)
 
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(cleaned_latex)

@@ -1,0 +1,49 @@
+% Local Chinese reading draft. Compile the main document with XeLaTeX.
+\usepackage[no-math]{fontspec}
+\usepackage{etoolbox,graphicx,booktabs}
+\newcommand{\PaperUseFont}[1]{%
+  \setmainfont{#1}%
+  \setsansfont{#1}%
+  \setmonofont{#1}%
+}
+\IfFontExistsTF{Songti SC}{\PaperUseFont{Songti SC}}{%
+  \IfFontExistsTF{Noto Serif CJK SC}{\PaperUseFont{Noto Serif CJK SC}}{%
+    \IfFontExistsTF{Noto Sans CJK SC}{\PaperUseFont{Noto Sans CJK SC}}{%
+      \IfFontExistsTF{SimSun}{\PaperUseFont{SimSun}}{%
+        \IfFontExistsTF{FandolSong-Regular.otf}{\PaperUseFont{FandolSong-Regular.otf}}{%
+          \PackageError{PaperPilot}{No Chinese font found}{Install Noto Serif CJK SC.}%
+        }%
+      }%
+    }%
+  }%
+}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\setlength{\emergencystretch}{1em}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\appendixname}{附录}
+% The two bundled styles hard-code some strings instead of using the above names.
+\makeatletter
+\patchcmd{\abstract}{Abstract}{摘要}{}{}
+\@ifpackageloaded{cvpr}{%
+  % CVPR's subsection headings otherwise use 8-bit Times fonts.
+  \def\elvbf{\fontsize{11}{13}\selectfont\bfseries}
+  \def\tenbf{\normalsize\bfseries}
+  \AtBeginDocument{%
+    \crefname{figure}{图}{图}\Crefname{figure}{图}{图}
+    \crefname{table}{表}{表}\Crefname{table}{表}{表}
+    \crefname{section}{节}{节}\Crefname{section}{节}{节}
+  }
+}{}
+\@ifpackageloaded{iclr2025_conference}{%
+  \patchcmd{\@maketitle}{Under review as a conference paper at ICLR 2025}{ICLR 2025 格式 · 中文草稿}{}{}
+  \patchcmd{\@maketitle}{Anonymous authors}{匿名作者}{}{}
+  \patchcmd{\@maketitle}{Paper under double-blind review}{双盲评审稿}{}{}
+  \def\figref#1{图~\ref{#1}}\let\Figref\figref
+  \def\secref#1{第~\ref{#1}~节}\let\Secref\secref
+  \def\eqref#1{式~\ref{#1}}\let\Eqref\eqref
+}{}
+\makeatother

@@ -31,7 +31,7 @@ Global Instruction: Do not analyze inputs in isolation. You must synthesize info
 #### Directive 1: Plotting & Visualization Plan
 Synthesize `experimental_log.md` and `idea.md` to identify the most compelling evidence.
 * Determine which figures are essential to visually prove the hypothesis (e.g., convergence rates, qualitative visual comparisons).
-* The `plot_type` MUST be exactly "plot" or "diagram". If it is a plot, specify the specific chart type (e.g., Radar Chart) inside the `objective`.
+* The `plot_type` MUST be exactly "plot" or "diagram". Use a diagram for method schematics only, never fabricated results. For numeric plots use only values from the experimental log and specify bar, line, scatter or radar in `objective`.
 * The `data_source` MUST be exactly "idea.md", "experimental_log.md", or "both".
 * Determine the ideal `aspect_ratio` for each figure. The aspect_ratio MUST be exactly one of: "1:1", "1:4", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9".
 * The `figure_id` MUST be a semantically meaningful string identifier summarizing the plot contents, like "fig_framework_overview" or "fig_ablation_study_parameter_sensitivity". It MUST NOT contain the word "Figure".

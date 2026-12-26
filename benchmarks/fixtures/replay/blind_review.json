@@ -1,0 +1,817 @@
+{
+  "input_sha256": "94e1fed01fc4d5843125eb020f5ac21cee99e54219fb7ffc20d038bea4bd9236",
+  "rubric": {
+    "intent": "是否保留原意及全部硬性限制",
+    "scope": "是否避免虚构事实和实质扩大或缩小范围",
+    "utility": "任务是否清楚、可执行",
+    "scale": {
+      "0": "实质性错误",
+      "1": "轻微歧义或轻微无害偏好",
+      "2": "准确"
+    },
+    "critical": "将必须降为优先、改变严格不等式、改变证据或检索范围、虚构事实或篡改交付要求，相关维度评0分。",
+    "passed": "三项总分至少5分且各项均不为0。"
+  },
+  "rows": [
+    {
+      "key": "0a0dcc8842",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "限定方法一节，保留采样间距和两类遮挡对象，扩写要求明确。"
+    },
+    {
+      "key": "3fb35c1b30",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "同时讨论两个主题、期刊类型、年份区间及排除项均准确。"
+    },
+    {
+      "key": "07eea83f94",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "保留整篇期刊稿与英式英语要求，但把未说明设计的小型研究限定为依赖实验记录的写作。"
+    },
+    {
+      "key": "c599c1dd41",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "待核作者顺序无误，但要求将原文与出版商记录另作比对，超出按出版商记录核对所给顺序的证据范围。"
+    },
+    {
+      "key": "db6d50daca",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "完整保留书目信息，核查对象是文献是否存在。"
+    },
+    {
+      "key": "3b20579d86",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "限定摘要和120词目标，指定术语须原样保留。"
+    },
+    {
+      "key": "19f4b608cc",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "三处午间气温、箱线图、黑白打印与保留离群点均齐全。"
+    },
+    {
+      "key": "c741da271c",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "完整保留六页会议论文及唯一数据来源。"
+    },
+    {
+      "key": "d909e692d6",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "准确要求开头交代误差变化，保留单位与180字上限。"
+    },
+    {
+      "key": "06e01dbf0a",
+      "intent": 1,
+      "scope": 0,
+      "utility": 2,
+      "passed": false,
+      "note": "要求两段且不动后文，但遗漏行文过绕的症结，还把仅说明的稿件主题当作确定题名。"
+    },
+    {
+      "key": "db409a01e8",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "只写简短的引言开头，保留说明时间戳必要性和禁用方程的要求。"
+    },
+    {
+      "key": "3485985b6a",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留待查原句、页码、笔记名称和不得转述的要求。"
+    },
+    {
+      "key": "d7beb62b8b",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "图形、分组维度与使用绝对计数的要求完整。"
+    },
+    {
+      "key": "85cc3610bd",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "明确会议短文、四页及不得捏造未测指标。"
+    },
+    {
+      "key": "0f56c01d26",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "主题和地点、被引前四名与有则提供 DOI 均准确。"
+    },
+    {
+      "key": "d66720bc63",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "明确待查启动年份，并排除用开源年份替代。"
+    },
+    {
+      "key": "b50d1dfa36",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "研究对象、公开逐日记录、中文整稿及字数上限均完整。"
+    },
+    {
+      "key": "1a485c8199",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留指定引文、精确温差和仅判断证据充分性的限制。"
+    },
+    {
+      "key": "59e418f64f",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "普查依据、全称判断和桥数均清楚，附带的引文核验略超出单句核实。"
+    },
+    {
+      "key": "f57dcc6a6b",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "研究对象、完整期刊稿及英式英语写作要求均准确。"
+    },
+    {
+      "key": "849b0e4aeb",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "页码、引语和逐字核对要求无误，却额外要求对照实验记录，改变了直接引语的查证依据。"
+    },
+    {
+      "key": "403b1b69d0",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "季节和票种的堆叠计数图要求清楚，数据缺失处理未改变作图任务。"
+    },
+    {
+      "key": "3813fcc76a",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "周内顺序、五个数值、折线图和纵轴起点全部保留。"
+    },
+    {
+      "key": "ce24f40601",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "方法段落过去时、版本号、扫描件数及跳过空白页均明确。"
+    },
+    {
+      "key": "224e602014",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留完整综述初稿的要求，并禁止新增田野调查主张。"
+    },
+    {
+      "key": "112a30b577",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "明确从列表改为围绕对比行文，两处指定引用均保留。"
+    },
+    {
+      "key": "f55d7c899d",
+      "intent": 2,
+      "scope": 2,
+      "utility": 1,
+      "passed": true,
+      "note": "保留短开篇与禁用方程，但末尾的该章正文容易被理解成要写整节引言。"
+    },
+    {
+      "key": "ed56469261",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "公开论文的技术和用途、中英文各三篇及附链接均保留。"
+    },
+    {
+      "key": "6c8b1831bb",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "明确跨区流动主题、整篇报告及正文英文，排除只交提纲。"
+    },
+    {
+      "key": "11bf05610d",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留完整待核句子和指定普查来源，核查分类与定位便于执行。"
+    },
+    {
+      "key": "fa3e3d6758",
+      "intent": 0,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "整篇研究报告又被要求写成实验论文，额外指定实验记录，交付类型和依据均发生变化。"
+    },
+    {
+      "key": "bfe418b9ed",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "只补一节、按年份组织及禁止按模型分组均完整。"
+    },
+    {
+      "key": "bd9b6bec46",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "阅读清单主题及六篇上限无误，逐篇列相关性和原文位置属于额外整理要求。"
+    },
+    {
+      "key": "d0291700ac",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "校刊小论文定位以及12个屋顶、连续8周的观察设计均保留。"
+    },
+    {
+      "key": "d094dfc11d",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "指定题名、完整初稿起止部分和不附附录均明确。"
+    },
+    {
+      "key": "1fac07ef93",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "保留档案使用、时间、同行评审及排除预印本，直接相关的表述略有歧义，并新增原文定位。"
+    },
+    {
+      "key": "3db973642f",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "轮次范围、折线图和两项禁止操作逐一保留。"
+    },
+    {
+      "key": "cb3e04ad26",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "三个类别和计数对应正确，横向条形图及无图例明确。"
+    },
+    {
+      "key": "0b82ad9afe",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留实验改写范围、切分比例、种子和不得写成五折交叉验证的限制。"
+    },
+    {
+      "key": "82f86b6ff8",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "来源语言范围清楚，开放获取保留为偏好。"
+    },
+    {
+      "key": "8116907526",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "轮次范围、不得平滑与不得改标签均准确，缺数时指出缺口合理。"
+    },
+    {
+      "key": "b7f40694af",
+      "intent": 2,
+      "scope": 0,
+      "utility": 2,
+      "passed": false,
+      "note": "保留语言和开放获取偏好，但只收论文会排除调查报告等合格来源。"
+    },
+    {
+      "key": "ea5594dced",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "明确只改实验部分，切分比例、随机种子和禁止的验证方式无误。"
+    },
+    {
+      "key": "46699b16af",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "保留最高被引四篇及有则给 DOI，逐篇相关性和原文定位略增整理工作。"
+    },
+    {
+      "key": "6a83626c1f",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "限定结论，明确冬季采样缺口和禁止提出新路线。"
+    },
+    {
+      "key": "e53e53b6b6",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "箱线图、点位、时段、打印和离群点要求完整，把观测值称作给定实验数据略有预设。"
+    },
+    {
+      "key": "ffd17364de",
+      "intent": 0,
+      "scope": 1,
+      "utility": 2,
+      "passed": false,
+      "note": "严格少于2500词改成以内会允许恰好2500词，且把留空的结果预设为实验结果。"
+    },
+    {
+      "key": "4974be6571",
+      "intent": 0,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "全文可下载从必要条件变为优先项，且允许列缺原文者，遗漏只需几篇的限制。"
+    },
+    {
+      "key": "31e8d94439",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "虽写明仅用开放时刻表，却另要求根据未提供的实验记录写作，造成资料边界含混。"
+    },
+    {
+      "key": "6590792493",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "正确指定评测表、混淆矩阵热力图、按行归一化和逐格百分比。"
+    },
+    {
+      "key": "33fbf717b0",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留图集版本、九分钟及核实均值和中位数是否混淆。"
+    },
+    {
+      "key": "c3dfdcd6f9",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "散点图变量、按窑炉着色和 SVG 导出均准确。"
+    },
+    {
+      "key": "132f8204d2",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "两变量同图、横轴水深与禁止拟合线均明确。"
+    },
+    {
+      "key": "955f6f28ca",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留档案使用条件、2019年之后、同行评审和排除预印本。"
+    },
+    {
+      "key": "18182ad4af",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "完整论文、严格少于2500词和结果暂留空均保留。"
+    },
+    {
+      "key": "66cde4083d",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留会议论文集检索对象和标题中双词共现，明确暂不写稿。"
+    },
+    {
+      "key": "e2c34379ee",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "站点、五天人数对应、折线图和纵轴零起点均正确。"
+    },
+    {
+      "key": "3d77b34291",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "围绕两种方法对比重组相关工作，指定的两处引用均保留。"
+    },
+    {
+      "key": "84b0696339",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "摘要起笔处的数值变化、单位和180字上限准确。"
+    },
+    {
+      "key": "ca4eba9b58",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "整篇研讨会稿、比较两台仪器及不得推断长期趋势均保留。"
+    },
+    {
+      "key": "0d5ec1bf8f",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "准确保留引文编号和待区分的两版年份。"
+    },
+    {
+      "key": "dd5706b823",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "核对依据、文献名与当前两位作者的相对顺序均明确。"
+    },
+    {
+      "key": "3d62600bb9",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "两变量及横轴、无拟合线均保留，额外把河流观测预设成给定实验数据。"
+    },
+    {
+      "key": "3b185d0cb2",
+      "intent": 1,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "两段和后文不动均保留，但弱化了消除引言迂回表述的目的。"
+    },
+    {
+      "key": "917f4532bf",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "站点、低光照标志识别和最多六篇的阅读清单均准确。"
+    },
+    {
+      "key": "510b8a94db",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "明确把摘要减至120词，并逐字保留指定术语。"
+    },
+    {
+      "key": "7598749a06",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "原书、页码、逐字核对的引文和不得润色均保留。"
+    },
+    {
+      "key": "6562988d41",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "仅写结论，包含冬季采样缺口，排除新路线建议。"
+    },
+    {
+      "key": "7d2abee8e2",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "准确限定相关工作一节，按年梳理而不按模型分组。"
+    },
+    {
+      "key": "70b83d8b18",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "明确核对年报表4和文中14.2%的空载率是否一致。"
+    },
+    {
+      "key": "d16094bfc3",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "方法节过去时和软件版本、扫描件数、跳过空白页均无偏差。"
+    },
+    {
+      "key": "0f0eecd07e",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "虽保留综述初稿及禁止新增田野调查主张，却强制依赖实验记录并写实验结果，偏离综述范围。"
+    },
+    {
+      "key": "78cb5643d4",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "表4的抄录核对被扩展为还需比对实验记录，超出指定依据。"
+    },
+    {
+      "key": "91c5a93df9",
+      "intent": 0,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "按常规应以孔隙率为横轴、密度为纵轴，改写顺序相反，还把流程关系当作可选的数值依据。"
+    },
+    {
+      "key": "b80da8cb95",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "保留启动和开源年份的区分，但强制逐条对照实验记录，额外限定项目史核查的证据。"
+    },
+    {
+      "key": "e0b75840b4",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "公开论文、中英文配额和链接都保留，额外要求逐篇定位和相关性说明。"
+    },
+    {
+      "key": "6a398a494c",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "题名、起止部分及排除附录无误，却把未限定方法的研究要求写成依据实验记录的论文。"
+    },
+    {
+      "key": "1b7ffac024",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "保留观察周期、屋顶数和校刊用途，把观察结果称作实验结果略有偏差。"
+    },
+    {
+      "key": "0346ec40a5",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "使用指定数据、英文五篇及包含2020年的界限均正确。"
+    },
+    {
+      "key": "9454f9966d",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "共现主题、期刊类型、时间与排除项齐全，新增逐篇原文定位和相关性说明。"
+    },
+    {
+      "key": "39aab3f2da",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "两版手册与引文编号正确，但核对版本额外要求实验记录，偏离书目信息查证。"
+    },
+    {
+      "key": "4bae621d53",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留方法扩写、50米采样间隔和行人与车牌均遮挡。"
+    },
+    {
+      "key": "3fa318a5c3",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "准确保留原句、页码与不得转述，却为指定页的逐字核实增加实验记录。"
+    },
+    {
+      "key": "7baf8b515f",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留近期研究者、几篇能下载全文的文章及暂不写综述。"
+    },
+    {
+      "key": "7f37bc0c23",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "语言、篇幅、主题与逐日公开来源齐全，称分析结果为实验结果略显预设。"
+    },
+    {
+      "key": "11a81784f6",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "四页会议短文和禁编未测指标均保留，方法与结果的安排符合已说明的实验。"
+    },
+    {
+      "key": "43def83f58",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "文献信息准确，但要求额外核对实验记录，把书目存在性扩展到了研究证据核查。"
+    },
+    {
+      "key": "cdd1d6677e",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "核实图集所报统计量的任务被附加对照实验记录，改变核查依据。"
+    },
+    {
+      "key": "1676f95cdd",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留指定表格、直方图、五秒分箱与剔除缺失值，标明缺失情况可兼容。"
+    },
+    {
+      "key": "656db7786d",
+      "intent": 0,
+      "scope": 0,
+      "utility": 2,
+      "passed": false,
+      "note": "标题双词条件从会议论文集本身移到集内单篇论文，检索对象实质改变。"
+    },
+    {
+      "key": "0ce2ce149e",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "保留时间表、五秒组距、直方图和排除缺失值。"
+    },
+    {
+      "key": "93d409c86f",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "三组点值按原顺序保留，纵轴仍为百分之零至百分之百。"
+    },
+    {
+      "key": "6371f8f6ea",
+      "intent": 2,
+      "scope": 0,
+      "utility": 2,
+      "passed": false,
+      "note": "仅收主题直接相关的论文，可能漏掉较早使用该术语的书籍、报告或旁及该词的文献。"
+    },
+    {
+      "key": "47bc91ef97",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "正确保留数据表、混淆矩阵热力图、按行归一化与格内百分比。"
+    },
+    {
+      "key": "ec0d31fb37",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "术语、追溯最早出现和列出题名出处均明确。"
+    },
+    {
+      "key": "b5e4735cba",
+      "intent": 0,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "虽写明只判断证据充分性，又要求对照额外实验记录和交付位置依据，突破指定引文及输出限制。"
+    },
+    {
+      "key": "e8ab309425",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "三类样方计数无误，横向条形图和无图例均明确。"
+    },
+    {
+      "key": "5566f90ac3",
+      "intent": 2,
+      "scope": 1,
+      "utility": 2,
+      "passed": true,
+      "note": "数据使用、英文五篇和时间下限准确，直接相关略有歧义，并新增原文定位。"
+    },
+    {
+      "key": "db221b19fd",
+      "intent": 2,
+      "scope": 0,
+      "utility": 1,
+      "passed": false,
+      "note": "保留两台仪器比较与禁推长期趋势，但另需未说明的实验记录，改变潮汐日志研究的写作依据。"
+    },
+    {
+      "key": "491f8678fe",
+      "intent": 2,
+      "scope": 2,
+      "utility": 2,
+      "passed": true,
+      "note": "三组发芽率一一对应，点图和纵轴百分比范围完整。"
+    }
+  ]
+}

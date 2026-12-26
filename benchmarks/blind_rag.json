@@ -1,0 +1,287 @@
+{
+  "name": "Bilingual research notes",
+  "version": 1,
+  "synthetic": true,
+  "description": "Fictional research notes, queries and relevance labels written together for an offline retrieval test. All observations, quantities and findings are invented. The documents are not references to real studies.",
+  "relevance": "A paper must report an observation that addresses the requested setting and outcome. Merely mentioning a method, material, organism or place does not qualify. Gold labels use document IDs. Each language has four papers and three queries per topic.",
+  "documents": [
+    {
+      "id": "d01", "topic": "urban_climate", "lang": "en",
+      "title": "Summer air beneath sycamores on transit platforms",
+      "text": "At 18 bus stops, paired thermometers sampled queue height in the open and below mature street trees. The air temperature gap peaked at 1.6 degrees on hot afternoons. Even with similar crown cover, the cooling almost vanished where root beds had dried out. Leaf water loss tracked the gap."
+    },
+    {
+      "id": "d02", "topic": "urban_climate", "lang": "en",
+      "title": "Rooftop reflectance and overnight cooling in attic flats",
+      "text": "Half the blocks beside a bus corridor received a white roof coating. Bedroom sensors detected slower heat accumulation before sunset and cooler air until midnight. Residents on the upper floor reported shorter delays before falling asleep. Ground floor bedrooms showed little change."
+    },
+    {
+      "id": "d03", "topic": "urban_climate", "lang": "en",
+      "title": "Fabric canopies for passengers on an exposed route",
+      "text": "Researchers suspended triangular shade sails over the waiting areas at twelve bus stops. Globe thermometers indicated a substantial reduction in radiant heat at noon despite little change in air temperature. The effect faded as the shadow moved off the queue in late afternoon."
+    },
+    {
+      "id": "d04", "topic": "urban_climate", "lang": "en",
+      "title": "Keeping seats dry under transit shade sails",
+      "text": "On the exposed bus route, crews varied the pitch of fabric canopies above passenger benches. Water sensitive cards measured wet seat area after wind driven rain. Raising the outer edge reduced pooling on the canopy but wet more of the waiting area. The summer heat survey was outside this trial."
+    },
+    {
+      "id": "d05", "topic": "urban_climate", "lang": "zh",
+      "title": "旧街区透水铺装对短时暴雨径流的影响",
+      "text": "研究人员将两条支路的普通路砖换成透水砖，在雨水管出口记录流量过程。改造后首个雨季的洪峰平均降低两成，峰值出现时间也有所推迟。落叶堵塞砖缝后，削峰作用减弱。清扫可恢复部分效果。"
+    },
+    {
+      "id": "d06", "topic": "urban_climate", "lang": "zh",
+      "title": "路缘下凹花坛的蓄水空间与排水负荷",
+      "text": "沿街花坛设置三种下凹深度，雨水经路缘缺口流入。暴雨期间监测下游雨水管的峰值流量，浅花坛很快溢流，中等深度的花坛已能明显压低洪峰。继续加深对长历时降水的帮助有限。"
+    },
+    {
+      "id": "d07", "topic": "urban_climate", "lang": "zh",
+      "title": "雨后透水砖表面磨损和步行摩擦",
+      "text": "在旧街区改造路段，试验人员用橡胶鞋底模拟行人急停。湿润透水砖的摩擦系数随轮载次数增加而下降。砖面经拉毛处理后，抗滑性能有所恢复。排水管流量由另一项调查记录。"
+    },
+    {
+      "id": "d08", "topic": "urban_climate", "lang": "zh",
+      "title": "下凹花坛首场降雨后的氮素外排",
+      "text": "在长时间干旱后的第一场雨中，研究者按时段采集路缘花坛的进出水样。出水硝酸盐浓度先短暂超过进水，随后持续下降。对照土柱表明，表层枯叶积累解释了早期浓度升高。"
+    },
+    {
+      "id": "d09", "topic": "optical_instruments", "lang": "en",
+      "title": "Natural illumination flats for a survey camera",
+      "text": "Pointing at an empty twilight sky supplied uniform exposures for correcting corner darkening in a wide field telescope. Frames taken too close to sunset retained a brightness gradient. Waiting until the Sun was six degrees below the horizon reduced spatial variation in the calibrated stellar flux."
+    },
+    {
+      "id": "d10", "topic": "optical_instruments", "lang": "en",
+      "title": "Timing an asteroid occultation with portable telescopes",
+      "text": "Two cameras recorded a star disappearing behind a small asteroid. A pulsed reference lamp exposed a steady clock drift in one recorder. Correcting the time stamps reconciled the duration of the occultation with the chord measured by a nearby station."
+    },
+    {
+      "id": "d11", "topic": "optical_instruments", "lang": "en",
+      "title": "An LED dome screen for wide field photometry",
+      "text": "A ring of lamps illuminated a diffuse screen inside the observatory dome. Flat field correction from these artificial exposures removed most of the flux difference between the middle and corners of the same telescope detector. Small residuals were largest with the blue filter."
+    },
+    {
+      "id": "d12", "topic": "optical_instruments", "lang": "en",
+      "title": "Satellite streaks in a twilight sky survey",
+      "text": "Observers counted bright linear trails in images obtained just after sunset with a wide field camera. Pointings low in the west yielded more satellite crossings. All frames had already received the same flat field calibration. The study estimated observing time lost to streak masks."
+    },
+    {
+      "id": "d13", "topic": "optical_instruments", "lang": "zh",
+      "title": "偏振滤镜辅助浅湖沉水植物制图",
+      "text": "岸边相机加装旋转偏振片，每小时拍摄相同样方。适当调整滤镜方向能抑制水面眩光，提高沉水植物边界的辨识率。午后风浪较大时，单一角度难以同时消除各处亮斑。"
+    },
+    {
+      "id": "d14", "topic": "optical_instruments", "lang": "zh",
+      "title": "滨海相机保护窗的减反射涂层耐久性",
+      "text": "试验以港区夜间航标灯为点光源，测量不同保护窗周围的光晕半径。新涂层可减小杂散光，连续盐雾暴露后效果变差。用淡水清洗只能恢复一部分夜间成像对比度。"
+    },
+    {
+      "id": "d15", "topic": "optical_instruments", "lang": "zh",
+      "title": "双视角岸基影像分离湖面反光",
+      "text": "两台相机从不同方向同步观测同一片浅水区。影像配准后对亮度差异大的像素进行替换，以去除水面反射形成的白斑。与单幅照片相比，沉水植物覆盖面积更接近潜水员样方记录。"
+    },
+    {
+      "id": "d16", "topic": "optical_instruments", "lang": "zh",
+      "title": "水下相机识别沉水植物的季节差异",
+      "text": "固定在湖底的镜头近距离拍摄枝叶，标注员按叶缘形状区分三个物种。夏季附着藻类增多导致误判率上升。镜头位于水面以下，整个试验未观察到湖面反光。"
+    },
+    {
+      "id": "d17", "topic": "building_materials", "lang": "en",
+      "title": "Moisture recovery in sheep wool insulation",
+      "text": "Wall batts made of washed wool passed through twelve alternating damp and dry periods. A guarded plate measured thermal conductivity before wetting and after each drying period. Heat transmission rose while the fibres were damp but returned to baseline after conditioning."
+    },
+    {
+      "id": "d18", "topic": "building_materials", "lang": "en",
+      "title": "Low frequency absorption behind cork wall tiles",
+      "text": "A reverberation chamber tested cork panels at several distances from a rigid wall. A deeper air cavity behind the tiles shifted peak sound absorption toward lower frequencies. The sample thickness and indoor humidity stayed fixed throughout the acoustic measurements."
+    },
+    {
+      "id": "d19", "topic": "building_materials", "lang": "en",
+      "title": "Permanent changes in expanded cork boards after damp storage",
+      "text": "Insulation boards underwent repeated wetting and oven drying under a light compressive load. Unlike unused panels, the cycled cork still conducted more heat after its original mass was restored. Microscopy showed collapsed pores near the loaded face. The increase in thermal conductivity persisted for a month."
+    },
+    {
+      "id": "d20", "topic": "building_materials", "lang": "en",
+      "title": "Sound damping by compressed wool batts",
+      "text": "A test wall received several densities of sheep wool fibre behind the same shallow air cavity. Increasing density improved midrange sound absorption until the batts became tightly packed. The chamber remained dry. Thermal conductivity values from a supplier were used only to select products."
+    },
+    {
+      "id": "d21", "topic": "building_materials", "lang": "zh",
+      "title": "出窑冷却曲线与瓷片釉面细裂纹",
+      "text": "同批瓷片施相同厚度的透明釉后，分别采用快速和缓慢降温。染色显微观察显示，缓慢通过玻璃转变温区的样片裂纹密度较低。两组在高温段的保温时间保持一致。"
+    },
+    {
+      "id": "d22", "topic": "building_materials", "lang": "zh",
+      "title": "瓷胎配方变化引起的釉层开裂",
+      "text": "在透明釉和烧成制度固定的条件下，逐步提高坯体中石英粉的比例。冷却后釉面裂纹数量先降后升。热膨胀测量提示，中间配比的胎釉收缩幅度最为接近。"
+    },
+    {
+      "id": "d23", "topic": "building_materials", "lang": "zh",
+      "title": "含铁青瓷釉在不同窑内气氛中的呈色",
+      "text": "同一配方的瓷片在烧成末段改变供氧量。还原气氛下釉面偏青，氧化气氛下偏黄。光谱测量将颜色差异与铁的价态联系起来。各组仅挑选没有细裂纹的瓷片进行测色。"
+    },
+    {
+      "id": "d24", "topic": "building_materials", "lang": "zh",
+      "title": "施釉量对陶瓷表面热应力损伤的影响",
+      "text": "通过改变浸釉时间获得三种釉层厚度，烧成后的样品反复浸入冷热水中。厚釉瓷片较早出现网状裂纹，薄釉组的首次开裂循环数较高。所有样品使用相同的坯料。"
+    },
+    {
+      "id": "d25", "topic": "language_technology", "lang": "en",
+      "title": "Character shingles for searching imperfect podcast transcripts",
+      "text": "Spoken interviews were transcribed automatically and indexed as overlapping character groups. This recovered more known podcast episodes than whole word matching when names were misspelled. The advantage disappeared once recognition errors affected more than a quarter of the characters."
+    },
+    {
+      "id": "d26", "topic": "language_technology", "lang": "en",
+      "title": "Rewriting listener questions for spoken archive lookup",
+      "text": "Listeners described podcast episodes from memory. Expanding a question with short paraphrases before searching the automatic transcripts improved recall for interviews that expressed the same idea using different words. Gains were small when listeners supplied the exact episode title."
+    },
+    {
+      "id": "d27", "topic": "language_technology", "lang": "en",
+      "title": "Editing recognition errors in podcast captions",
+      "text": "Volunteer editors corrected misspelled names in automatic transcripts of spoken interviews. Highlighting uncertain character groups reduced time spent per caption. All episodes were assigned in advance and no retrieval task was performed. The main outcome was editing time."
+    },
+    {
+      "id": "d28", "topic": "language_technology", "lang": "en",
+      "title": "Finding field recordings from short acoustic examples",
+      "text": "A search system compared spectral features of a short bird call with long recordings from unattended microphones. It recovered matching clips even when neither a text query nor a transcript was available. Wind interference lowered retrieval precision for distant calls."
+    },
+    {
+      "id": "d29", "topic": "language_technology", "lang": "zh",
+      "title": "乡土地名词典辅助方言实体识别",
+      "text": "从旧地图和村志整理地名词典，将词典命中信息加入方言口述史的序列标注模型。人工标注句子很少时，地点实体召回率提高。对近年新建小区的名称帮助有限。"
+    },
+    {
+      "id": "d30", "topic": "language_technology", "lang": "zh",
+      "title": "方言口述史公开前的地点隐私审查",
+      "text": "编辑先用人工标注结果替换访谈正文中的村名，再请独立读者尝试辨认受访者所在地。部分读者仍能凭录音标题和目录中的学校简称推断村庄。同步清理这些字段后，猜中比例下降。"
+    },
+    {
+      "id": "d31", "topic": "language_technology", "lang": "zh",
+      "title": "方言转写中的地名后缀特征",
+      "text": "研究在少量标注的口述访谈上训练地点实体识别器。把表示河湾和山岭的常见结尾字作为附加特征后，未见过的村名更易被检出。含同类结尾的人名也更容易被误判为地点。"
+    },
+    {
+      "id": "d32", "topic": "language_technology", "lang": "zh",
+      "title": "地方志异体村名的统一编目",
+      "text": "馆员将人工摘录的村名与历代地图进行核对，用读音相似度合并同一地点的多种写法。旧地名词典可减少重复条目。评估对象是已知名称之间的对应关系，无需从方言句子里定位实体。"
+    },
+    {
+      "id": "d33", "topic": "mobility", "lang": "en",
+      "title": "Bending a protected bicycle lane away from the junction",
+      "text": "At six intersections a short setback moved the cycle crossing away from the main road. Video showed that turning drivers had longer to see approaching riders. Encounters requiring either party to brake sharply became less frequent. The effect was weakest where parked vans obstructed sight lines."
+    },
+    {
+      "id": "d34", "topic": "mobility", "lang": "en",
+      "title": "Separate signal phases for freight vehicles and bicycles",
+      "text": "A traffic controller held right turning trucks until riders cleared the junction. Observers classified near misses from measured gaps between vehicles and bicycles. Compared with simultaneous green lights, the separate phase reduced short gap conflicts during the morning peak."
+    },
+    {
+      "id": "d35", "topic": "mobility", "lang": "en",
+      "title": "Raised cycle crossings and turning speeds",
+      "text": "A ramp lifted the bicycle path across each side street at four junctions. Turning cars approached the crossing more slowly after construction. Camera reviewers also recorded fewer evasive moves by cyclists to avoid contact with a turning car."
+    },
+    {
+      "id": "d36", "topic": "mobility", "lang": "en",
+      "title": "Freight queues at junctions with separate bicycle signals",
+      "text": "Truck travel logs were compared before and after a protected signal phase was added for cyclists. Delays for right turning freight vehicles increased most on approaches with a short storage lane. The analysis measured queues and travel time only. Rider conflicts were outside the observation protocol."
+    },
+    {
+      "id": "d37", "topic": "mobility", "lang": "zh",
+      "title": "通勤高峰地铁分时预约进站试验",
+      "text": "乘客在早高峰前选择进站时段，闸机对按时到达者开放预约通道。排队时间的中位数降低，但错过预约时段的通勤者更可能迟到。研究以进站闸机为终点。"
+    },
+    {
+      "id": "d38", "topic": "mobility", "lang": "zh",
+      "title": "双语吊牌对换乘方向判断的作用",
+      "text": "地铁换乘大厅在两条走廊的分岔处更换双语悬挂标识。志愿者记录首次到站旅客走错通道后折返的情况。新增第二种语言后，外地旅客的误入率下降，熟悉车站的乘客变化很小。"
+    },
+    {
+      "id": "d39", "topic": "mobility", "lang": "zh",
+      "title": "沿地面色带寻找换乘站台",
+      "text": "在地铁站换乘走廊铺设与线路颜色一致的连续箭头。客流录像显示，乘客在岔路口选错方向的比例降低。人群密集时地面提示会受遮挡，折返次数随之增加。"
+    },
+    {
+      "id": "d40", "topic": "mobility", "lang": "zh",
+      "title": "进站地面箭头引导预约通道排队",
+      "text": "地铁入口在分时预约闸机外加贴分列箭头，分别标明普通和预约队列。俯视录像显示，横向插队减少，排队尾部占用人行道的时间缩短。站内换乘走廊保持原状。"
+    },
+    {
+      "id": "d41", "topic": "ecology", "lang": "en",
+      "title": "Sand capture by planted sedge clumps on coastal dunes",
+      "text": "Pairs of bare and planted dune plots were surveyed after each strong onshore wind. Sediment pins showed greater sand accumulation among spaced sedge clumps than on bare plots. Very dense plantings diverted the wind and concentrated deposition on the seaward boundary."
+    },
+    {
+      "id": "d42", "topic": "ecology", "lang": "en",
+      "title": "Porous fences on a retreating foredune",
+      "text": "Crews installed short rows of slatted fencing across gaps in a coastal dune. Elevation scans after storms revealed a ridge of deposited sand behind each barrier. Wider slat spacing spread the sediment over a larger area without increasing the total volume retained."
+    },
+    {
+      "id": "d43", "topic": "ecology", "lang": "en",
+      "title": "Passage openings in fences near shorebird nests",
+      "text": "Cameras followed flightless chicks travelling between dune nests and the tide line. Low gaps in sand fences shortened the detours made by young birds without increasing visits from large mammals. The team counted crossings and did not survey surface elevation."
+    },
+    {
+      "id": "d44", "topic": "ecology", "lang": "en",
+      "title": "Salt exposure before germination of a dune sedge",
+      "text": "Seeds collected along a coastal sand ridge were soaked in solutions of different salinity. Few germinated in the strongest solution, yet many sprouted after rinsing with fresh water. The experiment ended before seedlings were transplanted into restoration plots."
+    },
+    {
+      "id": "d45", "topic": "ecology", "lang": "zh",
+      "title": "山溪倒木为底栖昆虫提供栖息地",
+      "text": "在部分山地溪流河段固定少量枯木，邻近河段作为对照。一个雨季后，木枝间滞留的细小有机物增加，底栖水生昆虫的物种数也随之上升。缓流湾内的变化最明显。"
+    },
+    {
+      "id": "d46", "topic": "ecology", "lang": "zh",
+      "title": "河岸树冠遮阴对溪流落叶分解的影响",
+      "text": "将相同质量的枯叶装入细网袋，分别放在林冠下和开阔河段。两个月后，遮阴位置的叶片剩余质量较高。网孔阻止大型水生昆虫进入，分解差异与日间水温有关。"
+    },
+    {
+      "id": "d47", "topic": "ecology", "lang": "zh",
+      "title": "混合粒径砾石恢复山地溪流底质",
+      "text": "研究者在平整的溪床上铺设粗细相间的砾石，并与单一粒径河段比较。标准网具采样显示，混合底质容纳的底栖昆虫种类更多，个体总量却没有明显变化。"
+    },
+    {
+      "id": "d48", "topic": "ecology", "lang": "zh",
+      "title": "山溪水温日变化与蜉蝣羽化时刻",
+      "text": "在平均水温接近但昼夜温差不同的两条支流布设羽化陷阱。连续逐时记录发现，水温振幅较大的支流在日落前出现更集中的成虫离水高峰。研究只跟踪同一种蜉蝣。"
+    }
+  ],
+  "queries": [
+    {"id": "q01", "lang": "en", "topic": "urban_climate", "query": "Why did some equally leafy bus stops lose their afternoon cooling benefit when the soil became dry?", "relevant": ["d01"]},
+    {"id": "q02", "lang": "en", "topic": "urban_climate", "query": "Did painting the top of an apartment building white help people get to sleep sooner?", "relevant": ["d02"]},
+    {"id": "q03", "lang": "en", "topic": "urban_climate", "query": "Which field trials measured how much shade reduced heat exposure for passengers waiting at bus stops?", "relevant": ["d01", "d03"]},
+    {"id": "q04", "lang": "zh", "topic": "urban_climate", "query": "哪些街道雨洪改造措施实测降低了暴雨时雨水管的峰值流量？", "relevant": ["d05", "d06"]},
+    {"id": "q05", "lang": "zh", "topic": "urban_climate", "query": "久旱后的第一场雨中，花坛流出的水为什么起初比流入的水含有更多硝酸盐？", "relevant": ["d08"]},
+    {"id": "q06", "lang": "zh", "topic": "urban_climate", "query": "经常被车碾压的透水砖下雨后容易打滑，哪项试验验证了改善办法？", "relevant": ["d07"]},
+    {"id": "q07", "lang": "en", "topic": "optical_instruments", "query": "How far below the horizon should the Sun be before taking sky flats to avoid a brightness gradient?", "relevant": ["d09"]},
+    {"id": "q08", "lang": "en", "topic": "optical_instruments", "query": "Which observers used flashes of light to explain a disagreement in how long a star was hidden?", "relevant": ["d10"]},
+    {"id": "q09", "lang": "en", "topic": "optical_instruments", "query": "Find the studies that tested a way to correct the loss of stellar flux near the corners of a telescope camera.", "relevant": ["d09", "d11"]},
+    {"id": "q10", "lang": "zh", "topic": "optical_instruments", "query": "风吹皱湖面时，为什么转动一块偏振片仍然看不清所有水草？", "relevant": ["d13"]},
+    {"id": "q11", "lang": "zh", "topic": "optical_instruments", "query": "哪组夜间成像实验检查了盐雾侵蚀后的涂层能否靠冲洗恢复？", "relevant": ["d14"]},
+    {"id": "q12", "lang": "zh", "topic": "optical_instruments", "query": "为了从岸上估计沉水植物的分布，已有哪几种经实测能减轻水面反光的办法？", "relevant": ["d13", "d15"]},
+    {"id": "q13", "lang": "en", "topic": "building_materials", "query": "Which insulation products had their ability to conduct heat measured after repeated cycles of wetting and drying?", "relevant": ["d17", "d19"]},
+    {"id": "q14", "lang": "en", "topic": "building_materials", "query": "What happens to the frequency of maximum sound absorption if a cork tile is mounted farther from the wall?", "relevant": ["d18"]},
+    {"id": "q15", "lang": "en", "topic": "building_materials", "query": "Which experiment found that a board could regain its original weight while still leaking extra heat a month later?", "relevant": ["d19"]},
+    {"id": "q16", "lang": "zh", "topic": "building_materials", "query": "哪些陶瓷试验直接比较了不同工艺或材料条件下釉面开裂的程度或出现时间？", "relevant": ["d21", "d22", "d24"]},
+    {"id": "q17", "lang": "zh", "topic": "building_materials", "query": "哪篇文章解释了同一种含铁釉为什么有时烧出青色，有时却发黄？", "relevant": ["d23"]},
+    {"id": "q18", "lang": "zh", "topic": "building_materials", "query": "石英粉加得越多越能防止釉层产生细纹吗？", "relevant": ["d22"]},
+    {"id": "q19", "lang": "en", "topic": "language_technology", "query": "At what transcription error rate did matching groups of characters stop beating whole words when looking up interviews?", "relevant": ["d25"]},
+    {"id": "q20", "lang": "en", "topic": "language_technology", "query": "Can a few seconds of birdsong retrieve longer microphone recordings without using any written words?", "relevant": ["d28"]},
+    {"id": "q21", "lang": "en", "topic": "language_technology", "query": "Identify methods shown to help listeners find a podcast episode by searching automatic transcripts.", "relevant": ["d25", "d26"]},
+    {"id": "q22", "lang": "zh", "topic": "language_technology", "query": "访谈正文中的村名已经被删掉，读者怎么还能猜出受访者住在哪里？", "relevant": ["d30"]},
+    {"id": "q23", "lang": "zh", "topic": "language_technology", "query": "用方言地名的末尾几个字做识别线索，会把哪一类非地名也圈出来？", "relevant": ["d31"]},
+    {"id": "q24", "lang": "zh", "topic": "language_technology", "query": "人工标注样本有限时，有哪些办法在方言口述文本中提高了地点实体的检出率？", "relevant": ["d29", "d31"]},
+    {"id": "q25", "lang": "en", "topic": "mobility", "query": "Where did parked vans undermine a redesign intended to let drivers spot cyclists before turning?", "relevant": ["d33"]},
+    {"id": "q26", "lang": "en", "topic": "mobility", "query": "Which study quantified the cost in truck waiting time of giving bicycles a signal phase of their own?", "relevant": ["d36"]},
+    {"id": "q27", "lang": "en", "topic": "mobility", "query": "Find all junction interventions with direct observations of fewer near collisions or avoidance manoeuvres between turning vehicles and cyclists.", "relevant": ["d33", "d34", "d35"]},
+    {"id": "q28", "lang": "zh", "topic": "mobility", "query": "预约进站后，哪些地铁乘客反而更容易上班迟到？", "relevant": ["d37"]},
+    {"id": "q29", "lang": "zh", "topic": "mobility", "query": "哪些站内导向设施经过现场验证，能让乘客换乘时少走错路？", "relevant": ["d38", "d39"]},
+    {"id": "q30", "lang": "zh", "topic": "mobility", "query": "地铁入口的长队堵住人行道，如何调整排队标记来缩短占道时间？", "relevant": ["d40"]},
+    {"id": "q31", "lang": "en", "topic": "ecology", "query": "Which coastal restoration trials measured the amount or location of sand trapped on a dune after windy weather?", "relevant": ["d41", "d42"]},
+    {"id": "q32", "lang": "en", "topic": "ecology", "query": "How could fence designers shorten the trip to the water for chicks too young to fly?", "relevant": ["d43"]},
+    {"id": "q33", "lang": "en", "topic": "ecology", "query": "Were dormant sedge seeds still able to sprout once the salt was washed away?", "relevant": ["d44"]},
+    {"id": "q34", "lang": "zh", "topic": "ecology", "query": "林荫下的山溪和阳光直射的河段相比，装在网袋里的落叶哪边烂得更快？", "relevant": ["d46"]},
+    {"id": "q35", "lang": "zh", "topic": "ecology", "query": "哪些溪床生境改造增加了底栖水生昆虫的物种丰富度？", "relevant": ["d45", "d47"]},
+    {"id": "q36", "lang": "zh", "topic": "ecology", "query": "在日均水温相近的支流里，昼夜温差会改变蜉蝣集中飞出水面的时间吗？", "relevant": ["d48"]}
+  ]
+}

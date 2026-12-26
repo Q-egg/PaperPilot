@@ -1,95 +1,81 @@
-# <div align="center">🎻 PaperOrchestra: A Multi-Agent Framework for Automated AI Research Paper Writing</div>
-<div align="center">Yiwen Song<sup>1</sup>, Yale Song<sup>1</sup>, Tomas Pfister<sup>1</sup>, and Jinsung Yoon<sup>1</sup></div>
-<div align="center"><sup>1</sup>Google Cloud AI Research</div>
-<br><br>
+# PaperPilot
 
-PaperOrchestra is a multi-agent framework for automated AI research paper writing. It flexibly transforms unconstrained pre-writing materials (ideas and experimental logs) into submission-ready LaTeX manuscripts, including comprehensive literature synthesis and generated visuals, such as plots and conceptual diagrams.
+**基于多智能体协作的科研论文写作与智能审校平台**
 
-Acting like an orchestrated team of specialized agents, it handles outline generation, literature review, section writing, content refinement, and plotting to close the gap between raw research materials and submission ready papers.
+把研究思路、实验记录和参考论文交给 PaperPilot。你可以先审大纲，再让不同 Agent 同步查文献、画图、分章写作。读到一条结论时，可以沿着引用回到原文页码。发现问题时，可以只改受影响的段落，保留已经确认的内容。
 
-<div align="center">
-  <img src="assets/overview.png" alt="PaperOrchestra Overview" width="90%"/>
-</div>
+[启动工作台](#启动工作台) · [查看一次纠错过程](#一处错引和一个错误数字) · [查看评测](#测试与评测) · [部署与接口](docs/service.md)
 
-## Key Features
+## 一篇论文如何在 Agent 之间流转
 
-- **Multi-Agent Pipeline**: Orchestrates specialized agents (Outline, Literature Review, Section Writing, Content Refinement, Plotting) for end-to-end paper generation.
-- **Comprehensive Literature Synthesis**: Automatically searches, prioritizes, and integrates relevant literature into the manuscript.
-- **Visuals Generation**: Generates plots and supports the inclusion of conceptual diagrams.
-- **LaTeX Automation**: Produces submission-ready LaTeX manuscripts adhering to target conference templates.
+[![PaperPilot 多智能体协作图。意图识别与改写后，Planner 拆解任务，Supervisor 调度取材、分章写作和审校。蓝线返回检索，红线返回写作。](assets/overview.png)](assets/overview.png)
 
-## Installation
+图中以六章论文为例。实线表示材料和任务的流向，蓝色虚线表示补查原文，红色虚线表示局部修订。点击图片可查看原图。
 
-1.  **Environment Setup**: The project relies on a Conda environment named `paper_orchestra`. You can set up a similar environment with Python 3.11 and install the required dependencies.
-    ```bash
-    conda create -n paper_orchestra python=3.11
-    conda activate paper_orchestra
-    pip install -r requirements.txt
-    ```
+| 阶段 | 谁负责 | 交给下一步的内容 |
+| --- | --- | --- |
+| 理解需求 | [意图识别](orchestra/intent.py)与[查询改写](orchestra/rewrite.py) | 区分全文写作、单章修订、检索、核查、绘图和澄清。改写保留原始数值、引用键和来源限制。意图不明确时先向作者确认。 |
+| 安排任务 | [Planner 与 Supervisor](orchestra/planning.py) | Planner 把写作计划拆成有依赖关系的任务。Supervisor 检查前置结果、Agent 能力和工具权限，将可以执行的任务分派出去。 |
+| 并行取材 | [大纲、检索与绘图 Agent](orchestra/nodes.py) | 大纲确定章节范围。检索 Agent 找到原文片段、页码和版本，绘图 Agent 从日志提取数据并生成带图注的图表。已有配图可以直接复用。 |
+| 分章写作 | [写作 Agent](orchestra/execution.py) | 各章共享研究目标、作者约束和同一版项目记忆，按需读取本章证据与图表。独立章节可并发执行，完成后合成初稿。 |
+| 交叉审校 | [审稿与事实核查](orchestra/facts.py) | 审稿模型提出问题和修改建议。核查程序逐项比对论点与引文、数值与实验记录，定位到章节和段落，决定补检、修订、暂停或通过。 |
 
-2.  **Environment Variables**: Create a `.env` file in the root of the project and add your API keys:
-    ```env
-    # Add keys if you have them, otherwise leave them empty
-    # You need to specify related keys if you want to use the model
-    # For example, if you want to use Gemini models, you need to specify either VERTEX_AI_PROJECT and VERTEX_AI_LOCATION, or GEMINI_API_KEY
-    # If you want to use OpenAI models, you need to specify OPENAI_API_KEY
-    
-    SEMANTIC_SCHOLAR_API_KEY=your_semantic_scholar_api_key
-    OPENAI_API_KEY=your_openai_api_key
-    VERTEX_AI_PROJECT=your_vertex_ai_project
-    VERTEX_AI_LOCATION=your_vertex_ai_location
-    GEMINI_API_KEY=your_gemini_api_key
+### 一处错引和一个错误数字
 
-    # if you want to run demo and send emails to yourself at the end, set these 2 fields as well
-    SMTP_EMAIL=your_email
-    SMTP_PASSWORD=your_password
-    ```
+[六章联动测试](tests/test_paperpilot.py#L121)在同一份初稿里植入了两处错误。相关工作引用了讲稠密路由的文章来说明稀疏路由，实验章则把日志里的 **91%** 写成了 **97%**。
 
-## Dataset
+1. **补查原文。** 审校发现引用与论点不符，检索 Agent 用存在争议的论点改写检索词，补回能支持该句的原文，定位到第 2 页。
+2. **只改两处。** Supervisor 把错引交还给相关工作章节，把错误数字交还给实验章节。写作 Agent 只修订标出的问题段落。
+3. **再审整篇。** 核查通过后生成 PDF 和源文件包。测试重新读取 PDF，确认数值恢复为 91%，并逐章对比，验证另外四章与初稿完全一致。
 
-The dataset used for paper generation is **not included** in this code repository. It will be released separately at a later date.
-Once available, you should download the dataset and place it under the `datasets/` directory.
+如果补检仍找不到依据，任务会停下来等作者处理。[一次真实模型试写](benchmarks/service_eval/live_paper.py)中，模型额外推断了原文未提及的效率收益。系统暂停定稿，测试脚本通过手工编辑接口修订「相关工作」后完成交付，其他五章保持原样。
 
-## Usage
+## 启动工作台
 
-You can run the paper generation pipeline using the provided bash script or directly via the Python CLI.
+准备 Python 3.11 和 Docker Compose v2.24 或更新版本，在仓库根目录执行。首次运行会自动准备虚拟环境、本地凭据、编译环境和约 135 MB 的检索模型。无需填写模型密钥。
 
-### Using the Bash Script
 ```bash
-./paper_writing_cli.sh
+bash scripts/demo.sh
 ```
 
-### Using the Python CLI directly
-```bash
-python paper_writing_cli.py \
-  --raw_materials_dir /path_to_your_raw_materials/ \
-  --latex_template_dir /path_to_your_latex_template/ \
-  --output_dir /path_to_your_output_folder/ \
-  --use_plotting true
-```
+脚本会在浏览器中打开工作台。macOS 也可以双击[打开科研工作台.command](打开科研工作台.command)。无桌面环境可以执行 `bash scripts/demo.sh --check`，在独立的测试项目中运行 33 项接口检查，覆盖任务提交、断点续传、审批和 PDF 下载。
 
-### Key Arguments
-*   `--raw_materials_dir`: (Required) Directory containing the raw materials (e.g., idea and experimental log).
-*   `--latex_template_dir`: (Required) Directory containing the LaTeX template (e.g., `templates/cvpr2025`).
-*   `--output_dir`: Directory to output the generated paper. If not specified, an automatic folder with a timestamp is created.
-*   `--use_plotting`: Enable the plotting agent workflow to generate figures from code (Default: `False`).
-*   `--writer_model_name`: LLM for writer and literature agents.
-*   `--reflection_model_name`: LLM for reflection agents.
+打开[科研工作台](http://127.0.0.1:18080/)后点击 **运行演示任务**。演示会故意写错一个实验数值，你可以在任务详情里观察核查、修订和复审，最后下载 PDF。演示使用合成文献与固定模型输出，无需付费模型密钥。
 
-### Interactive Demo
+使用自己的材料时，在「论文库」导入有文字层的 PDF，在「长期记忆」保存项目约束，再从「科研助手」确认需求和改写预览。全文写作可在计划、大纲、证据和定稿四个位置设置审批。
 
-We provide an interactive Streamlit demo for the paper generation pipeline. For instructions on how to run and use it, please refer to the [README.md](frontend/README.md) in the `frontend` directory.
+> [手动部署](docs/service.md)支持自定义端口和已有环境。真实写作需要按 [.env.example](.env.example) 配置模型服务并重启应用。模型会接收相关材料，调用可能计费。启用在线检索后，查询词和文献标识会发送到检索平台。模型密钥放在 `.env`，部署凭据放在 `.paper.env`，请妥善保管。工作台默认仅供本机使用。
 
-## Project Structure
+## 记忆、检索与恢复
 
-*   `autoraters/`: Contains scripts for automated evaluation.
-*   `methods/`: Core logic for agents and pipeline execution.
-*   `templates/`: LaTeX templates for target conferences, you can add your own template by creating a new subfolder under this directory.
-*   `utils/`: Utility functions for API calls, PDF handling, etc.
+- **短期和长期记忆**　会话保留最近 8 轮，最后写入 24 小时后过期。长期记忆按用户和项目保存作者确认的约束、来源与版本。各章节使用同一份快照，定稿前再次检查版本，避免把新旧要求混在一篇稿件里。
+- **文献检索与核验**　对 PDF 按页和章节切片，融合 BM25、字符 TF-IDF 与多语言 E5 的候选结果。检索命中后还要核对原文。只有题名或 DOI 不能证明论点，转述、翻译和歧义内容需要人工复核。
+- **工具权限和故障恢复**　MCP 工具按角色授权并校验参数。临时失败按操作限次重试、退避和熔断。意图和改写服务不可用时分别回退到规则和模板。任务中断后先校验已完成的产物，再从缺失的节点续跑。证据或图表缺失时只保留带说明的草稿。
 
-## Citation
+服务版由 FastAPI 接收任务并通过 SSE 推送进度。LangGraph 编排工作流，Celery 执行任务。MySQL 8.4 的 `paper` 库保存任务、检查点和长期记忆，Redis 保存短期会话并承载队列，Chroma 保存文献向量。运行后可打开[本机接口文档](http://127.0.0.1:18080/docs)。
 
-If you find this repo or our paper helpful, please cite it as follows:
+## 测试与评测
+
+| 验证内容 | 结果 | 数据与边界 |
+| --- | --- | --- |
+| 离线回归与接口 | [178/178 项回归](benchmarks/verify.py)，[33/33 项接口检查](benchmarks/service_eval/contracts.py) | 使用固定模型、临时 HTTP 服务和实际编译器。两套检查分别计数。 |
+| 意图识别 | 规则 49/60，模型与规则兜底 59/60 | [60 条中英文合成请求](benchmarks/blind_intake.json)，首轮含 4 条限流降级。 |
+| 混合检索 | 前 1 条命中 35/48，前 3 条命中 45/48，前 5 条命中 48/48 | [独立留出集](benchmarks/service_eval/holdout.json)含 32 篇短文。跨语言查询首位命中 11/24，仍容易受到同语言干扰项影响。 |
+| 并发与恢复 | 同一任务 8 路并发只启动 1 次工作流。另一次故障注入中，进程终止后 46.7 秒完成接管与交付。 | [单机负载测试](benchmarks/service_eval/load.py)与[故障注入](benchmarks/service_eval/faults.py)，使用合成任务和 45 秒租约。 |
+
+[复现指南](docs/reproduce.md)列出了离线测试、合成数据、独立留出集、故障注入和可选的真实模型评测。上述结果来自本机的一次验收。用时与真实模型输出会随环境变化。
+
+## 文档
+
+- [服务部署与 API](docs/service.md) · [工作流与检查点](docs/workflow.md) · [工具权限](docs/mcp.md) · [重试、熔断与追踪](docs/reliability.md)
+- [科研助手与记忆](docs/assistant.md) · [证据与事实核查](docs/quality.md) · [命令行](docs/cli.md) · [本地兼容入口](docs/legacy.md)
+
+## 许可与致谢
+
+本项目遵循 [Apache License 2.0](LICENSE)，保留 [PaperOrchestra](https://arxiv.org/abs/2604.05018) 的原作者署名和许可声明。感谢 Google Cloud AI Research 的 Yiwen Song、Yale Song、Tomas Pfister 和 Jinsung Yoon。本项目未获 Google 官方支持。
+
+<details>
+<summary>引用上游论文</summary>
 
 ```bibtex
 @article{song2026paperorchestra,
@@ -100,6 +86,4 @@ If you find this repo or our paper helpful, please cite it as follows:
 }
 ```
 
-# Disclaimer
-
-This is not an officially supported Google product.
+</details>

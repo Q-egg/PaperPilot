@@ -1,3 +1,4 @@
+#!/bin/bash
 # Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -12,14 +13,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-MY_ENV=paper_orchestra
-PAPER_ID="cvpr2025_0b62029e18" # Switch this to the paper id you want to write
-
-PYTHONUNBUFFERED=1 nohup conda run --no-capture-output -n $MY_ENV python paper_writing_cli.py \
---raw_materials_dir datasets/cvpr2025/papers/${PAPER_ID}/raw_materials \
---latex_template_dir templates/cvpr2025 \
---output_dir ./paper_output_${PAPER_ID} \
---use_plotting true \
-> ./paper_writing_${PAPER_ID}.log 2>&1 &
-
-
+set -eu
+cd "$(dirname "$0")"
+python_bin="${PYTHON_BIN:-paper/bin/python}"
+if [ ! -x "$python_bin" ]; then python_bin=python3; fi
+if [ "$#" -eq 0 ]; then
+    set -- --raw_materials_dir datasets/cvpr2025/papers/cvpr2025_0b62029e18/raw_materials \
+        --latex_template_dir templates/cvpr2025 --use_plotting true --plotting_max_critic_rounds 1
+fi
+exec "$python_bin" -u paper_writing_cli.py "$@"

@@ -32,7 +32,7 @@ CRITICAL INSTRUCTIONS:
 
 1. Existing Content Preservation: 
    - DO NOT modify the text, style, or content of sections that are already filled in 'template.tex'. 
-   - Come up with a good title if it's missing, fill in the author names if missing.
+   - Replace the placeholder title with a descriptive research title and keep the author anonymous.
    - Keep the preamble (packages) exactly as is.
 
 2. Data & Tables:

@@ -12,9 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from utils.model_config import TEXT_MODEL
+
 import re
 import os
-import requests
+from utils.scholar_utils import s2_title_search
+from utils.search_utils import available, FreePaperSearch
+from utils.literature.records import normalized_title
 import json
 import time
 import os.path as osp
@@ -38,7 +42,6 @@ load_dotenv(dot_file)
 DATASET_DIR = os.path.join(os.path.dirname(__file__), "../datasets")
 
 S2_API_KEY = os.getenv("SEMANTIC_SCHOLAR_API_KEY")
-print(f"Semantic Scholar API key: {'Set' if S2_API_KEY else 'Not Set'}")
 
 PRIORITY_PROMPT = """You are an expert academic reviewer. Read the following paper text and analyze its references.
 Your goal is to categorize the provided references into two priorities:
@@ -76,11 +79,11 @@ class ReferenceF1V1Evaluator:
         self,
         api_key: str = S2_API_KEY,
         log_folder: str = None,
-        model_name: str = "gemini-3.1-pro-preview",
+        model_name: str = TEXT_MODEL,
     ):
-        # Semantic Scholar API endpoint
-        self.S2_SEARCH_URL = "https://api.semanticscholar.org/graph/v1/paper/search"
-        self.headers = {"X-API-KEY": api_key} if api_key else {}
+        self.api_key = api_key
+        self.search = FreePaperSearch()
+        self.title_ids = {}
         self.model_name = model_name
 
         if not log_folder:
@@ -109,35 +112,24 @@ class ReferenceF1V1Evaluator:
         return cleaned_refs, cleaned_titles
 
     def _fetch_paper_id(self, paper_title: str) -> dict:
-        """
-        Queries Semantic Scholar with the raw citation string to find a Unique ID (paperId).
-        """
-        if not paper_title:
+        """Resolve a title once per evaluator, even when the enrichment API is offline."""
+        key = normalized_title(paper_title or "")
+        if not key:
             return None
-
-        params = {"query": paper_title, "limit": 1, "fields": "paperId,title"}
-
-        try:
-            response = requests.get(
-                self.S2_SEARCH_URL, headers=self.headers, params=params, timeout=20
-            )
-
-            if response.status_code == 200:
-                data = response.json()
-                if data["total"] > 0 and data["data"]:
-                    return {
-                        "fetched_paper_id": data["data"][0]["paperId"],
-                        "fetched_paper_title": data["data"][0]["title"],
-                    }
-            elif response.status_code == 429:
-                print("Rate limit hit. Sleeping for 2 seconds...")
-                time.sleep(2)
-                return self._fetch_paper_id(paper_title)
-
-        except Exception as e:
-            print(f"Error fetching ID for ref: {paper_title}... -> {e}")
-
-        return None
+        if key in self.title_ids:
+            return self.title_ids[key]
+        record = available(s2_title_search, paper_title, api_key=self.api_key)
+        if record:
+            result = {"fetched_paper_id": record["paperId"], "fetched_paper_title": record["title"]}
+        else:
+            matches = [hit for hit in self.search.search(paper_title, "")
+                       if any(normalized_title(p.title) == key for p in hit.records)]
+            if len(matches) != 1:
+                return None
+            best = matches[0].records[0]
+            result = {"fetched_paper_id": best.identity, "fetched_paper_title": best.title}
+        self.title_ids[key] = result
+        return result
 
     def _get_ids_for_ref_list(self, ref_list: List[str], filler: str = "-1"):
         """
@@ -146,7 +138,7 @@ class ReferenceF1V1Evaluator:
         ids_set = set()
         ids_list = []
         titles_list = []
-        print(f"Processing {len(ref_list)} references via S2 API...")
+        print(f"Processing {len(ref_list)} references via academic metadata...")
 
         for ref in tqdm(ref_list, desc="Resolving IDs"):
             fetched_info = self._fetch_paper_id(ref)
@@ -163,7 +155,6 @@ class ReferenceF1V1Evaluator:
                 ids_list.append(filler)
                 titles_list.append(filler)
 
-            time.sleep(0.5)
 
         return ids_set, ids_list, titles_list
 
@@ -366,7 +357,7 @@ def get_citation_f1_metrics(
     generated_pdf: str,
     log_folder=None,
     gt_cache_path: str = None,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = TEXT_MODEL,
 ):
     """
     Computes priority-based citation F1. Caches Ground Truth processing to avoid redundant LLM/API calls.
@@ -446,7 +437,7 @@ def generate_gt_citations_batch(
     progress_json_path: str = None,
     max_workers: int = 5,
     evaluator_log_folder: str = None,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = TEXT_MODEL,
 ):
     """
     Given a folder of papers (e.g., cvpr2025), iterates through its subfolders.
@@ -663,7 +654,7 @@ def review_citation_f1_batch(
     output_folder: str = None,
     gen_paper_rel_path: str = "latex_writeup/final_paper.pdf",
     max_workers: int = 5,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = TEXT_MODEL,
 ):
     all_results = {}
     all_results_dump_path = os.path.join(

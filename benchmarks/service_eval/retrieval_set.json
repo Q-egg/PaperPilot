@@ -1,0 +1,693 @@
+{
+  "version": "1.0",
+  "description": "Independent synthetic retrieval set. All experiments and findings are fictional. Each document is a one-page research abstract. Query language and target document language define the evaluation strata. Only the document title and body belong on the page.",
+  "judgment_policy": "A document is relevant when its reported experiment satisfies the question's stated study design, intervention and endpoint. Partial topical overlap is insufficient. The relevant_doc_ids arrays are exhaustive, unordered binary judgments over this corpus. Each query counts equally in macro averages.",
+  "documents": [
+    {
+      "doc_id": "p634",
+      "language": "zh",
+      "title": "办公楼的双时段运行试验",
+      "body": "研究团队选择两座办公楼轮换采用常规制冷和夜间制冰两种运行方案。夜间电价较低时，制冷机把水箱中的水冻结，次日下午利用融冰供冷，减少压缩机在用电高峰的运行时间。分时电表显示白天最大需量下降，但全天总耗电量略有上升。两种方案均按相同的室内温度标准运行。"
+    },
+    {
+      "doc_id": "p337",
+      "language": "en",
+      "title": "A moving transect through the old quarter",
+      "body": "Bicycle surveys repeatedly crossed the border between a riverside garden and a paved district. A slow air temperature probe continued to register the previous block after each crossing. The team measured the probe's response time in a step test and used travel speed to shift and correct the mobile readings. The reconstructed thermal boundary agreed more closely with a row of stationary reference instruments, especially during faster rides."
+    },
+    {
+      "doc_id": "p429",
+      "language": "en",
+      "title": "Mapping the sound of a repair crew",
+      "body": "The study compared two ways to locate an impact on a steel deck using four contact microphones connected to one acquisition board. The first method assumed a single propagation speed. The second used a map of travel times measured by tapping marked locations near beams and joints. The map reduced the median distance between the actual strike and the estimated source, especially along reinforced edges. All channels were sampled synchronously."
+    },
+    {
+      "doc_id": "p947",
+      "language": "zh",
+      "title": "沿海配电区的逐日订购计划",
+      "body": "研究者汇总居民电表的历史读数、次日天气预报及节假日标记，提前一天估计各小时的用电需求。模型使用相似气温下的工作日作为参照，并对连续休假后的首个工作日单独修正。滚动验证表明，修正主要减少了节后早高峰的低估。试验没有改变用户的设备运行时间，也没有引入储能装置。"
+    },
+    {
+      "doc_id": "p209",
+      "language": "en",
+      "title": "An alternating trial at Market Square",
+      "body": "A retractable fabric sail covered one half of a plaza on alternate afternoons. The other half stayed in direct sunlight. Investigators placed identical globe thermometers and anemometers at pedestrian height on both sides, then derived mean radiant temperature. With the sail deployed, radiant exposure fell, while air temperature changed little. The contrast vanished within minutes of rolling up the cloth. No trees or permanent roofs were present on either half of the site."
+    },
+    {
+      "doc_id": "p994",
+      "language": "en",
+      "title": "An instrumented hillside orchard",
+      "body": "In adjacent rows of pear trees, one controller started drip irrigation when a buried probe detected low volumetric water content near the roots. A second controller followed the grower's usual calendar. Both supplied the same amount during each watering event. The sensor-based rows required fewer events after scattered showers and retained similar fruit size. The team recorded total water use and the frequency of fruit falling before harvest for each row."
+    },
+    {
+      "doc_id": "p861",
+      "language": "en",
+      "title": "Inspection after a dry season",
+      "body": "Operators washed one narrow strip of each solar array while leaving the rest untouched. Current measurements from the cleaned and dusty sections, normalized for incoming sunlight and module temperature, revealed the fraction of photovoltaic yield lost to surface deposits. The difference grew with the number of rainless days and almost vanished after a storm. The comparison used electrical meters only and was designed to estimate accumulated losses retrospectively."
+    },
+    {
+      "doc_id": "p284",
+      "language": "en",
+      "title": "Recovering a single night exposure",
+      "body": "Only one exposure was available for each target in an archival sky survey. The authors identified cosmic ray strikes by their unusually steep brightness gradients compared with the measured blur profile of real stars. They reconstructed affected pixels from their neighbors and checked the result against hand-marked images. The method rejected most detector particle artifacts without discarding unresolved stars, even when a second exposure was unavailable."
+    },
+    {
+      "doc_id": "p475",
+      "language": "en",
+      "title": "A loop service during the midday rush",
+      "body": "A simulation of a frequent circular bus route tested a controller that briefly held vehicles at selected stops. Its decision depended on the gaps to both the preceding and following vehicle. Compared with a published timetable alone, the controller reduced groups of buses arriving together and shortened the worst platform waits. The model was calibrated on passenger counts and travel times collected over three months, but the rule was never applied to live service."
+    },
+    {
+      "doc_id": "p278",
+      "language": "zh",
+      "title": "宿舍区供水系统的冬季记录",
+      "body": "校园宿舍的集中热水系统配有大型保温水罐。试验将电加热器的主要工作时段从傍晚洗浴高峰移到前一晚的低谷电价时段，储存的热水按原计划供应。与按需即时加热的楼栋相比，试验楼晚间用电峰值较低，末端出水温度变化很小。记录中还单独估计了水罐白天散失的热量。"
+    },
+    {
+      "doc_id": "p503",
+      "language": "zh",
+      "title": "屋顶方阵中的局部异常",
+      "body": "维护人员用无人机在晴天中午拍摄光伏组件的热红外图像。相邻电池片之间持续存在的异常温差被标记为疑似热点，随后由地面人员逐块核查接线和旁路二极管。将两次不同角度的飞行结果合并，可以减少玻璃表面反光导致的误报。研究目标是定位有故障的组件，未对后续发电量进行推算。"
+    },
+    {
+      "doc_id": "p168",
+      "language": "zh",
+      "title": "换乘站周边的清晨布点",
+      "body": "研究团队在早高峰前将一批共享单车从夜间积压的住宅站点运往地铁入口附近的缺车站点。对照周沿用原来的车辆分布。通过记录各站点从第一位用户到达到最后一辆车被借走的时间，团队发现调运缩短了早高峰无车可借的总时长。试验期间借还费用保持不变。"
+    },
+    {
+      "doc_id": "p839",
+      "language": "en",
+      "title": "Passengers at the transfer plaza",
+      "body": "The team linked anonymous tap records from connecting bus lines and measured how often a late arrival caused a rider to miss the last departure of the evening. A revised timetable moved the final departure ten minutes later on Fridays. Comparing successive semesters showed a smaller stranded passenger count despite unchanged arrival delays. The revision applied equally on every Friday and did not respond to real-time vehicle positions."
+    },
+    {
+      "doc_id": "p705",
+      "language": "en",
+      "title": "Imaging a mixed stand at noon",
+      "body": "An aerial thermal camera measured canopy temperature across a maize field. Researchers compared two methods of selecting cool and warm reference pixels for an index of crop water stress. Excluding bare ground with a separate color image improved the relationship between the thermal index and leaf water potential measured at midday. Watering schedules were identical across plots. The camera supplied a diagnostic map and did not control irrigation valves."
+    },
+    {
+      "doc_id": "p142",
+      "language": "zh",
+      "title": "一次阵雨后的街巷对照",
+      "body": "旧城区一段人行道铺有内部带蓄水孔的陶砖，紧邻路段使用外观相近的实心砖。团队选取六场午后短雨，以雨停为起点，连续记录两处铺面的红外温度和砖体失水量。蓄水砖在日照恢复后仍能依靠蒸发维持较低表温，差异在孔隙干燥后消失。所有观测均利用自然降雨，没有人工补水。"
+    },
+    {
+      "doc_id": "p320",
+      "language": "zh",
+      "title": "水渠沿线的分段核算",
+      "body": "研究人员在灌区干渠多个断面同时测量流量，并扣除已登记的农田取水量。为分辨水面蒸发与渠底渗漏造成的输水损失，团队在两个相邻区段交替铺设临时防渗膜，比较处理前后的水量差额。夜间观测得到的结果与白天按蒸发量修正的估计相近。"
+    },
+    {
+      "doc_id": "p752",
+      "language": "en",
+      "title": "A recurring signal above the harbor",
+      "body": "Independent microphones along a waterfront ran on separate clocks. Each hour the same ferry horn was audible at all stations while the vessel was moored at a known pier. The analysts subtracted sound travel times from the pier and used the remaining timing discrepancies to estimate how fast each recorder's clock was drifting. Correcting the recordings in software made long sessions usable for spatial analysis without adding a calibration loudspeaker."
+    },
+    {
+      "doc_id": "p329",
+      "language": "zh",
+      "title": "纸本档案的批量翻拍",
+      "body": "档案馆在每批扫描前拍摄一张标准色卡，以卡片上各色块的已知数值为基准，拟合从相机记录到标准颜色空间的映射。研究人员用另一套未参与拟合的色块检查误差。校正后，同一份纸质档案在不同灯具下翻拍的颜色更加一致。实验对象均为表面无光泽的纸张。"
+    },
+    {
+      "doc_id": "p563",
+      "language": "zh",
+      "title": "礼堂侧墙的可逆改装",
+      "body": "团队在礼堂两侧悬挂厚重织物，分别在幕布展开和收拢的情况下，向扬声器输入相同的扫频信号。通过还原各排座位上的脉冲响应，研究人员计算声源停止后声能衰减所需的时间。幕布展开时，中频混响时间明显缩短，后排效果更强。两次测量均在无观众的条件下完成。"
+    },
+    {
+      "doc_id": "p797",
+      "language": "zh",
+      "title": "沿江片区的午后调度",
+      "body": "调度中心每十五分钟读取一次公共自行车站点的库存。若某站预计很快无车可租，工作人员便用货车从邻近富余站点搬运车辆补充。与不跨站补给的日期相比，实施动态调度后站点空置分钟数减少。研究还单独核算了货车里程，以估计每少一次借车失败所需的运输成本。"
+    },
+    {
+      "doc_id": "p143",
+      "language": "en",
+      "title": "A field guide for a small mount",
+      "body": "A compact telescope followed stars with a motorized mount. Small errors in the drive produced elongated images during long integrations. A second camera monitored a bright guide star and issued motor corrections during the exposure. The ratio of the long and short axes of stellar images moved closer to one when the feedback loop was active. Corrections were mechanical and were completed before any image processing."
+    },
+    {
+      "doc_id": "p481",
+      "language": "en",
+      "title": "Summer monitoring on the top floor",
+      "body": "Researchers enrolled twenty occupied apartments that used open windows for ventilation and had no mechanical cooling. Crews applied a white reflective coating to the roofs of ten randomly chosen buildings and left the remaining dark roofs untreated. Indoor loggers recorded bedroom temperatures through two heat waves. Compared with untreated units, coated units spent fewer evening hours above the comfort threshold. The study did not collect street or pavement measurements."
+    },
+    {
+      "doc_id": "p972",
+      "language": "zh",
+      "title": "空教室与满座教室的对比",
+      "body": "在同一间阶梯教室的多个座位播放和记录短脉冲，研究人员分别在座位空置和坐满听众时测量声能衰减曲线。用曲线斜率估计混响时间后发现，满座时中高频余音更短。墙面、门窗和扬声器位置在两次测试中保持一致。分析还比较了靠墙座位与中央座位的差异。"
+    },
+    {
+      "doc_id": "p920",
+      "language": "zh",
+      "title": "夜班列车的站台观察",
+      "body": "研究人员在两座地下车站交替铺设引导乘客靠两侧排队的地面标记，利用录像统计车门从开启到可以安全关闭所需的时间。下车人数较多时，排队标记减少了进出人流互相阻挡的情况，列车停站时间有所缩短。列车班次与信号控制在观测期间保持原样。"
+    },
+    {
+      "doc_id": "p923",
+      "language": "zh",
+      "title": "社区气象站的设备对照",
+      "body": "同一屋顶的固定支架上安装了成对的廉价空气温度探头，其中一组使用自然通风的多层白色百叶罩，另一组直接暴露在日光下。研究用标准吸气式温度计作为参照，按风速和太阳辐照强度统计误差。晴朗少风时，裸露探头读数偏高最为明显，增加遮阳罩可以减小这一偏差。所有测点在实验中保持静止。"
+    },
+    {
+      "doc_id": "p874",
+      "language": "zh",
+      "title": "覆盖材料与夜间低温",
+      "body": "研究人员在寒潮到来前给部分茶树架设无纺布棚，邻近茶行保持露天状态。记录仪从傍晚到天亮持续测量芽叶表面温度，次日清晨由观察者按统一标准统计受冻新芽所占比例。覆盖减缓了晴朗夜间的降温，处理组出现冻伤的嫩芽较少。该试验没有向土壤铺设材料。"
+    },
+    {
+      "doc_id": "p683",
+      "language": "zh",
+      "title": "壁画工作室的多灯位采集",
+      "body": "保护人员保持相机位置不变，将照明灯依次移到四个方位，为表面有光泽的彩绘板拍摄多张照片。由于镜面高光随入射角变化，软件可以从不同照片中挑选没有过曝的同一位置像素，拼合出纹样连续的图像。与正面单灯照明相比，合成结果中被白色亮斑遮挡的面积更小。拍摄没有使用偏振滤镜。"
+    },
+    {
+      "doc_id": "p163",
+      "language": "zh",
+      "title": "林下空地的模拟降雨",
+      "body": "在坡度相同的小型土槽中，研究人员分别保留不同厚度的落叶层，并设置清除全部枯叶的裸土对照。喷淋装置提供相同强度和时长的模拟降水，坡底容器收集流出水。将水中固体颗粒沉降并干燥后，团队发现较厚的落叶层可以减少被水带走的表土质量。"
+    },
+    {
+      "doc_id": "p124",
+      "language": "en",
+      "title": "An evening limit on the campus connection",
+      "body": "A campus microgrid combined rooftop solar generation with a stationary battery. During a year of operation, a controller released stored electricity whenever the campus was about to exceed its contracted import ceiling. Billing data showed fewer monthly demand surcharges than under a schedule designed only to exploit cheap overnight tariffs. The battery's annual energy throughput was similar under both strategies. The experiment evaluated peak purchases at the grid connection."
+    },
+    {
+      "doc_id": "p671",
+      "language": "en",
+      "title": "The eastern walk at Alder College",
+      "body": "Two parallel pedestrian routes crossed the same paved plaza. One route ran under mature elms and the other was fully exposed. On twelve clear afternoons, technicians recorded black globe temperature, wind speed and air temperature at chest height at paired sites. They used these readings to estimate mean radiant temperature. The shaded route had a lower radiant load even when the air sensors differed by less than one degree. The largest contrast occurred near the western end of the tree crowns."
+    },
+    {
+      "doc_id": "p256",
+      "language": "en",
+      "title": "Waiting under the signal mast",
+      "body": "Street cameras recorded the arrival of trams at a signalized crossing. In alternating periods a detector requested a longer green phase when a tram approached. The extra green time reduced the seconds lost by rail vehicles at red lights but increased delays for cross traffic. The team reported travel time effects separately for peak and off-peak periods. Schedules and boarding rules were unchanged."
+    },
+    {
+      "doc_id": "p410",
+      "language": "zh",
+      "title": "藏品表面的两次记录",
+      "body": "对光亮釉面的陶器进行数字化采集时，直射灯在器物表面留下大片白斑，使细小纹样难以辨认。团队在光源前安装偏振片，并旋转镜头前的第二片偏振片，使两者透光方向互相垂直。与未安装偏振片的照片相比，反光覆盖面积缩小，釉下线条更完整。器物和相机的位置全程固定。"
+    },
+    {
+      "doc_id": "p852",
+      "language": "zh",
+      "title": "碑文拓片中的细线",
+      "body": "研究者将多张残缺拓片扫描并按纸张来源分组，用人工标注的笔画中心线评价图像处理效果。局部阈值法根据附近纸纹的明暗变化分离墨迹与底色，比对整张图采用同一阈值保留了更多细小的笔画连接。研究在已存扫描件上完成，无需重新拍摄或改变照明。"
+    },
+    {
+      "doc_id": "p185",
+      "language": "en",
+      "title": "Listening through an open window",
+      "body": "A pair of microphones inside a room recorded speech while buses passed outside the window. An additional sensor at the window supplied a reference dominated by road noise. An adaptive filter estimated and removed the traffic component from the indoor channels. Listeners transcribed more spoken words correctly after processing, particularly when buses accelerated. The recorders shared a hardware clock and the experiment did not estimate the positions of speakers."
+    },
+    {
+      "doc_id": "p392",
+      "language": "en",
+      "title": "Two views from the plateau",
+      "body": "A pair of ground cameras several hundred metres apart observed the sky above a photovoltaic installation. Matching features in simultaneous pictures yielded cloud height by triangulation. A motion model then predicted which rows would lose sunlight over the next eight minutes. Converting these shadows to expected electrical output improved short-range generation forecasts relative to a model using the same images but a fixed cloud altitude."
+    },
+    {
+      "doc_id": "p815",
+      "language": "zh",
+      "title": "广场试验区的夏日观测",
+      "body": "研究人员在相邻区域分别铺设透水混凝土和普通密实混凝土，控制两块试验区的颜色与日照条件一致。每天清晨定量洒水后，用红外仪每隔半小时测量路表温度，同时称量取出的芯样。透水区含水量下降时，表面升温较慢。连续停水数天后，两区的温差明显缩小。实验只记录地面状况，未测量行人的热感受。"
+    },
+    {
+      "doc_id": "p358",
+      "language": "zh",
+      "title": "还车地点的小额奖励",
+      "body": "一组共享单车用户在手机上看到奖励提示，如果把车归还到指定的低库存站点，就能获得下次骑行的抵扣券。对照组看到相同的站点地图但没有优惠。研究分析了用户愿意额外步行的距离以及归还地点的变化。整个试验期间运营人员没有在站点之间搬运车辆。"
+    },
+    {
+      "doc_id": "p817",
+      "language": "zh",
+      "title": "开放工位的声音隐私",
+      "body": "在相邻两排办公桌之间安装不同高度的隔板，由一侧的扬声器播放词语，另一侧的志愿者记录听清的内容。与低隔板相比，高隔板降低了远端听者正确辨认词语的比例。研究还记录背景空调噪声，以排除掩蔽效应随时段变化带来的影响。实验以语言可懂度为结果指标。"
+    },
+    {
+      "doc_id": "p348",
+      "language": "en",
+      "title": "An inventory before picking",
+      "body": "A rover photographed both sides of orchard rows a week before apple harvest. A tracking algorithm linked repeated views of individual fruit as the vehicle advanced. Matching observations across successive frames prevented the same apple from contributing twice to yield estimates. The corrected totals were closer to manual counts than simple sums of frame detections, although dense foliage still hid part of the crop. Lighting and camera spacing remained fixed."
+    },
+    {
+      "doc_id": "p306",
+      "language": "en",
+      "title": "Recordings from an unattended ridge",
+      "body": "Identical sound recorders operated for a month at fixed points across a valley. Before and after deployment, a technician played a common sequence of sharp clicks within range of every unit. The changing difference in click times allowed the team to estimate relative clock drift and resample the channels. After alignment, arrival time differences for distant thunder agreed better with those measured by a wired reference array. No radio links were needed in the field."
+    },
+    {
+      "doc_id": "p241",
+      "language": "zh",
+      "title": "一次弱信号的回放实验",
+      "body": "为了在强风录音中找出远处自行车铃声，团队先由人工标出每次铃声的起止时刻，再比较固定幅度门限与基于频谱模板的自动检测方法。在同等误报次数下，模板方法漏掉的微弱事件更少。测试只使用一个麦克风，评价重点是事件是否被检出，未分析声源位置或房间的混响。"
+    },
+    {
+      "doc_id": "p592",
+      "language": "zh",
+      "title": "坡面小区的雨季记录",
+      "body": "在坡度一致的果园试验小区，一半地块在行间铺设切碎的秸秆，另一半保持裸地。坡脚的集水槽收集每场自然降雨产生的径流，研究人员将水样过滤并烘干，称量流失的泥沙。铺草地块的单位面积泥沙输出明显降低，短时暴雨过后差异最突出。试验期间没有改变灌溉制度。"
+    },
+    {
+      "doc_id": "p558",
+      "language": "zh",
+      "title": "绿地边缘的傍晚样带",
+      "body": "在一座大型公园外围，研究者沿四个方向布设固定空气温度计，观测范围从园内草地一直延伸至住宅街区。日落后微风持续时，下风向街巷出现连续的低温带，其延伸距离随风向改变。上风方向的测点很快恢复至城区背景值。团队据此估算夜间冷空气从绿地向周围建成区输送的范围。"
+    },
+    {
+      "doc_id": "p611",
+      "language": "en",
+      "title": "Alternating weeks on Route 18",
+      "body": "Dispatchers compared normal operation with a rule that delayed a bus at a designated stop whenever it was following the previous bus too closely. Drivers received instructions from a display using live vehicle positions. Departures became more evenly spaced downstream and the share of stops served by two vehicles in quick succession fell. Riders already on board experienced a small increase in journey time. No vehicle skipped stops during the trial."
+    },
+    {
+      "doc_id": "p716",
+      "language": "en",
+      "title": "Short intervals on the coastal feeder",
+      "body": "A rooftop camera photographed the entire sky every ten seconds at a coastal solar farm. By following cloud edges between frames and projecting their shadows onto the array, the team estimated photovoltaic power five minutes ahead. On broken-cloud days this method anticipated abrupt production losses better than simply repeating the latest meter value. The advantage disappeared under uniform overcast. All images came from a single camera on the ground."
+    },
+    {
+      "doc_id": "p965",
+      "language": "en",
+      "title": "A slow change near the edge of the frame",
+      "body": "An observatory used twilight images of an evenly illuminated sky to estimate differences in sensitivity across its camera. The average brightness declined gradually toward the corners, while a few fixed locations responded weakly on every night. Dividing science exposures by the normalized calibration image reduced the dependence of measured star brightness on detector position. The study treated only repeatable response variations and kept all transient features intact."
+    },
+    {
+      "doc_id": "p451",
+      "language": "en",
+      "title": "A comparison in the western vineyard",
+      "body": "A tensiometer installed within the active root zone opened a valve whenever soil suction rose above a preset threshold. A neighboring block of grapevines received water at fixed weekly intervals throughout the same dry season. The researchers compared metered irrigation volumes and fruit mass at harvest. Using the tension reading to decide when to water reduced consumption without a measurable loss in yield. Both blocks used identical drip lines."
+    },
+    {
+      "doc_id": "p539",
+      "language": "en",
+      "title": "Repeated exposures in the northern field",
+      "body": "A telescope took five short exposures of the same star field without changing the pointing. Sharp bright marks caused by particles hitting the detector occurred at different pixels in each frame. The team aligned the images and replaced extreme values with the median across exposures. This removed most particle tracks while preserving faint stellar sources that appeared at the same position in every frame. The test required multiple views of the same scene."
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "q001",
+      "language": "en",
+      "query": "Which studies tested keeping a bus at its stop a little longer to stop several vehicles on the same route from bunching together?",
+      "relevant_doc_ids": [
+        "p611",
+        "p475"
+      ]
+    },
+    {
+      "query_id": "q002",
+      "language": "zh",
+      "query": "有没有用声音的频谱形状替代音量阈值，在风噪中减少漏检自行车车铃的实验？",
+      "relevant_doc_ids": [
+        "p241"
+      ]
+    },
+    {
+      "query_id": "q003",
+      "language": "en",
+      "query": "Which study used removable lining to separate seepage losses in an irrigation canal from water lost to the air?",
+      "relevant_doc_ids": [
+        "p320"
+      ]
+    },
+    {
+      "query_id": "q004",
+      "language": "en",
+      "query": "Which trials shifted electrical loads to cheaper hours by banking heat or cold for building services later in the day?",
+      "relevant_doc_ids": [
+        "p634",
+        "p278"
+      ]
+    },
+    {
+      "query_id": "q005",
+      "language": "zh",
+      "query": "果园小车沿树行拍照时，同一个苹果会在多帧里重复出现。哪项工作解决了由此引起的产量高估？",
+      "relevant_doc_ids": [
+        "p348"
+      ]
+    },
+    {
+      "query_id": "q006",
+      "language": "zh",
+      "query": "哪项校园研究比较了用电池避免超过合同购电上限与单纯利用峰谷电价差这两种策略？",
+      "relevant_doc_ids": [
+        "p124"
+      ]
+    },
+    {
+      "query_id": "q007",
+      "language": "en",
+      "query": "How did investigators use cycling speed to correct for a thermometer that was still responding to the last street?",
+      "relevant_doc_ids": [
+        "p337"
+      ]
+    },
+    {
+      "query_id": "q008",
+      "language": "en",
+      "query": "Which studies measured how much soil rain washed down a slope with and without a protective layer of dead plant material?",
+      "relevant_doc_ids": [
+        "p592",
+        "p163"
+      ]
+    },
+    {
+      "query_id": "q009",
+      "language": "en",
+      "query": "Which studies reduced the glare that hides painted decoration on shiny cultural objects during photographic documentation?",
+      "relevant_doc_ids": [
+        "p410",
+        "p683"
+      ]
+    },
+    {
+      "query_id": "q010",
+      "language": "en",
+      "query": "Find a method that keeps thin ink strokes connected in old rubbings by letting the cutoff between ink and paper vary over the scan.",
+      "relevant_doc_ids": [
+        "p852"
+      ]
+    },
+    {
+      "query_id": "q011",
+      "language": "zh",
+      "query": "哪篇研究根据换乘刷卡记录评估周五推迟末班公交车发车能否减少被困乘客？",
+      "relevant_doc_ids": [
+        "p839"
+      ]
+    },
+    {
+      "query_id": "q012",
+      "language": "zh",
+      "query": "哪项研究利用第二台相机盯住一颗亮星，在长曝光尚未结束时调整望远镜电机，缓解星像拖长？",
+      "relevant_doc_ids": [
+        "p143"
+      ]
+    },
+    {
+      "query_id": "q013",
+      "language": "zh",
+      "query": "哪些研究把能储水或渗水的路面与普通铺面对照，追踪湿润后蒸发过程中的地表降温？",
+      "relevant_doc_ids": [
+        "p815",
+        "p142"
+      ]
+    },
+    {
+      "query_id": "q014",
+      "language": "zh",
+      "query": "哪篇研究通过给楼顶刷浅色涂层，减少了没有空调的住户晚上卧室过热的时间？",
+      "relevant_doc_ids": [
+        "p481"
+      ]
+    },
+    {
+      "query_id": "q015",
+      "language": "zh",
+      "query": "地铁站引导乘客在车门两旁等候，能否缩短乘客上下车耗时？找采用录像量化效果的研究。",
+      "relevant_doc_ids": [
+        "p920"
+      ]
+    },
+    {
+      "query_id": "q016",
+      "language": "zh",
+      "query": "哪篇工作在档案翻拍前拍摄有标准值的彩色参照物，减少更换灯具造成的色彩偏差？",
+      "relevant_doc_ids": [
+        "p329"
+      ]
+    },
+    {
+      "query_id": "q017",
+      "language": "en",
+      "query": "Find work on combining thermal views taken from different flight angles to avoid mistaking reflections for faulty solar cells.",
+      "relevant_doc_ids": [
+        "p503"
+      ]
+    },
+    {
+      "query_id": "q018",
+      "language": "en",
+      "query": "Find the study that estimated the effect of people sitting in the room on the decay of sound without refitting the room.",
+      "relevant_doc_ids": [
+        "p972"
+      ]
+    },
+    {
+      "query_id": "q019",
+      "language": "zh",
+      "query": "哪些论文从地面拍天空，利用云层移动来预报未来几分钟内光伏电站能发多少电？",
+      "relevant_doc_ids": [
+        "p716",
+        "p392"
+      ]
+    },
+    {
+      "query_id": "q020",
+      "language": "zh",
+      "query": "哪项研究在窗边额外放置拾音器，用经过的车辆发出的声音作为参考，让室内谈话更容易听清？",
+      "relevant_doc_ids": [
+        "p185"
+      ]
+    },
+    {
+      "query_id": "q021",
+      "language": "en",
+      "query": "Which paper masks out exposed soil in aerial imagery to improve a temperature-based estimate of water stress in plants?",
+      "relevant_doc_ids": [
+        "p705"
+      ]
+    },
+    {
+      "query_id": "q022",
+      "language": "zh",
+      "query": "希望找到用人工降水控制雨强、比较不同厚度枯叶对泥沙流失影响的研究。",
+      "relevant_doc_ids": [
+        "p163"
+      ]
+    },
+    {
+      "query_id": "q023",
+      "language": "zh",
+      "query": "哪些室内声学对照实验通过改变吸声条件，测量了声源停止后余音持续时间的变化？",
+      "relevant_doc_ids": [
+        "p972",
+        "p563"
+      ]
+    },
+    {
+      "query_id": "q024",
+      "language": "en",
+      "query": "Which experiment tested whether raising the partition between desks keeps neighbors from understanding spoken words?",
+      "relevant_doc_ids": [
+        "p817"
+      ]
+    },
+    {
+      "query_id": "q025",
+      "language": "zh",
+      "query": "哪些天文图像处理方法能消除高能粒子撞击探测器产生的假亮点，同时保留真实恒星？",
+      "relevant_doc_ids": [
+        "p539",
+        "p284"
+      ]
+    },
+    {
+      "query_id": "q026",
+      "language": "en",
+      "query": "I need a very short term solar generation forecast that infers the altitude of drifting clouds from two simultaneous viewpoints.",
+      "relevant_doc_ids": [
+        "p392"
+      ]
+    },
+    {
+      "query_id": "q027",
+      "language": "en",
+      "query": "Find a pavement cooling trial where the investigators supplied a measured dose of water every morning and then stopped watering.",
+      "relevant_doc_ids": [
+        "p815"
+      ]
+    },
+    {
+      "query_id": "q028",
+      "language": "en",
+      "query": "Which field test estimated the power penalty from dirt by cleaning only part of each panel array?",
+      "relevant_doc_ids": [
+        "p861"
+      ]
+    },
+    {
+      "query_id": "q029",
+      "language": "en",
+      "query": "Find the trial that used frequently refreshed bicycle stock readings to direct trucks and counted the distance driven.",
+      "relevant_doc_ids": [
+        "p797"
+      ]
+    },
+    {
+      "query_id": "q030",
+      "language": "zh",
+      "query": "我想找能把遮挡物收起来做对照的户外实验，收起后行人受到的辐射热差异很快消失。",
+      "relevant_doc_ids": [
+        "p209"
+      ]
+    },
+    {
+      "query_id": "q031",
+      "language": "en",
+      "query": "Which outdoor experiments compared the radiant heat a walker would experience under overhead shade with that in an adjacent sunny spot?",
+      "relevant_doc_ids": [
+        "p671",
+        "p209"
+      ]
+    },
+    {
+      "query_id": "q032",
+      "language": "zh",
+      "query": "哪项文物拍摄方法不装滤镜，靠改变打光方向并从多幅照片中选取未过曝像素来恢复纹样？",
+      "relevant_doc_ids": [
+        "p683"
+      ]
+    },
+    {
+      "query_id": "q033",
+      "language": "zh",
+      "query": "固定式社区测温设备在无风晴天容易报得偏热，哪项试验检验了给传感器加通风遮挡的效果？",
+      "relevant_doc_ids": [
+        "p923"
+      ]
+    },
+    {
+      "query_id": "q034",
+      "language": "zh",
+      "query": "在保证室温的前提下，哪项实验把制冷安排在夜间，结果最大用电负荷降低了，日耗电却增加了？",
+      "relevant_doc_ids": [
+        "p634"
+      ]
+    },
+    {
+      "query_id": "q035",
+      "language": "zh",
+      "query": "哪些试验让根系附近的土壤传感器决定何时开启滴灌，并与按固定日期浇水的地块比较用水量？",
+      "relevant_doc_ids": [
+        "p994",
+        "p451"
+      ]
+    },
+    {
+      "query_id": "q036",
+      "language": "en",
+      "query": "How could an astronomer reject cosmic ray hits when the archive contains just one image per target and no repeat shots?",
+      "relevant_doc_ids": [
+        "p284"
+      ]
+    },
+    {
+      "query_id": "q037",
+      "language": "en",
+      "query": "I need the vineyard experiment where suction in the ground triggered watering instead of a weekly timer.",
+      "relevant_doc_ids": [
+        "p451"
+      ]
+    },
+    {
+      "query_id": "q038",
+      "language": "en",
+      "query": "Which bike sharing study used a discount on a future ride to get customers to change where they returned a bicycle?",
+      "relevant_doc_ids": [
+        "p358"
+      ]
+    },
+    {
+      "query_id": "q039",
+      "language": "en",
+      "query": "Which studies used a sound heard by multiple independent recording units to compensate for their clocks gradually falling out of step?",
+      "relevant_doc_ids": [
+        "p306",
+        "p752"
+      ]
+    },
+    {
+      "query_id": "q040",
+      "language": "en",
+      "query": "Which paper used the uniform evening sky to correct a camera that makes a star look dimmer near the corners?",
+      "relevant_doc_ids": [
+        "p965"
+      ]
+    },
+    {
+      "query_id": "q041",
+      "language": "zh",
+      "query": "哪些试验由运营方在站点之间搬运共享自行车，统计这种措施能否减少租不到车的时间？",
+      "relevant_doc_ids": [
+        "p168",
+        "p797"
+      ]
+    },
+    {
+      "query_id": "q042",
+      "language": "en",
+      "query": "Which study tracked how far a cool pocket of air traveled from a park into nearby streets after dark?",
+      "relevant_doc_ids": [
+        "p558"
+      ]
+    },
+    {
+      "query_id": "q043",
+      "language": "en",
+      "query": "Find a trial where extending green lights for approaching rail vehicles caused a measurable cost for traffic crossing their path.",
+      "relevant_doc_ids": [
+        "p256"
+      ]
+    },
+    {
+      "query_id": "q044",
+      "language": "zh",
+      "query": "哪项工作在预测明天逐时用电量时，专门纠正了长假结束后第一天早晨的误差？",
+      "relevant_doc_ids": [
+        "p947"
+      ]
+    },
+    {
+      "query_id": "q045",
+      "language": "en",
+      "query": "Where did a measured map of wave travel times outperform a constant-speed assumption when finding a strike on a metal surface?",
+      "relevant_doc_ids": [
+        "p429"
+      ]
+    },
+    {
+      "query_id": "q046",
+      "language": "zh",
+      "query": "哪项公交车间距控制研究同时考虑前后两辆车的距离，且只在仿真中测试了延迟发车？",
+      "relevant_doc_ids": [
+        "p475"
+      ]
+    },
+    {
+      "query_id": "q047",
+      "language": "zh",
+      "query": "寻找借用码头上定时响起的船笛来校准各台录音设备时间的研究。",
+      "relevant_doc_ids": [
+        "p752"
+      ]
+    },
+    {
+      "query_id": "q048",
+      "language": "zh",
+      "query": "哪篇论文用清晨受损嫩芽的比例，判断临时搭棚能否减轻茶园夜间霜冻的影响？",
+      "relevant_doc_ids": [
+        "p874"
+      ]
+    }
+  ]
+}

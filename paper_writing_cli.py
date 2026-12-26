@@ -17,11 +17,30 @@ import sys
 import os
 import shutil
 from datetime import datetime
+from utils.model_config import TEXT_MODEL, IMAGE_MODEL, configuration_errors
+from utils.paper_language import DEFAULT_PAPER_LANGUAGE, PAPER_LANGUAGES
+
+
+def watch_frontend(parent_pid):
+    """Stop the CLI if its web server exits, without running Python between fork and exec."""
+    import time
+    import signal
+    while os.getppid() == parent_pid:
+        time.sleep(2)
+    os.kill(os.getpid(), signal.SIGTERM)
 
 
 def main():
+    if sys.argv[1:2] == ["workflow"]:
+        from orchestra.__main__ import main as workflow_cli
+        raise SystemExit(workflow_cli(sys.argv[2:]))
+    parent = os.getenv("PAPERPILOT_PARENT")
+    if parent and os.name == "posix":
+        import threading
+        threading.Thread(target=watch_frontend, args=(int(parent),), daemon=True).start()
+
     parser = argparse.ArgumentParser(
-        description="CLI for generating a single paper from the Paper Orchestra pipeline."
+        description="PaperPilot legacy writer. Use paper_writing_cli.py workflow --help for resumable writing."
     )
 
     parser.add_argument(
@@ -50,13 +69,18 @@ def main():
         help="Filename of the experimental log within raw_materials. Default: experimental_log.md",
     )
     parser.add_argument(
+        "--paper_language", "--paper-language",
+        choices=list(PAPER_LANGUAGES), default=DEFAULT_PAPER_LANGUAGE,
+        help="论文语言：zh 为中文（默认），en 为英文。",
+    )
+    parser.add_argument(
         "--writer_model_name",
-        default="gemini-3.1-pro-preview",
+        default=TEXT_MODEL,
         help="LLM for writer and literature agents.",
     )
     parser.add_argument(
         "--reflection_model_name",
-        default="gemini-3.1-pro-preview",
+        default=TEXT_MODEL,
         help="LLM for reflection agents.",
     )
     parser.add_argument(
@@ -68,26 +92,31 @@ def main():
         "--use_plotting",
         type=lambda x: (str(x).lower() in ["true", "1", "yes"]),
         default=False,
-        help="Enable plotting agent workflow to generate figures from code.",
+        help="Generate diagrams with Qwen Image and numeric charts with Matplotlib.",
     )
     parser.add_argument(
         "--plotting_model_name",
-        default="gemini-3.1-pro-preview",
+        default=TEXT_MODEL,
         help="LLM for the plotting agent.",
     )
     parser.add_argument(
         "--image_model_name",
-        default="gemini-3-pro-image-preview",
+        default=IMAGE_MODEL,
         help="Vision model if required by plotting agent.",
     )
     parser.add_argument(
         "--plotting_max_critic_rounds",
         type=int,
-        default=3,
+        default=1,
         help="Maximum rounds of self-correction in the plotting agent.",
     )
 
     args = parser.parse_args()
+    if args.plotting_max_critic_rounds < 0:
+        parser.error("--plotting_max_critic_rounds must be >= 0")
+    errors = configuration_errors(args.use_plotting)
+    if errors:
+        parser.error(" ".join(errors))
 
     if args.research_cutoff is None:
         args.research_cutoff = datetime.now().strftime("%Y-%m")
@@ -142,11 +171,12 @@ def main():
         from methods.paper_writer_with_plotting import write_single_paper
 
         print(f"🚀 Starting Paper Generation (WITH PLOTTING) in {base_dir}")
-        write_single_paper(
+        success = write_single_paper(
             base_dir=base_dir,
             latex_template_dir=args.latex_template_dir,
             idea_filename=args.idea_filename,
             experimental_log_filename=args.experimental_log_filename,
+            paper_language=args.paper_language,
             writer_model_name=args.writer_model_name,
             reflection_model_name=args.reflection_model_name,
             plotting_model_name=args.plotting_model_name,
@@ -161,15 +191,19 @@ def main():
         print(
             f"🚀 Starting Paper Generation (WITHOUT PLOTTING), with figures stored in {provided_figures_dir}"
         )
-        write_single_paper(
+        success = write_single_paper(
             base_dir=base_dir,
             latex_template_dir=args.latex_template_dir,
             idea_filename=args.idea_filename,
             experimental_log_filename=args.experimental_log_filename,
+            paper_language=args.paper_language,
             writer_model_name=args.writer_model_name,
             reflection_model_name=args.reflection_model_name,
             research_cutoff=args.research_cutoff,
         )
+
+    if not success:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

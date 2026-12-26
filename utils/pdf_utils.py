@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from utils.model_config import TEXT_MODEL
+from utils.paper_language import ENGINES
+
 import os
 import subprocess
 import json
@@ -128,7 +131,7 @@ Here is the paper text:
 
 
 def extract_reference_from_pdf_text(
-    paper_text: str, model_name: str = "gemini-3.1-pro-preview"
+    paper_text: str, model_name: str = TEXT_MODEL
 ) -> str:
     from utils.llm_backend_utils import call_llm_with_text_prompt
 
@@ -145,7 +148,7 @@ def extract_reference_from_pdf_text(
 
 
 def get_paper_references_from_pdf(
-    pdf_path: str, model_name: str = "gemini-3.1-pro-preview"
+    pdf_path: str, model_name: str = TEXT_MODEL
 ):
     try:
         paper_text = load_paper(pdf_path)
@@ -166,7 +169,7 @@ def get_paper_references_from_pdf(
     return None
 
 
-def compile_latex(cwd, pdf_file, texfile_name="template", timeout=30):
+def compile_latex(cwd, pdf_file, texfile_name="template", timeout=30, *, paper_language="en"):
     import os, shutil, subprocess, traceback, rich
 
     source_pdf = os.path.join(cwd, f"{texfile_name}.pdf")
@@ -174,15 +177,15 @@ def compile_latex(cwd, pdf_file, texfile_name="template", timeout=30):
         os.remove(source_pdf)
 
     env = dict(os.environ)
+    for var in list(env):
+        if var.endswith(("_API_KEY", "_PASSWORD", "_TOKEN")):
+            env.pop(var)
     for var in ["TEXINPUTS", "TEXMFHOME", "TEXMF", "TEXMFVAR", "TEXMFCONFIG"]:
         env.pop(var, None)
 
-    commands = [
-        ["pdflatex", "-interaction=nonstopmode", f"{texfile_name}.tex"],
-        ["bibtex", texfile_name],
-        ["pdflatex", "-interaction=nonstopmode", f"{texfile_name}.tex"],
-        ["pdflatex", "-interaction=nonstopmode", f"{texfile_name}.tex"],
-    ]
+    engine = ENGINES[paper_language]
+    latex = [engine, "-no-shell-escape", "-interaction=nonstopmode", f"{texfile_name}.tex"]
+    commands = [latex, ["bibtex", texfile_name], latex, latex]
 
     execution_logs = []
 
@@ -194,6 +197,7 @@ def compile_latex(cwd, pdf_file, texfile_name="template", timeout=30):
                 cwd=cwd,
                 capture_output=True,  # Captures stdout/stderr silently
                 text=True,
+                errors="replace",
                 timeout=timeout,
                 env=env,
             )
@@ -218,16 +222,20 @@ def compile_latex(cwd, pdf_file, texfile_name="template", timeout=30):
         "error" in log and "TIMEOUT" in log["error"] for log in execution_logs
     )
 
-    if os.path.exists(source_pdf) and not has_timeout:
+    valid = (not has_timeout and os.path.exists(source_pdf)
+             and execution_logs[-1].get("returncode") == 0
+             and execution_logs[1].get("returncode") == 0)
+    if valid:
         try:
-            shutil.move(source_pdf, pdf_file)
+            if osp.abspath(source_pdf) != osp.abspath(pdf_file):
+                shutil.move(source_pdf, pdf_file)
         except Exception:
             rich.print(f"[bold red]Error moving generated PDF to {pdf_file}[/bold red]")
             print(traceback.format_exc())
     else:
-        rich.print(
-            f"\n[bold red]❌ PDF Generation Failed (No PDF file produced)[/bold red]"
-        )
+        if os.path.exists(source_pdf):
+            os.replace(source_pdf, source_pdf + ".invalid")
+        rich.print("\n[bold red]❌ LaTeX or BibTeX failed. Check compilation logs.[/bold red]")
 
         for log in execution_logs:
             if "error" in log:

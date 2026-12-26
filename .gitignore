@@ -5,3 +5,24 @@
 datasets/*
 paper_output*
 *.zip
+paper/
+.venv
+__pycache__/
+.idea/
+.DS_Store
+
+.cache/
+
+.orchestra/
+.orchestra-work/
+.paper.env
+.env.*
+!.env.example
+compose.override.yaml
+.models/
+.service-state/
+.docker-cache/
+local-results/
+
+# Local test results and generated manuscripts
+acceptance/

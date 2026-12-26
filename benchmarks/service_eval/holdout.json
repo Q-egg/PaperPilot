@@ -1,0 +1,582 @@
+{
+  "documents": [
+    {
+      "doc_id": "D27532",
+      "language": "zh",
+      "title": "融雪初期雷达回波的昼夜差异",
+      "body": "研究团队在高山雪坡布设自动雪深计，并比对同一区域清晨与傍晚的微波雷达观测。晴暖日傍晚的后向散射显著减弱，次日清晨又恢复，期间雪深变化不足一厘米。雪坑记录显示，白天表层出现液态水，入夜后重新冻结。阴冷天气没有出现同样的回波周期。"
+    },
+    {
+      "doc_id": "D36521",
+      "language": "zh",
+      "title": "海上风电塔筒振动中的叶轮阶次与结构模态",
+      "body": "我们对海上风机缓慢升速期间记录的塔顶加速度进行频谱分析。两条相邻谱峰在额定转速附近短暂重合，单靠稳态记录很难判断来源。升速时，其中一条峰的频率始终为叶轮转频的三倍，另一条峰的位置基本固定。停机后的自由衰减试验也检测到了这个固定频率。"
+    },
+    {
+      "doc_id": "D93022",
+      "language": "en",
+      "title": "Tracing a delayed return beneath a concert hall balcony",
+      "body": "Listeners in the last rows reported a distinct repeat of sharp sounds even though the average reverberation time met the design target. A microphone array localized the late pulse to the flat front of the opposite balcony. Tilting a temporary wooden screen at that location redirected the pulse toward the ceiling. The repeat disappeared in listening tests with little change in overall decay time."
+    },
+    {
+      "doc_id": "D48023",
+      "language": "zh",
+      "title": "离岸潜堤背后的波浪衰减与水位",
+      "body": "在可调水深的水槽中，我们向一段固定高度的潜堤发送周期相同的规则波，并在堤前堤后同步记录波高。静水位刚高过堤顶时，波浪在堤顶破碎，后方波高大幅减小。随着水位升高，破碎位置向岸侧移动，堤后波高逐渐接近来波波高。在相同水深下加宽堤顶，只能部分弥补这种变化。"
+    },
+    {
+      "doc_id": "D29441",
+      "language": "zh",
+      "title": "座椅排布引起的低频声衰减",
+      "body": "研究在空音乐厅内将扬声器固定于舞台边缘，测量掠过多排座椅的扫频信号。靠近椅背上沿时，接收信号在一个狭窄低频范围出现凹陷。抬高传声器后凹陷变浅，改变排距则使凹陷的中心频率移动。保留椅架并取下坐垫，对这一现象影响很小。"
+    },
+    {
+      "doc_id": "D32980",
+      "language": "zh",
+      "title": "用邻近裸岩校正冰川测高的轨道偏移",
+      "body": "两次机载激光扫描得到的冰川高程差图中，有几条沿航线延伸的平行台阶。台阶越过冰缘后仍连续出现在稳定的裸岩上。我们以这些岩面为基准，逐条估计航带的垂直偏移，并从冰面高程差中扣除。校正后推算的冰量损失与地面重复测量更接近。"
+    },
+    {
+      "doc_id": "D73982",
+      "language": "zh",
+      "title": "转动掠射光源识别油画表面起翘",
+      "body": "在固定相机的条件下，我们从八个方向用低角度光照拍摄一组老化油画试板。深色笔触和翘起的颜料边缘在单张图像中都呈黑线。对向照明时，只有翘起边缘的阴影会换到另一侧。利用这个特征画出的起翘范围与显微镜下的检查结果相符。"
+    },
+    {
+      "doc_id": "D55531",
+      "language": "zh",
+      "title": "不同底色对红外反射成像中底稿可见度的影响",
+      "body": "我们用炭笔将相同线条画在白垩底和深色赭石底上，再覆盖厚度相同的油彩。两种试板表面的笔迹在可见光下均不可见。在近红外图像中，白垩底上的线条清晰，赭石底上的线条几乎消失。单独测量底层材料发现，后者与炭笔的红外反射率十分接近。"
+    },
+    {
+      "doc_id": "D66539",
+      "language": "zh",
+      "title": "风暴后沙滩剖面恢复中的近岸沙坝",
+      "body": "风暴过后，海滩上部流失了大量泥沙，低潮线外则出现一条新的水下沙坝。研究团队连续六周用测深仪和岸上测量杆复测同一组剖面。在随后的平静天气中，沙坝逐步向岸迁移，沙坝减少的体积与滩面增加的体积接近。只统计露出水面的部分会高估整段海滩的永久损失。"
+    },
+    {
+      "doc_id": "D26586",
+      "language": "zh",
+      "title": "自行车导航中的信号等待时间估计",
+      "body": "研究使用志愿者的骑行定位轨迹，比较按路程最短和按预计用时最短生成的路线。把每个路口的红灯延误设成全天平均值时，软件经常推荐早高峰排队很长的主干道。改用分时段的历史等待记录后，部分推荐线路转到稍远的支路。重复骑行表明，这些绕行线路在上班时段更快，午间则没有明显优势。"
+    },
+    {
+      "doc_id": "D49825",
+      "language": "en",
+      "title": "Moisture gradients across the supports of wooden paintings",
+      "body": "Small oak panels were sealed on the painted face and subjected to brief humidity cycles. Laser profiles showed that the edges curled well before the moisture content at the center changed appreciably. A removable backing board with a narrow air gap slowed the exchange at the rear and reduced peak bending. The benefit was small during gradual seasonal shifts."
+    },
+    {
+      "doc_id": "D71377",
+      "language": "en",
+      "title": "Seat upholstery as a proxy for audience absorption during rehearsal",
+      "body": "An empty chamber hall had a much longer sound decay than the same room during concerts. We measured impulse responses with listeners present, with bare seats and with removable wool covers draped over the vacant seats. The covers reproduced the occupied room closely in the middle frequencies but absorbed too little bass. Placing the same amount of wool on the rear wall gave a poorer match."
+    },
+    {
+      "doc_id": "D83999",
+      "language": "en",
+      "title": "Tracking sand exchange across the crest of a restored dune",
+      "body": "We spread a thin band of fluorescent sand on the beach and collected surface samples along transects after several onshore wind events. Much of the tracer accumulated on the seaward slope behind a low brush fence. Where footpaths interrupted the fence, grains traveled over the crest and into the hollow beyond. These gaps accounted for most of the inland tracer despite occupying a small fraction of the shoreline."
+    },
+    {
+      "doc_id": "D44111",
+      "language": "en",
+      "title": "Power tradeoffs when steering the wake of a coastal wind turbine",
+      "body": "Two turbines stood in line with the prevailing sea breeze. We turned the upstream rotor slightly away from the wind and compared the combined electrical output with periods of normal alignment. In steady air, the gain at the rear machine exceeded the loss at the front. Under highly turbulent conditions the wake dispersed rapidly on its own and deliberate misalignment reduced total power."
+    },
+    {
+      "doc_id": "D74552",
+      "language": "en",
+      "title": "Detecting hidden delamination in repaired porcelain by tapping",
+      "body": "A set of porcelain bowls contained bonded repairs with deliberately varied areas of poor adhesion. A soft striker delivered repeatable taps to marked points around each rim while a microphone recorded the sound. The decay of the high tones was shortest close to a loose joint, even when the pitch of the main ringing tone barely changed. Supporting a bowl on thick foam weakened this local contrast."
+    },
+    {
+      "doc_id": "D69488",
+      "language": "en",
+      "title": "Cooling rate and the gloss of iron-rich ceramic glazes",
+      "body": "Tiles coated from a single batch of glaze reached the same peak temperature in a laboratory kiln. Some cooled rapidly while others spent an extra hour in a narrow temperature interval during cooling. The slow schedule produced a satin finish with small crystals scattered across the surface. Polishing away a thin surface layer restored the gloss, while cross sections showed little crystallization deeper in the glaze."
+    },
+    {
+      "doc_id": "D54552",
+      "language": "zh",
+      "title": "拉坯纹理与手工陶碗干燥变形",
+      "body": "我们在陶轮上制作薄壁碗，逐件标记最后一次收口时手指停留的位置。碗坯在均匀通风的干燥箱内逐渐变成轻微椭圆，长轴方向与收口标记有稳定联系。干燥中途将托板转动九十度没有改变这种联系。改用整圈同时接触碗沿的成形工具后，椭圆变形减轻。"
+    },
+    {
+      "doc_id": "D75345",
+      "language": "zh",
+      "title": "舞台上方反射板的高度与乐手互听",
+      "body": "在一座可调声学音乐厅内，弦乐四重奏多次演奏同一段落，演奏者看不到反射板的位置。降低顶板后，从其他声部到达各座位的早期反射声增强，乐手对彼此节奏的判断更一致。继续降低顶板会使自己的琴声盖过同伴。观众席中央的声压级在各次试验中相差很小。"
+    },
+    {
+      "doc_id": "D68854",
+      "language": "en",
+      "title": "Testing blade roughness with removable leading edge strips",
+      "body": "Thin strips with calibrated surface textures reproduced different stages of rain erosion on a small wind turbine blade. In a wind tunnel the rough strips reduced torque most strongly at high tip speeds. Replacing only the outer third of the strip with a smooth section recovered most of the lost torque. Cleaning a section of equal length next to the hub made little difference."
+    },
+    {
+      "doc_id": "D78041",
+      "language": "zh",
+      "title": "街谷遮阳棚下的行人辐射暴露",
+      "body": "我们在两条走向相同的商业街轮换架设深色和浅色遮阳棚，棚下的通风条件接近。研究人员沿人行道推行装有黑球温度计和短波辐射计的小车。浅色棚下的空气温度几乎没变，行人高度的平均辐射温度却明显下降。差异在太阳照到对面玻璃幕墙时最大。"
+    },
+    {
+      "doc_id": "D40224",
+      "language": "en",
+      "title": "The effect of tidal stage on shoreline retreat estimates",
+      "body": "We mapped the waterline in a series of aerial photographs of a gently sloping beach. The later flights happened to coincide with higher tides and suggested a sustained landward shift. Correcting each position using a local tide gauge and the measured beach slope removed most of the apparent retreat. The corrected trend agreed with repeated surveys of permanent profiles."
+    },
+    {
+      "doc_id": "D79946",
+      "language": "zh",
+      "title": "古陶片产地判别中的表面盐分干扰",
+      "body": "研究人员对沿海遗址出土的陶片进行便携式元素分析，发现外表面的氯含量比新露出的断面高得多。按表面数据聚类时，同一器物的碎片有时会分属不同组。改用断面数据后，这些碎片重新归到一起，分组也更接近当地黏土样品的差异。埋藏期间附着的海盐会干扰原料来源的比较。"
+    },
+    {
+      "doc_id": "D85148",
+      "language": "en",
+      "title": "Water retention and afternoon cooling in permeable paving",
+      "body": "Two batches of porous paving blocks had the same dry reflectance but different pore size distributions. We applied equal amounts of water to two outdoor plots at dawn and tracked mass loss and surface temperature. Blocks with finer pores stayed cool well after midday while the coarser blocks drained rapidly. Covering the fine blocks with a transparent vapor barrier largely eliminated their temperature advantage."
+    },
+    {
+      "doc_id": "D48532",
+      "language": "zh",
+      "title": "路边停车带与骑行者的横向避让",
+      "body": "我们在有平行停车位的道路上轮换设置不同宽度的标线缓冲带，用高处摄像机记录骑行轨迹。小汽车刚停稳时，骑行者通常会向机动车道方向突然偏移。加宽自行车道与停车位之间的缓冲带后，经过这些车辆时的急转次数明显减少。对路边长期停放的车辆，调整标线的影响较小。"
+    },
+    {
+      "doc_id": "D26062",
+      "language": "zh",
+      "title": "金属屋顶在城区夜间热图中的低温偏差",
+      "body": "夜间航拍显示，部分仓库的裸铝屋面比相邻的涂漆屋面冷得多。研究人员在两类屋面上粘贴相同的高发射率胶带，并在胶带附近布设接触式温度计。裸铝与涂漆表面的实测温差很小，影像上的差异主要来自金属对冷天空辐射的反射。用胶带区域作为温度参照后，仓库的异常冷斑大幅减少。"
+    },
+    {
+      "doc_id": "D92631",
+      "language": "en",
+      "title": "Identifying a faded glaze in painted panel replicas",
+      "body": "We applied a translucent red lake over pale grounds and covered half of each panel with a removable clear resin. During light exposure, the resin yellowed while the red layer lost saturation. After the resin was lifted, the exposed red areas were still paler than patches kept beneath opaque tabs. Reflectance spectra of the uncovered paint confirmed that replacing the coating alone would not restore the original color."
+    },
+    {
+      "doc_id": "D32893",
+      "language": "en",
+      "title": "Separating flight time from surface temperature in aerial mosaics",
+      "body": "A drone surveyed a paved neighborhood along parallel strips after sunset. In the assembled thermal map, adjacent strips disagreed most over exposed concrete even where the images overlapped. We flew a second grid in reverse order and found that the warm edge switched sides. Normalizing each frame to a common time with readings from fixed ground sensors removed most of the stripes."
+    },
+    {
+      "doc_id": "D99690",
+      "language": "zh",
+      "title": "浮式风机平台纵摇对测风结果的影响",
+      "body": "波浪水池中的风机模型在稳定气流里随平台前后摆动。舱顶风速计报告的风速随波浪周期起伏，固定在岸边同一高度的仪器却没有记录到阵风。利用惯性传感器推算测风点沿风向的运动速度后，研究人员还原了接近恒定的来流。只校正机舱的倾斜角度仍会留下明显波动。"
+    },
+    {
+      "doc_id": "D58713",
+      "language": "en",
+      "title": "Cloud gaps and the timing of snow disappearance in alpine basins",
+      "body": "Daily optical imagery over a mountain catchment often missed the final days of spring snow cover. We withheld clear scenes in blocks that followed the observed duration of cloudy spells. Linearly interpolating snow fraction through those gaps put the melt date too late on sunny slopes after abrupt warming. Cameras overlooking the basin helped identify the last snow patches even when cloud obscured the satellite view."
+    },
+    {
+      "doc_id": "D28723",
+      "language": "en",
+      "title": "Queue clearance at a protected bicycle crossing",
+      "body": "Video recordings of a signalized crossing captured the moment each bicycle began moving after the green light. Riders waiting in the first row took longer to start when the stop line was on an uphill grade. Moving the waiting area a short distance back onto level pavement reduced start delay despite a longer trip across the junction. The interval between successive departures farther back in the queue barely changed."
+    },
+    {
+      "doc_id": "D70937",
+      "language": "en",
+      "title": "Counting cyclists riding abreast with pavement sensors",
+      "body": "At a riverside bicycle path we compared an inductive loop counter with manual counts from an overhead camera. The loop performed well for single riders but often recorded a side-by-side pair as one bicycle. Separate narrow loops covering the two halves of the path cut this error during the morning peak. The change had little effect when riders followed one another in single file."
+    },
+    {
+      "doc_id": "D26258",
+      "language": "en",
+      "title": "Shadow boundaries as false displacement signals on debris-covered ice",
+      "body": "Pairs of summer photographs taken from orbit were used to estimate glacier speed by matching features on the rubble surface. Near large boulders the measured motion sometimes pointed uphill. The anomalous vectors clustered along shadow margins and vanished when image pairs with similar sun angles were used. Survey stakes showed steady downhill travel throughout the interval."
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "Q35083",
+      "language": "en",
+      "query": "Why would radar echoes from a mountain snowfield weaken each afternoon and recover by dawn while the depth gauge barely moves?",
+      "relevant_doc_ids": [
+        "D27532"
+      ]
+    },
+    {
+      "query_id": "Q26729",
+      "language": "en",
+      "query": "Could a dark ground hide a charcoal sketch from infrared examination even if the artist used the same paint thickness throughout?",
+      "relevant_doc_ids": [
+        "D55531"
+      ]
+    },
+    {
+      "query_id": "Q73311",
+      "language": "zh",
+      "query": "想把傍晚分几趟拍的街区热像拼起来，路面一直在降温，该用什么观测量把各帧校正到同一时刻？",
+      "relevant_doc_ids": [
+        "D32893"
+      ]
+    },
+    {
+      "query_id": "Q23342",
+      "language": "zh",
+      "query": "潜堤在高水位下消浪能力下降，单靠加宽堤顶能完全恢复原来的效果吗？",
+      "relevant_doc_ids": [
+        "D48023"
+      ]
+    },
+    {
+      "query_id": "Q94905",
+      "language": "zh",
+      "query": "画面下的炭笔线条在近红外照片上显不出来，怎样用底层和笔迹的光学性质解释这个现象？",
+      "relevant_doc_ids": [
+        "D55531"
+      ]
+    },
+    {
+      "query_id": "Q57026",
+      "language": "en",
+      "query": "What experiment separates the effect of evaporation from the effect of pavement color on how long a wet sidewalk stays cool?",
+      "relevant_doc_ids": [
+        "D85148"
+      ]
+    },
+    {
+      "query_id": "Q85723",
+      "language": "en",
+      "query": "How can a conservator check whether a washed-out red passage has actually faded once a yellowed varnish is taken off?",
+      "relevant_doc_ids": [
+        "D92631"
+      ]
+    },
+    {
+      "query_id": "Q40981",
+      "language": "zh",
+      "query": "想追踪海风把沙滩上的沙粒带到沙丘背后多远，怎样把这批沙和背坡原有的沙区分开来？",
+      "relevant_doc_ids": [
+        "D83999"
+      ]
+    },
+    {
+      "query_id": "Q46399",
+      "language": "zh",
+      "query": "用两期卫星照片追踪冰川表面的碎石，巨石旁竟然显示冰往坡上走，选片时怎样减少这种假位移？",
+      "relevant_doc_ids": [
+        "D26258"
+      ]
+    },
+    {
+      "query_id": "Q86276",
+      "language": "en",
+      "query": "Does a wider painted gap along a bike lane keep cyclists from swerving into traffic when a car has just pulled into a parking space?",
+      "relevant_doc_ids": [
+        "D48532"
+      ]
+    },
+    {
+      "query_id": "Q78180",
+      "language": "en",
+      "query": "Can an orchestra rehearse in an empty venue and still hear roughly how the hall will sound when the audience arrives?",
+      "relevant_doc_ids": [
+        "D71377"
+      ]
+    },
+    {
+      "query_id": "Q62067",
+      "language": "en",
+      "query": "Could moving the bicycle stop line farther from an intersection cut the time that riders at the front of the queue need to get going?",
+      "relevant_doc_ids": [
+        "D28723"
+      ]
+    },
+    {
+      "query_id": "Q87333",
+      "language": "zh",
+      "query": "把路边停车位和自行车道之间的缓冲带画宽一些，对刚停稳的车和停放已久的车，骑车人的避让反应有什么不同？",
+      "relevant_doc_ids": [
+        "D48532"
+      ]
+    },
+    {
+      "query_id": "Q57706",
+      "language": "zh",
+      "query": "排练时给空椅子套上羊毛套来模拟满场观众，在哪个频段还会明显高估混响？",
+      "relevant_doc_ids": [
+        "D71377"
+      ]
+    },
+    {
+      "query_id": "Q15391",
+      "language": "en",
+      "query": "How would changing the spacing between rows affect the bass frequencies lost when sound travels just over the tops of theater seats?",
+      "relevant_doc_ids": [
+        "D29441"
+      ]
+    },
+    {
+      "query_id": "Q18614",
+      "language": "zh",
+      "query": "手拉坯的碗口晾干后不够圆，怎样通过转动托板来区分是风向造成的，还是收口手法留下的影响？",
+      "relevant_doc_ids": [
+        "D54552"
+      ]
+    },
+    {
+      "query_id": "Q10591",
+      "language": "en",
+      "query": "How can I tell whether the hot side of a drone map is just the part that was flown first?",
+      "relevant_doc_ids": [
+        "D32893"
+      ]
+    },
+    {
+      "query_id": "Q59109",
+      "language": "zh",
+      "query": "怎样判断陶瓷釉面的哑光效果是来自表层结晶，还是来自釉层内部的变化？",
+      "relevant_doc_ids": [
+        "D69488"
+      ]
+    },
+    {
+      "query_id": "Q91195",
+      "language": "en",
+      "query": "Two peaks overlap in a wind tower vibration spectrum at rated speed. What would a run through several rotor speeds reveal about which peak belongs to the tower itself?",
+      "relevant_doc_ids": [
+        "D36521"
+      ]
+    },
+    {
+      "query_id": "Q53244",
+      "language": "zh",
+      "query": "山区春季突然升温时，对缺测的积雪比例做线性插值，会把向阳坡的消雪日期推早还是推迟？",
+      "relevant_doc_ids": [
+        "D58713"
+      ]
+    },
+    {
+      "query_id": "Q81403",
+      "language": "en",
+      "query": "Why would a submerged breakwater protect a beach less effectively at high tide if the incoming wave period stays constant?",
+      "relevant_doc_ids": [
+        "D48023"
+      ]
+    },
+    {
+      "query_id": "Q62179",
+      "language": "zh",
+      "query": "想改善台上弦乐手听清其他声部的能力，又不大幅改变观众席的响度，哪种舞台构件值得调节？",
+      "relevant_doc_ids": [
+        "D75345"
+      ]
+    },
+    {
+      "query_id": "Q24785",
+      "language": "zh",
+      "query": "海边风场的来流已经很紊乱时，为什么让前排风机偏航反而会使两台机组的总发电量下降？",
+      "relevant_doc_ids": [
+        "D44111"
+      ]
+    },
+    {
+      "query_id": "Q65937",
+      "language": "en",
+      "query": "Which part of the sound after a light tap can locate a loose porcelain repair if the main ringing pitch stays about the same?",
+      "relevant_doc_ids": [
+        "D74552"
+      ]
+    },
+    {
+      "query_id": "Q21807",
+      "language": "zh",
+      "query": "雨滴冲蚀使风机叶片前缘变粗糙，如果只能修复一段，靠近轮毂还是靠近叶尖更有助于恢复转矩？",
+      "relevant_doc_ids": [
+        "D68854"
+      ]
+    },
+    {
+      "query_id": "Q82049",
+      "language": "zh",
+      "query": "音乐厅的混响时间已经达标，后排听众为什么还会把一次击掌听成两声？",
+      "relevant_doc_ids": [
+        "D93022"
+      ]
+    },
+    {
+      "query_id": "Q15671",
+      "language": "en",
+      "query": "Which nearby surfaces could serve as a stable reference for removing flight-line steps from repeated airborne surveys of glacier volume?",
+      "relevant_doc_ids": [
+        "D32980"
+      ]
+    },
+    {
+      "query_id": "Q83514",
+      "language": "zh",
+      "query": "高山雪层一天内反复融化和冻结，有什么现场证据能把这种情况同积雪厚度变化区分开？",
+      "relevant_doc_ids": [
+        "D27532"
+      ]
+    },
+    {
+      "query_id": "Q58082",
+      "language": "en",
+      "query": "How can a bike counter embedded in the path be redesigned so it stops merging two people riding next to each other?",
+      "relevant_doc_ids": [
+        "D70937"
+      ]
+    },
+    {
+      "query_id": "Q91653",
+      "language": "en",
+      "query": "Would adding a spaced backing board protect a wooden painting equally well against a sudden change in humidity and a slow seasonal one?",
+      "relevant_doc_ids": [
+        "D49825"
+      ]
+    },
+    {
+      "query_id": "Q32066",
+      "language": "en",
+      "query": "What explains the point at which bringing an overhead acoustic canopy closer to a quartet starts to make ensemble playing harder?",
+      "relevant_doc_ids": [
+        "D75345"
+      ]
+    },
+    {
+      "query_id": "Q52626",
+      "language": "zh",
+      "query": "做木板画光老化试验时，如何在同一块样板上保留可用于比较的原始红色？",
+      "relevant_doc_ids": [
+        "D92631"
+      ]
+    },
+    {
+      "query_id": "Q75411",
+      "language": "en",
+      "query": "Why might an unpainted warehouse look unusually cold from the air at night even though a probe on the roof reads nearly the same as on a painted building?",
+      "relevant_doc_ids": [
+        "D26062"
+      ]
+    },
+    {
+      "query_id": "Q83705",
+      "language": "zh",
+      "query": "想让骑行导航在上班高峰避开等红灯特别久的干道，路口延误数据应怎样处理？",
+      "relevant_doc_ids": [
+        "D26586"
+      ]
+    },
+    {
+      "query_id": "Q79564",
+      "language": "en",
+      "query": "I need an independent way to date the loss of the last hillside snow patches when clouds block several days of satellite images.",
+      "relevant_doc_ids": [
+        "D58713"
+      ]
+    },
+    {
+      "query_id": "Q54717",
+      "language": "zh",
+      "query": "浮式风机的测风仪读数随浪摆动，只补偿倾角还不够，还需要从惯性测量中算出什么量？",
+      "relevant_doc_ids": [
+        "D99690"
+      ]
+    },
+    {
+      "query_id": "Q13882",
+      "language": "zh",
+      "query": "低坡度海滩后几年的航拍都赶上高潮，看起来海岸线一直后退，需要哪两项现场数据来校正水边线的位置？",
+      "relevant_doc_ids": [
+        "D40224"
+      ]
+    },
+    {
+      "query_id": "Q96550",
+      "language": "en",
+      "query": "Why might portable chemical readings assign fragments of a single pot from a coastal dig to different clay sources?",
+      "relevant_doc_ids": [
+        "D79946"
+      ]
+    },
+    {
+      "query_id": "Q48678",
+      "language": "zh",
+      "query": "同样有顶棚的步行街，换了棚布颜色后体感凉了，普通气温计却看不出差异，应该关注哪项热环境指标？",
+      "relevant_doc_ids": [
+        "D78041"
+      ]
+    },
+    {
+      "query_id": "Q32827",
+      "language": "en",
+      "query": "Where does most windblown sand get past a fenced dune ridge and reach the land behind it?",
+      "relevant_doc_ids": [
+        "D83999"
+      ]
+    },
+    {
+      "query_id": "Q33514",
+      "language": "en",
+      "query": "When does pointing the first turbine slightly across the wind pay off for a pair of machines in a row?",
+      "relevant_doc_ids": [
+        "D44111"
+      ]
+    },
+    {
+      "query_id": "Q93301",
+      "language": "zh",
+      "query": "用红外相机给不同材质的屋面测温时，可以贴什么来获得可比的参照读数？",
+      "relevant_doc_ids": [
+        "D26062"
+      ]
+    },
+    {
+      "query_id": "Q31288",
+      "language": "en",
+      "query": "How can I tell whether regular gusts reported by a floating turbine are caused by the wind or by the sensor moving with the waves?",
+      "relevant_doc_ids": [
+        "D99690"
+      ]
+    },
+    {
+      "query_id": "Q11125",
+      "language": "zh",
+      "query": "想减少海盐对出土陶片原料分组的影响，元素分析应该优先测陶片的哪个部位？",
+      "relevant_doc_ids": [
+        "D79946"
+      ]
+    },
+    {
+      "query_id": "Q21540",
+      "language": "en",
+      "query": "Why might two tiles made from the same glaze lose different amounts of shine even when the kiln reaches the same maximum temperature?",
+      "relevant_doc_ids": [
+        "D69488"
+      ]
+    },
+    {
+      "query_id": "Q79649",
+      "language": "en",
+      "query": "After a storm strips the upper beach, what underwater feature should be included in the sediment budget to avoid counting temporarily displaced sand as a permanent loss?",
+      "relevant_doc_ids": [
+        "D66539"
+      ]
+    },
+    {
+      "query_id": "Q84893",
+      "language": "zh",
+      "query": "斜光照片里的黑线可能是画家原来的笔触，也可能是颜料层翘起来了，换个方向打光后该看什么变化？",
+      "relevant_doc_ids": [
+        "D73982"
+      ]
+    },
+    {
+      "query_id": "Q75331",
+      "language": "zh",
+      "query": "自行车道早高峰的地感线圈经常少计，研究人员用什么独立方法核对实际通过的车数？",
+      "relevant_doc_ids": [
+        "D70937"
+      ]
+    }
+  ]
+}

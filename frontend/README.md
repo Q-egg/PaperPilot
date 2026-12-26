@@ -1,40 +1,32 @@
-# Paper Orchestra Frontend
+# PaperPilot 网页端
 
-This directory contains the Streamlit frontend for Paper Orchestra.
+## 多智能体协作工作台
 
-## How to Launch the Demo Locally
-
-1. Ensure you have activated your environment and installed dependencies.
-2. Navigate to the project root directory:
-   ```bash
-   cd paper-orchestra
-   conda activate paper_orchestra
-   ```
-3. Run the Streamlit application:
-   ```bash
-   streamlit run frontend/app.py
-   ```
-4. Open the URL provided in the terminal (usually `http://localhost:8501` or similar) in your browser.
-
-## How to Kill Unfinished Writing Processes
-
-The frontend launches a background process (`paper_writing_cli.py`) to handle the paper generation. 
-
-### Automatic Cleanup
-On Linux, the application is configured to automatically kill the background process if the Streamlit server process is stopped. Simply pressing **Ctrl+C** in the terminal where you ran `streamlit run` should clean up the running pipeline.
-
-### Manual Cleanup
-If you disconnect from the frontend or the server stops unexpectedly without cleaning up, you may have orphan processes running in the background. You can kill them manually using:
+在项目根目录启动，默认只监听本机。
 
 ```bash
-pkill -f paper_writing_cli.py
+source paper/bin/activate
+python -m streamlit run frontend/workbench.py --server.address=127.0.0.1
 ```
 
-Or to find the process ID (PID) first:
+- **新建任务** 支持 Markdown 材料、参考论文、配图、预算和可选人工审批。保留研究计划审批点可在不请求模型的情况下先查看执行计划。
+- **任务与审批** 可查看进度、编辑章节范围、预览影响、核对引文、查看版本、暂停或续跑。只有定稿成功后才能下载最终 PDF。
+- **文献与记忆** 管理本地 PDF 及可修正、可删除的项目记忆。上传的文献需要文字层。
+- **运行看板** 展示任务成功率、P95 延迟、限流、熔断、降级和逐次调用费用。未配置费用时会标注缺失。仅向配置好的 Langfuse 部署导出脱敏元数据。
+
+用户标识由 `ORCHESTRA_USER` 提供，项目标识在左栏设置。状态保存在 `ORCHESTRA_ROOT` 或项目内的 `.orchestra/`，任务目录含私有研究数据。仅用于受信任的本机环境。模型及外部检索的数据范围见[项目说明](../README.md)。
+
+## 兼容入口
+
+原写作界面保留。打开左侧「进入 PaperPilot 协作工作台」可使用新功能。
+
+在项目根目录按 [项目说明](../README.md) 配置百炼密钥。学术检索密钥均可选，匿名额度耗尽后会自动尝试其他免费来源。
+
 ```bash
-pgrep -f paper_writing_cli.py
+source paper/bin/activate
+python -m streamlit run frontend/app.py
 ```
-And then kill it:
-```bash
-kill <PID>
-```
+
+打开终端中的本地地址，在左侧 **论文语言** 选择 **中文**（默认）或 **英文**。载入示例不会更改语言选项。选择是否自动绘图，再点击 **开始写作**。中文稿用 XeLaTeX 编译，英文稿用 pdfLaTeX 编译，切换论文语言不会改变中文界面。缺少必要的密钥时，页面会显示对应的环境变量名。修改 `.env` 后请停止并重新启动应用。
+
+前端使用当前 Python 解释器启动 `paper_writing_cli.py`。macOS 和 Linux 均由子进程检查父进程是否还在运行。关闭浏览器标签页不会结束服务器，停止服务器后子进程才会退出。默认无需填写邮箱。
