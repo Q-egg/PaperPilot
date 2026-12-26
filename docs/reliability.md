@@ -1,19 +1,19 @@
 # 调用可靠性与诊断
 
-新版写作流程的每个节点在 `orchestra.reliability.execution_scope` 中运行。一个服务的所有任务和进程要共享同一个本机状态根目录。SQLite 保存额度预留、熔断、每次尝试、写入回执与工作流结果。工作流和工具代码不再另行重试。原有独立脚本未进入工作流上下文时保留单次直接调用及公开文献缓存。
+写作流程的每个节点在 `orchestra.runtime.reliability.execution_scope` 中运行。一个服务的所有任务和进程要共享同一个本机状态根目录。SQLite 保存额度预留、熔断、每次尝试、写入回执与工作流结果。工作流和工具代码不再另行重试。服务版用 MySQL 记录调用，Redis 负责公开文献缓存。
 
 ## 工作流接口
 
 ```python
-from orchestra.reliability import (
-    GatewayError, call, dashboard, degrade, execution_scope, record_outcome, stats,
+from orchestra.runtime.reliability import (
+    GatewayError, dashboard, degrade, execution_scope, record_outcome, stats,
 )
 
 with execution_scope(root=state_dir, task_id=task, user_id=user, project_id=project,
                      node="search", version=input_hash, deadline=deadline,
                      max_cost=budget, cancelled=is_cancelled):
-    # fn 是无参同步函数。在工作线程内创建数据库连接等线程绑定的资源。
-    hits = call("tool", "mcp", "paper_search", fn, attempts=1, timeout=30)
+    # client 已由调用侧绑定当前项目和节点。
+    hits = (await client.request("search_knowledge_base", query=query))["citations"]
     if not hits:
         degrade("no_evidence", dependency="search", action="draft")
 record_outcome(state_dir, task, user, project, status="draft", elapsed=seconds)
@@ -42,7 +42,7 @@ panel = dashboard(state_dir, user_id=user, project_id=project, window_seconds=36
 - 最长执行时间取请求、上层调用、节点和任务的最小剩余时间。等待配额和退避时不占用调用名额。HTTP 连接和读超时同时受剩余时间约束。收到取消信号后调用 `on_cancel` 终止可中止的子进程。无法强制中断的同步 I/O 会保留独立名额至工作线程退出，防止后台请求越积越多。
 - SDK 重试关闭。网关对断连、超时、429 和临时 5xx 最多追加两次尝试，默认从 0.5 秒开始指数退避并叠加上下 20% 抖动，优先使用服务端的 `Retry-After`。400、401、403 等永久性错误直接反馈。公开文献平台各自的最短请求间隔继续生效，arXiv 额外限制为单连接。项目内的有效公开文献缓存先于外部调用读取。
 - 熔断键包括依赖种类、供应商、模型和接口。60 秒内完成至少 10 次尝试，且超时和临时服务故障合计达到 50% 时开启熔断。冷却 30 秒后，原子分配一次探测，成功清空旧窗口，失败重新冷却。429 触发供应商冷却，不计入熔断错误数。速率、排队、费用预留和熔断状态在同一根目录的工作进程间共享。
-- `ORCHESTRA_LIMITS_JSON` 支持先按种类、再按 `种类/供应商` 覆盖。可配置字段见 `orchestra/admission.py` 的 `Limits`。例如下列配置把模型并发限制为 2，单个用户限制为 1，并单独下调 OpenAlex 请求频率。
+- `ORCHESTRA_LIMITS_JSON` 支持先按种类、再按 `种类/供应商` 覆盖。可配置字段见 `orchestra/runtime/admission.py` 的 `Limits`。例如下列配置把模型并发限制为 2，单个用户限制为 1，并单独下调 OpenAlex 请求频率。
 
 ```dotenv
 ORCHESTRA_LIMITS_JSON='{"model":{"concurrency":2,"user_concurrency":1,"queue":8,"user_queue":3,"timeout":90},"search/openalex":{"rpm":30,"user_rpm":15}}'

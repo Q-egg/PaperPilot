@@ -1,20 +1,20 @@
 """One short, synthetic paper through the real service. Explicitly opt into paid text inference."""
 import argparse
-from base64 import b64decode
-from hashlib import sha256
 import json
-from pathlib import Path
 import sys
 import time
+from base64 import b64decode
+from hashlib import sha256
+from pathlib import Path
 from uuid import uuid4
 
-from dotenv import dotenv_values
 import pymupdf
 import requests
+from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from utils.chart_utils import render_chart
+from orchestra.figures.chart_renderer import render_chart
 
 LOG = "Baseline accuracy: 82%\nRouter accuracy: 91%"
 CLAIM = "Sparse routing activates selected experts."

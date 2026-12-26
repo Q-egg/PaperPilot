@@ -66,7 +66,7 @@ report = await wf.run("task1", None, **owner)
 
 `Workflow(..., agents=[Agent("local-search", {"search": local_search}, {"search": ("local-db",)})], tool_available=available)` 可注册备选处理器，`available(tool_name)` 返回布尔值。Supervisor 先检查前置节点状态，再根据能力和工具可用性分配执行者。可用的默认处理器优先。分配理由记录在 `events` 中。缺少替代能力时暂停，避免未经授权切换服务。主模型切换授权与并发、限流策略由[可靠性网关](reliability.md)负责。
 
-`plan` 是当前已展开的 DAG，包含目标、节点、依赖、作用域、工具、执行人、预算和完成条件。每次补检或修订追加新一代节点，再把编译依赖指向新核查。生成大纲前用一个占位节点表示章节写作。节点 ID 如 `write:method`、`supplement:1`、`review:1`、`revise:2:method`。人工编辑按版本归档，自动修订按轮次记录。
+`plan` 是当前已展开的 DAG，包含目标、节点、依赖、作用域、工具、执行人、预算和完成条件。每次补检或修订追加新一代节点，再把编译依赖指向新核查。生成大纲前用一个占位节点表示章节写作。计划中的 `tools` 与 `optional_tools` 声明 MCP 工具，`resources` 声明模型、编译等内部依赖。授权以 [MCP Server](../orchestra/mcp/mcp_server.py) 的角色权限和实际分配为准。节点 ID 如 `write:method`、`supplement:1`、`review:1`、`revise:2:method`。人工编辑按版本归档，自动修订按轮次记录。
 
 ## 部署和恢复限制
 

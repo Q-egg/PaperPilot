@@ -1,22 +1,26 @@
 """Run in a throwaway service container. The only killed process is our own synthetic child."""
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from pathlib import Path
-from subprocess import Popen
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from subprocess import Popen
 from unittest.mock import patch
 from uuid import uuid4
 
 import pymupdf
-from orchestra.execution import Superseded
-from orchestra.reliability import call, execution_scope, GatewayError
-from server import db, demo, jobs, vectors
-from server.projects import open_project
-from server.library import synchronize, VectorUnavailable
-from server.memory import redis_sessions
+
+from orchestra.runtime.reliability import GatewayError, call, execution_scope
+from orchestra.workflow.executor import Superseded
+from server import demo
+from server.repositories import job_repository as jobs
+from server.repositories import mysql_repository as db
+from server.repositories import vector_repository as vectors
+from server.repositories.library_repository import VectorUnavailable, synchronize
+from server.repositories.redis_repository import redis_sessions
+from server.services.project_factory import open_project
 
 
 def ensure(value, reason):
@@ -139,9 +143,9 @@ def exercise_crash(user, project):
     ensure(jobs.claim(key, 1, lease), "probe lost the initial job")
     ensure(jobs.claim(key, 1, uuid4().hex) is None, "duplicate claim")
     child_code = """
-from server.projects import open_project
+from server.services.project_factory import open_project
 from server import demo
-from orchestra.project import Project
+from orchestra.services.project_service import Project
 import asyncio,sys,time
 user, project, lease, task = sys.argv[1:]
 p=open_project(user,project,provider='demo',lease=lease)

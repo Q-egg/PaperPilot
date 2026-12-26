@@ -1,14 +1,14 @@
 """Explicit offline gateway double. It cannot use a user's documents or provider credentials."""
-from tempfile import TemporaryDirectory
-from pathlib import Path
 import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from orchestra._quality import digest
+from orchestra.agents.agent_registry import AgentRegistry
+from orchestra.common.hash_utils import scope_digest as digest
 from orchestra.manuscript import FIELDS
-from orchestra.nodes import ResearchNodes
-from orchestra.reliability import call
-from .db import transaction
-from .library import MySQLLibrary
+from orchestra.runtime.reliability import call
+from server.repositories.library_repository import MySQLLibrary
+from server.repositories.mysql_repository import transaction
 
 MODEL = "synthetic-routing-v1"
 LOG = "Baseline accuracy: 82%\nRouter accuracy: 91%"
@@ -70,6 +70,4 @@ def predict(ctx, operation, private):
 
 
 def nodes():
-    def blocked(*args):
-        raise ValueError("Online search disabled for synthetic examples")
-    return ResearchNodes(ask=predict, remote=blocked)
+    return AgentRegistry(ask=predict)

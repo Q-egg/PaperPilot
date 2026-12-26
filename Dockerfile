@@ -16,8 +16,6 @@ ARG PIP_INDEX_URL=https://pypi.org/simple
 RUN pip install --no-cache-dir --retries 4 --timeout 90 -r runtime.txt && pip check
 FROM base AS service
 COPY orchestra ./orchestra
-COPY methods ./methods
-COPY utils ./utils
 COPY templates ./templates
 COPY server ./server
 COPY frontend/service ./frontend/service

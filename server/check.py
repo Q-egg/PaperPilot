@@ -1,8 +1,11 @@
 """Run a nonbillable storage / graph smoke test inside the service image."""
 from uuid import uuid4
-from . import db, demo, jobs
-from .projects import open_project
-from .worker import run_task
+
+from server import demo
+from server.repositories import job_repository as jobs
+from server.repositories import mysql_repository as db
+from server.services.project_factory import open_project
+from server.workers.task_worker import run_task
 
 
 def main():

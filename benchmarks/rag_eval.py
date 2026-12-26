@@ -3,20 +3,19 @@
 paper/bin/python -B benchmarks/rag_eval.py --output acceptance/agent_eval/rag.json
 """
 import argparse
+import json
+import os
+import platform
+import sys
 from collections import Counter
 from contextlib import chdir
 from hashlib import sha256
-import json
-import os
 from pathlib import Path
-import platform
 from statistics import fmean
-import sys
 from tempfile import TemporaryDirectory
 from textwrap import wrap
 
 import pymupdf
-
 
 DATASET = Path(__file__).resolve().with_name("blind_rag.json")
 FROZEN_SHA256 = "51087479d5c43a8f3512dec5870077ecda762b86e3f2a8c5ff8633b950cb5d5a"
@@ -114,7 +113,7 @@ def evaluate(library, questions, docs, rounds):
 
 
 def run(root):
-    from orchestra.evidence import EvidenceLibrary
+    from orchestra.rag.evidence_library import EvidenceLibrary
 
     docs, questions, summary = load_dataset()
     # Sorting by a digest separates document order from topic and gold label order.

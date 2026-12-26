@@ -1,12 +1,12 @@
 """Blind assessment. No reference answers, memory, tools or generator traces in the judge prompt."""
 import argparse
-from collections import defaultdict
-from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import random
 import sys
+from collections import defaultdict
+from hashlib import sha256
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 
@@ -72,10 +72,10 @@ def resolve(review, items, mapping):
 
 
 def live_judge(items):
-    from orchestra.intent import decode
-    from orchestra.reliability import execution_scope, stats
-    from utils.deepseek_utils import structured_call
-    from utils.model_config import TEXT_MODEL
+    from orchestra.agents.intent_agent import decode
+    from orchestra.llm.model_config import TEXT_MODEL
+    from orchestra.llm.providers.deepseek import structured_call
+    from orchestra.runtime.reliability import execution_scope, stats
 
     def parse(raw):
         obj = decode(raw)
