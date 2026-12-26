@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pymysql import MySQLError
 from redis import RedisError
 
-from orchestra.runtime.reliability import GatewayError, call
+from research_core.runtime.reliability import GatewayError, call
 
 from . import demo
 from .api import access_api, assistant_api, knowledge_api, memory_api, monitor_api, task_api

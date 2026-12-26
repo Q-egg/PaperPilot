@@ -25,12 +25,12 @@ def requests():
 
 
 def generate(items, output, live, workers, reuse_intents=None):
-    from orchestra.agents.intent_agent import Decision
-    from orchestra.agents.rewrite_agent import RewriteAgent
-    from orchestra.common.file_utils import atomic_json
-    from orchestra.llm.model_config import TEXT_MODEL
-    from orchestra.runtime.reliability import execution_scope, stats
-    from orchestra.services.project_service import Project
+    from research_core.agents.intent_agent import Decision
+    from research_core.agents.rewrite_agent import RewriteAgent
+    from research_core.common.file_utils import atomic_json
+    from research_core.llm.model_config import TEXT_MODEL
+    from research_core.runtime.reliability import execution_scope, stats
+    from research_core.services.project_service import Project
     prior = {}
     if reuse_intents:
         prior = {r["id"]: r for r in json.loads(reuse_intents.read_bytes())}

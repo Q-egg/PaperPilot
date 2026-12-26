@@ -14,10 +14,10 @@
 
 """Cached citation identity lookup used to evaluate metadata matches."""
 
-from orchestra.literature.metadata_resolver import available
-from orchestra.literature.models import normalized_title
-from orchestra.literature.paper_search_service import FreePaperSearch
-from orchestra.literature.providers.semantic_scholar import s2_title_search
+from research_core.literature.metadata_resolver import available
+from research_core.literature.models import normalized_title
+from research_core.literature.paper_search_service import FreePaperSearch
+from research_core.literature.providers.semantic_scholar import s2_title_search
 
 
 class CitationLookup:

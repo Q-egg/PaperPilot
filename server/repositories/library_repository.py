@@ -6,12 +6,12 @@ from threading import Lock
 from time import time
 from uuid import uuid4
 
-from orchestra.common.file_utils import try_lock
-from orchestra.common.hash_utils import scope_digest as digest
-from orchestra.rag.evidence_library import EvidenceLibrary
-from orchestra.rag.hybrid_retriever import HybridIndex, expand
-from orchestra.rag.reranker import fuse
-from orchestra.runtime.reliability import GatewayError, call, degrade
+from research_core.common.file_utils import try_lock
+from research_core.common.hash_utils import scope_digest as digest
+from research_core.rag.evidence_library import EvidenceLibrary
+from research_core.rag.hybrid_retriever import HybridIndex, expand
+from research_core.rag.reranker import fuse
+from research_core.runtime.reliability import GatewayError, call, degrade
 from server.config import settings
 from server.repositories import vector_repository as vectors
 from server.repositories.mysql_repository import dumps, many, one, scoped_lock, transaction

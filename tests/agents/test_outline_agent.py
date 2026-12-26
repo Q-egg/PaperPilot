@@ -4,11 +4,11 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from orchestra.agents.agent_registry import AgentRegistry
-from orchestra.agents.outline_agent import OutlineAgent
-from orchestra.manuscript import FIELDS
-from orchestra.prompts import outline_prompt
-from orchestra.prompts.system_prompt import INSTRUCTIONS
+from research_core.agents.agent_registry import AgentRegistry
+from research_core.agents.outline_agent import OutlineAgent
+from research_core.manuscript import FIELDS
+from research_core.prompts import outline_prompt
+from research_core.prompts.system_prompt import INSTRUCTIONS
 
 
 class OutlineTests(unittest.TestCase):

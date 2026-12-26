@@ -12,12 +12,12 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.shared.memory import create_connected_server_and_client_session
 
-from orchestra.mcp.context import ToolContext
-from orchestra.mcp.mcp_client import MCPClient
-from orchestra.mcp.mcp_server import MCPServer
-from orchestra.rag.citation_catalog import write_catalog
-from orchestra.runtime.reliability import GatewayError, execution_scope, stats
-from orchestra.workflow.checkpoint import Checkpoint
+from research_core.mcp.context import ToolContext
+from research_core.mcp.mcp_client import MCPClient
+from research_core.mcp.mcp_server import MCPServer
+from research_core.rag.citation_catalog import write_catalog
+from research_core.runtime.reliability import GatewayError, execution_scope, stats
+from research_core.workflow.checkpoint import Checkpoint
 
 
 class MCPAcceptance(unittest.IsolatedAsyncioTestCase):
@@ -33,7 +33,7 @@ class MCPAcceptance(unittest.IsolatedAsyncioTestCase):
 
     async def test_stdio_catalog_is_readonly(self):
         params = StdioServerParameters(command=sys.executable, args=[
-            "-m", "orchestra.mcp.mcp_server", "--root", str(self.root), "--agent", "review", "--user", "user",
+            "-m", "research_core.mcp.mcp_server", "--root", str(self.root), "--agent", "review", "--user", "user",
             "--project", "project", "--catalog", str(self.db), "--task", "test",
         ], env={"LANGFUSE_PUBLIC_KEY": "", "LANGFUSE_SECRET_KEY": ""})
         async with stdio_client(params) as (r, w), ClientSession(r, w) as client:

@@ -9,8 +9,8 @@ from hashlib import sha256
 from itertools import combinations
 from pathlib import Path
 
-from orchestra.agents.fact_check_agent import FactCheckAgent
-from orchestra.figures.chart_renderer import render_chart
+from research_core.agents.fact_check_agent import FactCheckAgent
+from research_core.figures.chart_renderer import render_chart
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "frontend/examples/cvpr_example.json"

@@ -14,10 +14,10 @@ import pymupdf
 
 from benchmarks.offline import DATA, MODEL, Offline, prepare
 from benchmarks.run import compare, execute
-from orchestra.common.hash_utils import checksum
-from orchestra.config.settings import Settings
-from orchestra.manuscript import validate_fragment
-from orchestra.services.project_service import Project, delivery
+from research_core.common.hash_utils import checksum
+from research_core.config.settings import Settings
+from research_core.manuscript import validate_fragment
+from research_core.services.project_service import Project, delivery
 
 BASE = Path(__file__).resolve().parents[2]
 
@@ -51,7 +51,7 @@ class Integration(unittest.IsolatedAsyncioTestCase):
         example = BASE / "frontend/examples/cvpr_example.json"
         inputs["experimental_log"] += "\n\n" + json.loads(example.read_bytes())["log"]
         with SwappedChart("automatic", latency=0).providers() as sim:
-            with patch("orchestra.workflow.versioning.CHART_CHECK_VERSION", 1):
+            with patch("research_core.workflow.versioning.CHART_CHECK_VERSION", 1):
                 first = await self.app.run("recheck", inputs)
             self.assertEqual(first["status"], "paused", first["reason"])
             prior = len(sim.counts)
@@ -77,8 +77,8 @@ class Integration(unittest.IsolatedAsyncioTestCase):
 import json, sys, asyncio, time
 from pathlib import Path
 from benchmarks.offline import MODEL, Offline
-from orchestra.config.settings import Settings
-from orchestra.services.project_service import Project
+from research_core.config.settings import Settings
+from research_core.services.project_service import Project
 class SlowChart(Offline):
     def chat(self, messages, **kw):
         if messages[0]['content'].startswith('Extract one chart'):
@@ -107,7 +107,7 @@ with SlowChart('automatic').providers():
             if child.poll() is None:
                 child.kill()
             child.wait(5)
-        with Offline("automatic").providers() as sim, patch("orchestra.literature.paper_search_service.FreePaperSearch.search", side_effect=AssertionError):
+        with Offline("automatic").providers() as sim, patch("research_core.literature.paper_search_service.FreePaperSearch.search", side_effect=AssertionError):
             again = await Project(self.state).run("kill")
         self.assertEqual(again["status"], "completed", again["reason"])
         self.assertNotIn("outline", [r[0] for r in sim.counts])
@@ -178,7 +178,7 @@ with SlowChart('automatic').providers():
 
     async def test_compile_only_retry_and_log(self):
         with Offline("supplied").providers() as sim:
-            with patch("orchestra.manuscript.latex_compiler._run", side_effect=OSError("compiler unavailable")):
+            with patch("research_core.manuscript.latex_compiler._run", side_effect=OSError("compiler unavailable")):
                 draft = await self.app.run("compiler", self.inputs())
             self.assertEqual(draft["status"], "draft")
             files = delivery(draft)["files"]
@@ -319,7 +319,7 @@ with SlowChart('automatic').providers():
             self.assertEqual(final["nodes"]["search"]["attempts"], 1)
 
     async def test_evidence_changed_while_compiling_blocks_old_publication(self):
-        from orchestra.manuscript import compile_paper
+        from research_core.manuscript import compile_paper
 
         def replace_source(ctx):
             output = compile_paper(ctx)
@@ -328,7 +328,7 @@ with SlowChart('automatic').providers():
             return output
 
         with Offline("supplied").providers():
-            with patch("orchestra.workflow.compile_node.compile_paper", side_effect=replace_source):
+            with patch("research_core.workflow.compile_node.compile_paper", side_effect=replace_source):
                 draft = await self.app.run("drift", self.inputs())
             self.assertEqual(draft["status"], "draft")
             self.assertNotIn("pdf", delivery(draft)["files"])

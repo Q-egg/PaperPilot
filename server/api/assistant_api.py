@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from orchestra.runtime.reliability import GatewayError
+from research_core.runtime.reliability import GatewayError
 from server.repositories import job_repository as jobs
 from server.schemas import requests as models
 from server.services import task_service as tasks

@@ -12,12 +12,12 @@ from zipfile import ZipFile
 import pymupdf
 
 from benchmarks.offline import MODEL, Offline, prepare
-from orchestra.config.settings import Settings
-from orchestra.manuscript import template
-from orchestra.prompts import diagram_prompt
-from orchestra.prompts.system_prompt import INSTRUCTIONS
-from orchestra.services import Project
-from orchestra.services.project_service import delivery
+from research_core.config.settings import Settings
+from research_core.manuscript import template
+from research_core.prompts import diagram_prompt
+from research_core.prompts.system_prompt import INSTRUCTIONS
+from research_core.services import Project
+from research_core.services.project_service import delivery
 from tests.integration.test_providers import chat_response, png
 
 
@@ -81,7 +81,7 @@ class DiagramDeliveryTests(unittest.IsolatedAsyncioTestCase):
             Predict("automatic", latency=0).providers(),
             patch.dict(os.environ, PAPER_DIAGRAM_RESOURCES=str(root / "empty")),
             patch(
-                "orchestra.figures.diagram_generator.generate_image_with_qwen", return_value=sample
+                "research_core.figures.diagram_generator.generate_image_with_qwen", return_value=sample
             ) as draw,
         ):
             state = await project.run("figures", inputs)
@@ -110,7 +110,7 @@ class DiagramDeliveryTests(unittest.IsolatedAsyncioTestCase):
 
 class CritiqueTests(unittest.TestCase):
     def test_malformed_optional_critique_keeps_first_render(self):
-        from orchestra.figures.diagram_generator import generate_diagram
+        from research_core.figures.diagram_generator import generate_diagram
 
         sample = png()
         inputs = {
@@ -130,18 +130,18 @@ class CritiqueTests(unittest.TestCase):
                 TemporaryDirectory() as empty,
                 patch.dict(os.environ, PAPER_DIAGRAM_RESOURCES=empty),
                 patch(
-                    "orchestra.figures.diagram_generator.generate_image_with_qwen", return_value=sample
+                    "research_core.figures.diagram_generator.generate_image_with_qwen", return_value=sample
                 ) as draw,
                 patch(
-                    "orchestra.figures.diagram_generator.call_llm_with_contents",
+                    "research_core.figures.diagram_generator.call_llm_with_contents",
                     side_effect=[{"parsed_response": "Draft"}, {"parsed_response": "Caption: Routing"}],
                 ),
                 patch(
-                    "orchestra.figures.diagram_generator.call_llm_with_text_prompt",
+                    "research_core.figures.diagram_generator.call_llm_with_text_prompt",
                     return_value={"parsed_response": "First layout"},
                 ),
                 patch(
-                    "orchestra.figures.figure_refiner.call_llm_with_contents",
+                    "research_core.figures.figure_refiner.call_llm_with_contents",
                     return_value={"parsed_response": json.dumps(invalid)},
                 ),
             ):
@@ -152,7 +152,7 @@ class CritiqueTests(unittest.TestCase):
             draw.assert_called_once()
 
     def test_only_requested_diagram_material_is_used(self):
-        from orchestra.figures.diagram_generator import _materials
+        from research_core.figures.diagram_generator import _materials
 
         inputs = {"goal": "idea-only", "experimental_log": "results-only"}
         for source, wanted, excluded in (
@@ -164,8 +164,8 @@ class CritiqueTests(unittest.TestCase):
             self.assertNotIn(excluded, data)
 
     def test_skill_budget_is_checked_before_diagram_generation(self):
-        from orchestra.figures.diagram_generator import generate_diagram
-        from orchestra.memory import ContextOverflow
+        from research_core.figures.diagram_generator import generate_diagram
+        from research_core.memory import ContextOverflow
 
         inputs = {"goal": "Routing", "experimental_log": "test", "prompt_limits": {"plot": 5}}
         with self.assertRaises(ContextOverflow):

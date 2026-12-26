@@ -3,8 +3,8 @@
 from functools import lru_cache, partial
 from threading import Lock
 
-from orchestra.rag import vector_retriever, vector_store
-from orchestra.rag.embedding import Encoder
+from research_core.rag import vector_retriever, vector_store
+from research_core.rag.embedding import Encoder
 from server.config import settings
 
 _init = Lock()

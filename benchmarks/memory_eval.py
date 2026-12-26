@@ -248,7 +248,7 @@ def main() -> None:
     fixture, cases = load_fixture()
     sys.path.insert(0, str(FIXTURE.resolve().parents[1]))
     global ContextOverflow, MemoryStore
-    from orchestra.memory import ContextOverflow, MemoryStore
+    from research_core.memory import ContextOverflow, MemoryStore
 
     results = []
     for case, data in cases:

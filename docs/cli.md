@@ -1,8 +1,8 @@
 # PaperPilot 命令行
 
-以下命令在仓库根目录、已安装项目依赖的 Python 3.11 环境中运行。使用 `python -m orchestra --help` 查看主命令，用 `python -m orchestra edit --help` 查看某一命令的参数。
+以下命令在仓库根目录、已安装项目依赖的 Python 3.11 环境中运行。使用 `python -m research_core --help` 查看主命令，用 `python -m research_core edit --help` 查看某一命令的参数。
 
-**模型调用范围**　`run`、`resume` 及执行写作或绘图的 `dispatch` 可能把研究材料、项目上下文及相关证据发送给配置的模型服务，可能计费。`assist` 默认发起意图识别和提示词改写，附加 `--local` 可完全离线预览。会话管理与执行示例见[科研助手](assistant.md)。配置 `--online-search` 后还会将学术检索词、文献题名或标识发送给线上检索服务。请确认材料有使用授权。外部模型、单价与追踪配置见[可靠性说明](reliability.md)。验收命令 `python -m unittest discover -s tests -p 'test_orchestra_cli.py' -v` 使用离线服务替身，无需提供真实密钥。
+**模型调用范围**　`run`、`resume` 及执行写作或绘图的 `dispatch` 可能把研究材料、项目上下文及相关证据发送给配置的模型服务，可能计费。`assist` 默认发起意图识别和提示词改写，附加 `--local` 可完全离线预览。会话管理与执行示例见[科研助手](assistant.md)。配置 `--online-search` 后还会将学术检索词、文献题名或标识发送给线上检索服务。请确认材料有使用授权。外部模型、单价与追踪配置见[可靠性说明](reliability.md)。验收命令 `python -m unittest discover -s tests -p 'test_research_core_cli.py' -v` 使用离线服务替身，无需提供真实密钥。
 
 ## 1 准备材料和任务
 
@@ -29,13 +29,13 @@ materials/
 以下示例使用固定任务 ID。实际使用时换成自己的任务名和材料路径。设置 `plan` 审批点后，材料齐全时会停在研究计划审批，尚未请求模型。
 
 ```bash
-python -m orchestra run study-01 ./materials --language zh --template cvpr2025 \
+python -m research_core run study-01 ./materials --language zh --template cvpr2025 \
   --approvals plan,outline,evidence,final --max-rounds 3 \
   --timeout 3600 --node-timeout 600 --concurrency 4 --per-user 2 --cache-ttl 86400
-python -m orchestra tasks
-python -m orchestra status study-01 --view plan
-python -m orchestra approve study-01 --version 1 --note '核准研究目标与材料'
-python -m orchestra resume study-01
+python -m research_core tasks
+python -m research_core status study-01 --view plan
+python -m research_core approve study-01 --version 1 --note '核准研究目标与材料'
+python -m research_core resume study-01
 ```
 
 - 新任务使用 `run TASK MATERIALS`。同一用户和项目下，已存在的任务请使用 `resume TASK`。首次配置会保存，重启后仍有效。续跑将检查输入、产物、本地文献和长期记忆版本。
@@ -49,26 +49,26 @@ python -m orchestra resume study-01
 ## 2 预览和人工审批
 
 ```bash
-python -m orchestra status study-01
-python -m orchestra status study-01 --view outline
-python -m orchestra preview study-01 --section method '说明路由机制及模块边界'
-python -m orchestra edit study-01 --section method '说明路由机制及模块边界' --version 1
-python -m orchestra resume study-01
+python -m research_core status study-01
+python -m research_core status study-01 --view outline
+python -m research_core preview study-01 --section method '说明路由机制及模块边界'
+python -m research_core edit study-01 --section method '说明路由机制及模块边界' --version 1
+python -m research_core resume study-01
 ```
 
 按 `status` 返回的当前审批点逐个核对。`plan` 对应 `--view plan`，`outline` 对应 `--view outline`，`evidence` 对应 `--view search`，`final` 对应 `--view write` 与 `--view review`。`--view approvals` 可查看审批记录和版本差异。以下是独立示例，按当前状态选择使用。
 
 ```bash
-python -m orchestra approve study-01 --note '已核准当前大纲'
-python -m orchestra reject study-01 --note '需要补充消融实验'
-python -m orchestra pause study-01 --note '等待新材料'
-python -m orchestra edit study-01 --log ./new-experiments.md
-python -m orchestra edit study-01 --manual method ./method.tex
-python -m orchestra edit study-01 --unprotect method
-python -m orchestra preview study-01 --figure ./accuracy.png '验证集准确率'
-python -m orchestra edit study-01 --figure ./accuracy.png '验证集准确率'
-python -m orchestra edit study-01 --patch ./changes.json
-python -m orchestra edit study-01 --approve-evidence APPROVAL_ID --note '已逐字核对原文与论点'
+python -m research_core approve study-01 --note '已核准当前大纲'
+python -m research_core reject study-01 --note '需要补充消融实验'
+python -m research_core pause study-01 --note '等待新材料'
+python -m research_core edit study-01 --log ./new-experiments.md
+python -m research_core edit study-01 --manual method ./method.tex
+python -m research_core edit study-01 --unprotect method
+python -m research_core preview study-01 --figure ./accuracy.png '验证集准确率'
+python -m research_core edit study-01 --figure ./accuracy.png '验证集准确率'
+python -m research_core edit study-01 --patch ./changes.json
+python -m research_core edit study-01 --approve-evidence APPROVAL_ID --note '已逐字核对原文与论点'
 ```
 
 - `preview` 返回预计受影响的节点、需更新的产物、已知新增费用和版本号。提交时附带 `--version` 可阻止旧页面上的变更覆盖新版本。
@@ -88,15 +88,15 @@ python -m orchestra edit study-01 --approve-evidence APPROVAL_ID --note '已逐�
 ## 3 文献与长期记忆
 
 ```bash
-python -m orchestra index ./Lin2024.pdf --doc-id Lin2024 --title 'Sparse routing' --year 2024 --author 'A. Lin'
-python -m orchestra library
-python -m orchestra library --query 'sparse routing' --rounds 1 --limit 5
-python -m orchestra memory add '只使用验证集调参' --key scope --source protocol.md --source-version v1
-python -m orchestra memory list --all
-python -m orchestra memory search '验证集'
-python -m orchestra memory correct scope '保留固定测试集' --source protocol.md --source-version v2 --version 1
-python -m orchestra memory invalidate protocol.md v3
-python -m orchestra memory delete scope --version 3
+python -m research_core index ./Lin2024.pdf --doc-id Lin2024 --title 'Sparse routing' --year 2024 --author 'A. Lin'
+python -m research_core library
+python -m research_core library --query 'sparse routing' --rounds 1 --limit 5
+python -m research_core memory add '只使用验证集调参' --key scope --source protocol.md --source-version v1
+python -m research_core memory list --all
+python -m research_core memory search '验证集'
+python -m research_core memory correct scope '保留固定测试集' --source protocol.md --source-version v2 --version 1
+python -m research_core memory invalidate protocol.md v3
+python -m research_core memory delete scope --version 3
 ```
 
 `index` 以文献 ID 更新索引，重导同一 PDF 可复用版本。可用 `--doi`、`--venue` 和多个 `--author` 补充元数据。记忆的 `--source-version` 表示原始材料版本，`--version` 表示记忆条目版本。`invalidate` 会使来源版本不符的记录失效，`list --all` 可查看。更多规则见[质量控制说明](quality.md)。
@@ -104,16 +104,16 @@ python -m orchestra memory delete scope --version 3
 ## 4 追踪、核对与输出
 
 ```bash
-python -m orchestra trace study-01
-python -m orchestra dashboard --window 3600
-python -m orchestra status study-01 --json
+python -m research_core trace study-01
+python -m research_core dashboard --window 3600
+python -m research_core status study-01 --json
 ```
 
 如果回执未确认，先查看 `trace` 中的 `pending_writes`，再向供应商核对。以下两条命令只执行符合已核实结果的一条。确实未执行时使用第一条，已取回生成结果时使用第二条。无法确认时保留暂停状态，避免重复计费。
 
 ```bash
-python -m orchestra resolve study-01 RECEIPT --not-executed
-python -m orchestra resolve study-01 RECEIPT --image ./recovered.png
+python -m research_core resolve study-01 RECEIPT --not-executed
+python -m research_core resolve study-01 RECEIPT --image ./recovered.png
 ```
 
 默认文本输出包含任务状态、缺口、用量和交付报告本地路径。机器可读模式 `--json` 的标准输出为单个 JSON 对象，其他进度消息写入标准错误。完整状态可能含原始材料，避免直接发送到外部日志。管理操作成功返回 0。运行和续跑定稿或等待正常审批返回 0，工作流失败返回 1，输入或配置错误返回 2，草稿、暂停、驳回、取消及过期返回 3。

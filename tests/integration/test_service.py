@@ -10,12 +10,12 @@ from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
-from orchestra.manuscript import compose
-from orchestra.rag.citation_verifier import _supports, claims
-from orchestra.rag.hybrid_retriever import HybridIndex
-from orchestra.rag.reranker import fuse
-from orchestra.rag.vector_retriever import language_samples
-from orchestra.runtime.reliability import GatewayError
+from research_core.manuscript import compose
+from research_core.rag.citation_verifier import _supports, claims
+from research_core.rag.hybrid_retriever import HybridIndex
+from research_core.rag.reranker import fuse
+from research_core.rag.vector_retriever import language_samples
+from research_core.runtime.reliability import GatewayError
 from server import app as web
 from server import config
 from server.api import access_api, task_api

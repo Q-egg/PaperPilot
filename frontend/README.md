@@ -20,4 +20,4 @@ python -m streamlit run frontend/workbench.py --server.address=127.0.0.1
 
 用户标识由 `ORCHESTRA_USER` 提供，项目标识在左栏设置。状态保存在 `ORCHESTRA_ROOT` 或项目内的 `.orchestra/`，任务目录含私有研究数据。仅用于受信任的本机环境。模型及外部检索的数据范围见[项目说明](../README.md)。
 
-工作台和 [CLI](../docs/cli.md) 共用 [Project](../orchestra/services/project_service.py) 和同一套 [Agent](../orchestra/agents/agent_registry.py)。中文稿使用 XeLaTeX，英文稿使用 pdfLaTeX。本机需安装相应的 TeX 环境和 BibTeX。
+工作台和 [CLI](../docs/cli.md) 共用 [Project](../research_core/services/project_service.py) 和同一套 [Agent](../research_core/agents/agent_registry.py)。中文稿使用 XeLaTeX，英文稿使用 pdfLaTeX。本机需安装相应的 TeX 环境和 BibTeX。

@@ -7,10 +7,10 @@
 在项目根目录执行下列命令。前两条会按会话接续，第三条查看最近的会话版本。最后一条使用新的会话，模拟独立检索需求。
 
 ```bash
-paper/bin/python -m orchestra assist study "只修改论文摘要，保留准确率 91%" --local --json
-paper/bin/python -m orchestra assist study "再短一点" --local --json
-paper/bin/python -m orchestra session study --json
-paper/bin/python -m orchestra assist reading "找稀疏路由方面的论文" --local --json
+paper/bin/python -m research_core assist study "只修改论文摘要，保留准确率 91%" --local --json
+paper/bin/python -m research_core assist study "再短一点" --local --json
+paper/bin/python -m research_core session study --json
+paper/bin/python -m research_core assist reading "找稀疏路由方面的论文" --local --json
 ```
 
 省略 `--local` 会使用现有模型。通过 `dispatch 会话标识 会话版本` 明确执行保存的那一版。用户、项目、会话标识要与生成预览时一致。可用 `session study --clear` 删除该会话及待执行预览。项目的长期记忆仍保留。
@@ -26,16 +26,16 @@ paper/bin/python -m orchestra assist reading "找稀疏路由方面的论文" --
 
 ## 决策和故障处理
 
-- [IntentAgent](../orchestra/agents/intent_agent.py) 只接收当前输入及最近三轮的用户请求和已确认的路由字段。模型输出校验意图、章节和置信度。低于 0.72 时发起澄清，阈值是可调整的工程起点，分数未经概率校准。模型不可用时用中英文规则处理否定、复合请求和章节目标。
-- [RewriteAgent](../orchestra/agents/rewrite_agent.py) 用独立的模型请求改写用户指令，只在接续时附上先前的用户要求。校验数字、严格上限、引用键和来源限制。模板兜底时保留原始请求。用于生成或修订正文的指令附带原始约束，供核对。用户提示词改写与检索器内部的术语扩展分开执行。
+- [IntentAgent](../research_core/agents/intent_agent.py) 只接收当前输入及最近三轮的用户请求和已确认的路由字段。模型输出校验意图、章节和置信度。低于 0.72 时发起澄清，阈值是可调整的工程起点，分数未经概率校准。模型不可用时用中英文规则处理否定、复合请求和章节目标。
+- [RewriteAgent](../research_core/agents/rewrite_agent.py) 用独立的模型请求改写用户指令，只在接续时附上先前的用户要求。校验数字、严格上限、引用键和来源限制。模板兜底时保留原始请求。用于生成或修订正文的指令附带原始约束，供核对。用户提示词改写与检索器内部的术语扩展分开执行。
 - 两个 Agent 共享供应商配额，熔断按操作分开。SDK 关闭自身重试。短暂失败与模型输出校验异常最多再试两次，遵循 Retry-After 或带抖动的指数退避。默认窗口 60 秒，至少 10 次、错误比例达到 50% 后熔断 30 秒，半开只放行一个探测。鉴权失败直接转本地处理。详见[可靠性说明](reliability.md)。
 - 预览默认限时 90 秒，识别最多 35 秒。两步输出上限分别为 160、512 Token，也受全局上限约束。预览和正式写作分别统计用量，修改已有任务沿用其原预算。无模型定价时以用量为准。
 
 ## 记忆一致性
 
-[SessionMemory](../orchestra/memory/short_term_memory.py) 把会话按用户、项目、会话标识隔离。SQLite 保存最近 8 轮，最后一次写入后 24 小时失效，下一次读写时清理。基于版本进行并发检查，清空会话时也更新版本，防止迟到回复重新写回。原始请求与改写结果属于私有本机数据。
+[SessionMemory](../research_core/memory/short_term_memory.py) 把会话按用户、项目、会话标识隔离。SQLite 保存最近 8 轮，最后一次写入后 24 小时失效，下一次读写时清理。基于版本进行并发检查，清空会话时也更新版本，防止迟到回复重新写回。原始请求与改写结果属于私有本机数据。
 
-[MemoryStore](../orchestra/memory/long_term_memory.py) 按用户和项目保存作者明确记录的长期偏好、实验约束和来源版本。通过「文献与记忆」或 `memory` 命令增删改查。跨会话复用，不自动将模型总结转为作者确认的事实。精确匹配、BM25 和字符 TF-IDF 用于检索，并优先装入相关项目记忆。压缩时保留原始实验记录、关键数值和审批等，普通历史优先保留最近指令。必要信息超限时暂停。
+[MemoryStore](../research_core/memory/long_term_memory.py) 按用户和项目保存作者明确记录的长期偏好、实验约束和来源版本。通过「文献与记忆」或 `memory` 命令增删改查。跨会话复用，不自动将模型总结转为作者确认的事实。精确匹配、BM25 和字符 TF-IDF 用于检索，并优先装入相关项目记忆。压缩时保留原始实验记录、关键数值和审批等，普通历史优先保留最近指令。必要信息超限时暂停。
 
 运行时读取一次不可变快照，沿协程与工作线程传递。任务输入版本参与检查点及缓存匹配。编译前检查版本，发布时在 SQLite 写事务内完成最终检查与检查点提交。若运行期间项目记忆被修改、删除或过期，本次保留草稿，显式续跑时载入新版本，重新判断审批与依赖。记忆快照只保存在运行环境中，原始材料和任务产物仍按项目存储。服务面向可信单机进程。
 

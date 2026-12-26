@@ -3,7 +3,7 @@
 从仓库根目录运行。状态根目录仅供同一受信任应用使用，需持久保存，勿作为静态目录公开。用户和项目 ID 由已认证的调用方传入。
 
 ```python
-from orchestra.workflow import Workflow, Settings
+from research_core.workflow import Workflow, Settings
 
 wf = Workflow(root=state_root, handlers={
     "outline": outline, "search": search, "plot": plot,
@@ -66,11 +66,11 @@ report = await wf.run("task1", None, **owner)
 
 `Workflow(..., agents=[Agent("local-search", {"search": local_search}, {"search": ("local-db",)})], tool_available=available)` 可注册备选处理器，`available(tool_name)` 返回布尔值。Supervisor 先检查前置节点状态，再根据能力和工具可用性分配执行者。可用的默认处理器优先。分配理由记录在 `events` 中。缺少替代能力时暂停，避免未经授权切换服务。主模型切换授权与并发、限流策略由[可靠性网关](reliability.md)负责。
 
-`plan` 是当前已展开的 DAG，包含目标、节点、依赖、作用域、工具、执行人、预算和完成条件。每次补检或修订追加新一代节点，再把编译依赖指向新核查。生成大纲前用一个占位节点表示章节写作。计划中的 `tools` 与 `optional_tools` 声明 MCP 工具，`resources` 声明模型、编译等内部依赖。授权以 [MCP Server](../orchestra/mcp/mcp_server.py) 的角色权限和实际分配为准。节点 ID 如 `write:method`、`supplement:1`、`review:1`、`revise:2:method`。人工编辑按版本归档，自动修订按轮次记录。
+`plan` 是当前已展开的 DAG，包含目标、节点、依赖、作用域、工具、执行人、预算和完成条件。每次补检或修订追加新一代节点，再把编译依赖指向新核查。生成大纲前用一个占位节点表示章节写作。计划中的 `tools` 与 `optional_tools` 声明 MCP 工具，`resources` 声明模型、编译等内部依赖。授权以 [MCP Server](../research_core/mcp/mcp_server.py) 的角色权限和实际分配为准。节点 ID 如 `write:method`、`supplement:1`、`review:1`、`revise:2:method`。人工编辑按版本归档，自动修订按轮次记录。
 
 ## 部署和恢复限制
 
 - 持久化依赖本机 POSIX 文件系统的原子替换和 `flock`，适合 macOS/Linux 同机多进程。所有进程共享同一个状态根目录并使用一致的并发配额。跨机器部署需要另行提供具有同等互斥和原子提交语义的存储。
 - LangGraph 负责节点依赖、并行分支和条件路由。分支分别先写产物并校验，再独立提交检查点，避免一条分支退出时丢失已经结束的同轮工作。下次执行会从图入口重建状态，已完成且输入未变的节点不再发起外部请求。
 - 持久化的运行序号 `epoch` 负责拒绝已取消或旧版本的发布。同步 SDK 如果不支持中止，旧调用可能要等到自身超时才能释放资源。网关仍会保留对应占用并核对写入回执。新任务不会采纳其过期输出。
-- 每个任务的根目录由用户、项目和任务标识摘要确定。检查点包含源材料、审批记录、状态和版本差异。它是私有应用数据。对外诊断仅使用元数据。通过 `python -m orchestra status TASK` 或同项目下的 API 查询，勿手工编辑检查点。
+- 每个任务的根目录由用户、项目和任务标识摘要确定。检查点包含源材料、审批记录、状态和版本差异。它是私有应用数据。对外诊断仅使用元数据。通过 `python -m research_core status TASK` 或同项目下的 API 查询，勿手工编辑检查点。

@@ -10,12 +10,12 @@ import tempfile
 import time
 from pathlib import Path
 
-from orchestra.common.file_utils import atomic_json
-from orchestra.common.hash_utils import digest
-from orchestra.config.settings import Settings
-from orchestra.manuscript import FIELDS
-from orchestra.prompts.system_prompt import PROMPT_VERSION
-from orchestra.services.project_service import Project, delivery
+from research_core.common.file_utils import atomic_json
+from research_core.common.hash_utils import digest
+from research_core.config.settings import Settings
+from research_core.manuscript import FIELDS
+from research_core.prompts.system_prompt import PROMPT_VERSION
+from research_core.services.project_service import Project, delivery
 
 from .offline import CASES, DATA, MODEL, PRICES, Offline, prepare
 

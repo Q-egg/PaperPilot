@@ -14,11 +14,11 @@ from unittest.mock import patch
 
 import pymupdf
 
-from orchestra.figures.chart_renderer import render_chart
-from orchestra.literature.models import Publication, SearchHit
-from orchestra.manuscript import FIELDS
-from orchestra.prompts.system_prompt import INSTRUCTIONS
-from orchestra.runtime.reliability import GatewayError
+from research_core.figures.chart_renderer import render_chart
+from research_core.literature.models import Publication, SearchHit
+from research_core.manuscript import FIELDS
+from research_core.prompts.system_prompt import INSTRUCTIONS
+from research_core.runtime.reliability import GatewayError
 
 DATA = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf-8"))
 CASES = {row["id"]: row for row in DATA["cases"]}
@@ -102,9 +102,9 @@ class Offline:
             self.errors.append("unexpected network access")
             raise AssertionError("unexpected network access")
         with patch.dict(os.environ, environment), patch("socket.socket.connect", side_effect=blocked), \
-             patch("orchestra.llm.providers.deepseek.get_deepseek_client", return_value=dummy), \
-             patch("orchestra.literature.paper_search_service.FreePaperSearch.search", side_effect=self.search), \
-             patch("orchestra.literature.metadata_resolver.MetadataResolver.resolve", side_effect=lambda hit, cutoff: list(hit.records)):
+             patch("research_core.llm.providers.deepseek.get_deepseek_client", return_value=dummy), \
+             patch("research_core.literature.paper_search_service.FreePaperSearch.search", side_effect=self.search), \
+             patch("research_core.literature.metadata_resolver.MetadataResolver.resolve", side_effect=lambda hit, cutoff: list(hit.records)):
             yield self
         assert not self.errors, self.errors
 

@@ -3,10 +3,10 @@ import json
 import re
 from uuid import uuid4
 
-from orchestra.common.hash_utils import checksum, digest
-from orchestra.llm.model_config import configuration_errors
-from orchestra.runtime.reliability import GatewayError
-from orchestra.services.project_service import delivery
+from research_core.common.hash_utils import checksum, digest
+from research_core.llm.model_config import configuration_errors
+from research_core.runtime.reliability import GatewayError
+from research_core.services.project_service import delivery
 from server.config import settings
 from server.demo import LOG
 from server.repositories import job_repository as jobs

@@ -10,15 +10,15 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from orchestra.figures.chart_renderer import render_chart
-from orchestra.literature.http_client import LiteratureHTTP
-from orchestra.literature.providers.semantic_scholar import s2_title_search
-from orchestra.llm.llm_client import call_llm_with_text_prompt
-from orchestra.llm.model_config import IMAGE_MODEL, TEXT_MODEL, configuration_errors, model_endpoint
-from orchestra.llm.providers.deepseek import get_deepseek_client
-from orchestra.llm.providers.qwen_image import generate_image_with_qwen
-from orchestra.manuscript.bibliography import validate_citations
-from orchestra.manuscript.language import ZH_INPUT, localize_tex, manuscript_tex
+from research_core.figures.chart_renderer import render_chart
+from research_core.literature.http_client import LiteratureHTTP
+from research_core.literature.providers.semantic_scholar import s2_title_search
+from research_core.llm.llm_client import call_llm_with_text_prompt
+from research_core.llm.model_config import IMAGE_MODEL, TEXT_MODEL, configuration_errors, model_endpoint
+from research_core.llm.providers.deepseek import get_deepseek_client
+from research_core.llm.providers.qwen_image import generate_image_with_qwen
+from research_core.manuscript.bibliography import validate_citations
+from research_core.manuscript.language import ZH_INPUT, localize_tex, manuscript_tex
 
 PAPER = {
     "title": "Verified Results",

@@ -6,11 +6,11 @@ from uuid import uuid4
 
 from pymysql.err import IntegrityError
 
-from orchestra.common.hash_utils import scope_digest as digest
-from orchestra.runtime.runtime_store import bind_database
-from orchestra.workflow.checkpoint import Checkpoint
-from orchestra.workflow.executor import Superseded
-from orchestra.workflow.state import initial_state
+from research_core.common.hash_utils import scope_digest as digest
+from research_core.runtime.runtime_store import bind_database
+from research_core.workflow.checkpoint import Checkpoint
+from research_core.workflow.executor import Superseded
+from research_core.workflow.state import initial_state
 from server.repositories.library_repository import MySQLLibrary
 from server.repositories.memory_repository import MySQLMemory
 from server.repositories.mysql_repository import dumps, many, one, transaction
@@ -180,7 +180,7 @@ class JobCheckpoint(Checkpoint):
                 _enqueue(db, row)
             elif row["status"] != status:
                 if status in {"completed", "draft"}:
-                    from orchestra.services.project_service import delivery
+                    from research_core.services.project_service import delivery
                     emit(db, row["job_id"], "result", files=sorted(delivery(state)["files"]),
                          sections=list(state["results"].get("write", {})))
                 emit(db, row["job_id"], "status", status=status, generation=row["generation"],

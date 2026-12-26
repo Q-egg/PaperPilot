@@ -1,6 +1,6 @@
 """Bind HTTP principals and Celery jobs to the same project-scoped components."""
-from orchestra.config.settings import Settings
-from orchestra.services.project_service import Project
+from research_core.config.settings import Settings
+from research_core.services.project_service import Project
 from server import demo
 from server.config import settings
 from server.repositories.job_repository import Stores
