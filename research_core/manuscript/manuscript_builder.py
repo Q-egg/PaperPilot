@@ -6,6 +6,7 @@ from pathlib import Path
 from research_core.config.constants import TEMPLATES
 
 from .bibliography import plain, validate_citations
+from .figure_refs import figure_label, resolve_figure_refs
 from .language import localize_tex, manuscript_tex
 from .latex_validator import validate_fragment
 
@@ -28,7 +29,11 @@ def template(name):
 def compose(results, inputs, *, draft=False):
     # A raw percentage from a model can otherwise comment out the rest of a
     # paragraph in TeX. Keep hand-written TeX and already escaped numbers intact.
-    sections = {key: re.sub(r"(?<=\d)%", r"\\%", item["text"]) for key, item in results["write"].items()}
+    figures = results["plot"]["figures"]
+    sections = {
+        key: resolve_figure_refs(re.sub(r"(?<=\d)%", r"\\%", item["text"]), figures)
+        for key, item in results["write"].items()
+    }
     lang = inputs["language"]
     source = (template(inputs["template"]) / "template.tex").read_text()
     title = results["outline"].get("title") or inputs["goal"].splitlines()[0].lstrip("# ")[:120]
@@ -45,7 +50,7 @@ def compose(results, inputs, *, draft=False):
         for text in sections.values():
             validate_fragment(text)
     blocks = []
-    for i, figure in enumerate(results["plot"]["figures"]):
+    for i, figure in enumerate(figures):
         suffix = Path(figure["path"]).suffix.lower()
         if suffix not in {".png", ".jpeg", ".jpg", ".pdf"}:
             raise ValueError("不支持此图片类型。")
@@ -56,7 +61,7 @@ def compose(results, inputs, *, draft=False):
                     r"\centering",
                     rf"\includegraphics[width=\linewidth]{{figures/fig{i}{suffix}}}",
                     r"\caption{" + plain(figure.get("caption") or figure.get("title") or "") + "}",
-                    rf"\label{{fig:auto{i}}}",
+                    rf"\label{{{figure_label(i)}}}",
                     r"\end{figure}",
                 ]
             )

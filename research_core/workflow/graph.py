@@ -8,6 +8,7 @@ from time import monotonic
 
 from langgraph.graph import END, START, StateGraph
 
+from research_core.common.hash_utils import digest
 from .approval import require_approval
 from .executor import Executor, Stop, gaps, log
 from .planner import Planner
@@ -123,6 +124,19 @@ class WritingGraph(Executor):
         route, targets, reason = self.supervisor.route(
             assessment, state["sections"], self.inputs, round_no, self.settings.max_rounds
         )
+        attempts = dict(state.get("revision_attempts", {}))
+        if assessment["action"] == "revise":
+            for key in assessment.get("sections", []):
+                if key not in state["sections"]:
+                    continue
+                content = " ".join(state["sections"][key]["text"].split())
+                issues = sorted((str(i.get("type")), str(i.get("paragraph")), str(i.get("reason", "")))
+                                for i in assessment.get("issues", []) if i.get("section") == key)
+                signature = digest([key, content, issues])
+                if signature in attempts:
+                    route, reason = "human", f"{key} 章节正文和待修问题未变化，已停止重复修订，请人工核对。"
+                    break
+                attempts[signature] = round_no
         if gaps(_results(state)) or (route == "compile" and assessment.get("_gaps")):
             route, reason = "human", "缺口尚未补齐，已保存草稿"
         if route in ("supplement", "revise"):
@@ -133,6 +147,7 @@ class WritingGraph(Executor):
                 log(saved, "plan_extended", action=route, sections=targets, reason=reason, round=round_no)
         return {
             "assessment": assessment,
+            "revision_attempts": attempts,
             "route": route,
             "affected": targets,
             "reason": reason,
@@ -154,6 +169,12 @@ class WritingGraph(Executor):
                 for key in state["affected"]
             }
         )
+        unresolved = any(item.get("source") != "review" and item.get("section") in replacements
+                         for item in state["assessment"].get("issues", []))
+        if unresolved and all(value["text"] == state["sections"][key]["text"]
+                              for key, value in replacements.items()):
+            # A deterministic failure on identical material does not need another paid review.
+            raise Stop("paused", "修订未改变正文，原核验问题仍在，已停止重复修订，请人工核对。")
         return {"sections": {**state["sections"], **replacements}}
 
     async def human(self, state):

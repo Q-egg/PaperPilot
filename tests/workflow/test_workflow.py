@@ -297,6 +297,43 @@ asyncio.run(w.run("crashed", MATERIALS))
         self.assertEqual(again["status"], "completed")
         self.assertEqual(self.fixture.calls, before)
 
+    async def test_repeated_finding_and_identical_body_stop_before_second_rewrite(self):
+        calls = []
+
+        def unchanged(ctx):
+            calls.append(ctx.section)
+            return {"text": ctx.results["write"][ctx.section]["text"]}
+
+        self.fixture.assessments = [
+            {"action": "revise", "sections": ["intro"],
+             "issues": [{"type": "fact", "source": "review", "section": "intro", "paragraph": 1, "suggestion": text}]}
+            for text in ("please check the claim", "same claim still needs a check")
+        ]
+        wf = Workflow(self.root, {**self.fixture.handlers, "revise": unchanged}, Settings(max_rounds=3))
+        result = await wf.run("stalled", MATERIALS)
+        self.assertEqual(result["status"], "paused")
+        self.assertIn("停止重复修订", result["reason"])
+        self.assertEqual(calls, ["intro"])
+        self.assertEqual(self.fixture.calls["review"], 2)
+        self.assertNotIn("compile", result["results"])
+
+    async def test_unchanged_deterministic_failure_needs_no_extra_review(self):
+        self.fixture.assessments = [{"action": "revise", "sections": ["intro"],
+                                     "issues": [{"type": "cross_reference", "section": "intro", "paragraph": 1}]}]
+        wf = Workflow(self.root, {**self.fixture.handlers,
+                                  "revise": lambda ctx: ctx.results["write"][ctx.section]})
+        result = await wf.run("no-op", MATERIALS)
+        self.assertEqual(result["status"], "paused")
+        self.assertIn("停止重复修订", result["reason"])
+        self.assertEqual(self.fixture.calls["review"], 1)
+        self.assertNotIn("compile", result["results"])
+
+    async def test_changed_text_is_not_a_stalled_revision(self):
+        self.fixture.assessments = [{"action": "revise", "sections": ["method"]}] * 2
+        result = await self.wf.run("progress", MATERIALS)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(self.fixture.calls["revise:method"], 2)
+
     async def test_graph_preflight_capabilities_and_round_limit(self):
         for tasks in ([{"id": "a", "requires": ["b"]}],
                       [{"id": "a", "requires": ["b"]}, {"id": "b", "requires": ["a"]}]):

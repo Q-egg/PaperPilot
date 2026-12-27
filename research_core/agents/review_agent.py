@@ -3,7 +3,10 @@
 import asyncio
 
 from research_core.common.hash_utils import digest
+from research_core.figures.chart_validator import Measurements
 from research_core.manuscript import compose
+from research_core.manuscript.figure_refs import figure_context
+from research_core.manuscript.quality import author_limits, author_rules
 from research_core.mcp.mcp_client import MCPClient
 from research_core.mcp.permissions import LOOKUP
 
@@ -32,19 +35,23 @@ class ReviewAgent(BaseAgent):
                     if not row["paper"] or row["paper"]["version"] != citations[key].get("version"):
                         return {**output, "action": "pause", "reason": "引用目录有变更，请核对版本。"}
                     checked_keys.append(key)
+        measurements = Measurements(ctx.inputs["experimental_log"])
+        measurements.bind_figures(figures)
+        title = ctx.results["outline"].get("title", "")
+        constraints = author_rules(ctx.inputs)
         machine = await asyncio.to_thread(
             self.ask,
             ctx,
             "review",
             {
+                "title": title,
+                "section_limits": author_limits(constraints),
                 "sections": sections,
                 "evidence": context_sources(citations),
                 "catalog_version_checked": checked_keys,
                 "captions": [f.get("caption") for f in figures],
-                "charts": [
-                    {"chart": f["chart"], "summaries": f.get("summaries", [])}
-                    for f in figures if f.get("chart")
-                ],
+                "figures": figure_context(figures),
+                "verified_derivations": measurements.derivations,
             },
         )
         if not isinstance(machine.get("issues"), list):
@@ -56,14 +63,17 @@ class ReviewAgent(BaseAgent):
         checker = FactCheckAgent(library, approvals=approvals)
         issues = checker.review(
             sections, ctx.inputs["experimental_log"], citations=citations, figures=figures,
-            review=machine, audit=audit,
+            review=machine, audit=audit, constraints=constraints, title=title, measurements=measurements,
         )
+        output["derivations"] = measurements.derivations
         output["issues"] = issues
         if search.get("_gaps") or plot.get("_gaps"):
             # The engine records a draft, never a publication, when any prerequisite is degraded.
             return {**output, "action": "accept", "reason": "缺失的证据或图片待补。"}
         affected = sorted({item["section"] for item in bad})
-        if bad and not search.get("supplemented"):
+        if any(i["section"] in {"title", "@title"} for i in issues):
+            return {**output, "action": "pause", "reason": "标题与证据不一致，请核对大纲和研究目标。"}
+        if any(row["reason"] != "context_review_required" for row in bad) and not search.get("supplemented"):
             return {
                 **output,
                 "action": "supplement",
@@ -78,7 +88,8 @@ class ReviewAgent(BaseAgent):
                 "action": "pause",
                 "reason": "图表与实验记录不符，请核对审稿问题并补正图表。",
             }
-        if any(item["type"] == "citation" and not item.get("replacement") for item in issues):
+        if any(item["type"] == "citation" and item.get("source") != "review" and not item.get("replacement")
+               and item.get("reason") != "context_review_required" for item in issues):
             return {
                 **output,
                 "action": "pause",
@@ -91,5 +102,5 @@ class ReviewAgent(BaseAgent):
                 not item.get("paragraph") for item in issues
             ):
                 return {**output, "action": "pause", "reason": "问题涉及手工内容或无法定位，请人工处理。"}
-            return {**output, "action": "revise", "sections": targets, "reason": "仅修订有问题的段落。"}
+            return {**output, "action": "revise", "sections": targets, "reason": "按问题范围修订段落或章节。"}
         return {**output, "action": "accept"}

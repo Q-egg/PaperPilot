@@ -9,6 +9,7 @@ from uuid import uuid4
 from research_core.agents.fact_check_agent import FactCheckAgent
 from research_core.common.file_utils import acquire, atomic_json
 from research_core.common.hash_utils import checksum, digest
+from research_core.manuscript.quality import author_rules
 from research_core.mcp.context import ToolContext
 from research_core.mcp.mcp_client import MCPClient
 from research_core.mcp.mcp_server import MCPServer
@@ -147,7 +148,9 @@ class ResearchAssistant:
                 audit = p.library.audit(sections, citations, approvals=approvals)
                 return {"audit": audit,
                         "issues": FactCheckAgent(p.library, approvals=approvals).review(
-                            sections, log, citations=citations, figures=figures, audit=audit)}
+                            sections, log, citations=citations, figures=figures, audit=audit,
+                            constraints=author_rules(state["inputs"]),
+                            title=results.get("outline", {}).get("title", ""))}
             hits = await self._find_passages(turn, " ".join(turn["keywords"]) or turn["original"])
             return {"candidates": hits, "status": "needs_review",
                     "notice": "候选证据需人工确认。指定已有任务可逐句核查引文与数值。"}

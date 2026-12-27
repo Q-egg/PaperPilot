@@ -819,6 +819,10 @@ async function showTask(id, client) {
         )
         .join('')}
       ${r.evidence?.length ? detail('检索到的原文', r.evidence) : ''}
+      ${r.derivations?.length ? detail('派生统计核验 · 由实验日志复算', r.derivations.map((d) => ({
+        图表: d.figure, 指标: d.metric, 统计量: d.statistic === 'mean' ? '算术平均值' : '中位数',
+        结果: d.value + d.unit, 标签: d.labels, 原始数值: d.operands, 依据: d.sources,
+      }))) : ''}
       ${
         r.audit.length
           ? `<details ${r.audit.some((x) => !x.supported) ? 'open' : ''}><summary>引文核验 · ${r.audit.length} 条</summary>
@@ -827,6 +831,7 @@ async function showTask(id, client) {
             (x) => `<div class="notice ${x.supported ? '' : 'warn'}">
           <strong>${esc(sections[x.section] || x.section)} · ${esc(x.cite_key)} · ${x.supported ? '已核验' : '待复核'}</strong>
           <p>正文　${esc(x.claim)}</p><p>原文　${esc(x.evidence?.text || '没有可定位的原文')}</p>
+          ${x.quote_supported && !x.supported ? `<p>引文原句已匹配，仍需核对外围解释　${esc(x.context)}</p>` : ''}
           <small>${esc(x.evidence?.title || '')}${x.evidence?.page ? ' · 第 ' + esc(x.evidence.page) + ' 页' : ''}</small></div>`,
           )
           .join('')}</details>`
@@ -835,7 +840,7 @@ async function showTask(id, client) {
       ${
         r.issues.length
           ? `<details open><summary>待处理问题 · ${r.issues.length} 项</summary>
-         ${r.issues.map((x) => `<div class="note"><strong>${esc(sections[x.section] || x.section)} · 第 ${esc(x.paragraph)} 段</strong><p>${esc(x.suggestion)}</p></div>`).join('')}
+         ${r.issues.map((x) => `<div class="note"><strong>${esc(['title', '@title'].includes(x.section) ? '标题' : sections[x.section] || x.section)}${x.scope === 'section' ? ' · 整章' : x.paragraph ? ' · 第 ' + esc(x.paragraph) + ' 段' : ''}</strong><p>${esc(x.suggestion)}</p></div>`).join('')}
          ${detail('核查详情', r.issues)}</details>`
           : ''
       }

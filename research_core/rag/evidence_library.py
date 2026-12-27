@@ -154,7 +154,8 @@ class EvidenceLibrary(ProjectStore):
             key = row["cite_key"]
             item = citations.get(key) or {}
             doc_id = item.get("doc_id") or key
-            verdict = verify_claim(row["claim"], groups.get(doc_id), evidence_id=item.get("evidence_id"))
+            verdict = verify_claim(row["claim"], groups.get(doc_id), evidence_id=item.get("evidence_id"),
+                                   adjacent_quote=row.get("adjacent_quote"))
             if key not in citations:
                 verdict.update(exists=False, supported=False, evidence=None, reason="unregistered_key")
             elif (doc_id in records and item.get("version")

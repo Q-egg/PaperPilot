@@ -5,6 +5,8 @@ from pathlib import Path
 
 from research_core.common.hash_utils import scope_digest as digest
 from research_core.figures.chart_validator import _NUMBER, Measurements
+from research_core.manuscript.figure_refs import figure_aliases, figure_label
+from research_core.manuscript.quality import layout_issues
 from research_core.manuscript.text import CITE, GRAPHIC, LABEL, REF, active, paragraphs
 from research_core.rag.citation_verifier import claims
 
@@ -73,10 +75,13 @@ def _citations(library, sections, citations, approvals, blocks, audit):
             if keys.count(key) == 1 and candidate not in keys:
                 replacement = re.sub(r"(^|,)(\s*)" + re.escape(key) + r"(?=\s*(?:,|$))",
                                      lambda m: m[1] + m[2] + candidate, group)
+        suggestion = f"补检并人工核对引用 {key} 与论点的对应关系。"
+        if replacement:
+            suggestion = f"将引用 {key} 改为可定位到原文的 {alternatives[0]}。"
+        elif row.get("reason") == "context_review_required":
+            suggestion = "引号内文字已有原文支持。保留准确引文，分开处理未经证实的外围解释。"
         yield {**row, "type": "citation", "actual": group, "replacement": replacement,
-               "alternatives": alternatives,
-               "suggestion": (f"将引用 {key} 改为可定位到原文的 {alternatives[0]}。" if replacement
-                              else f"补检并人工核对引用 {key} 与论点的对应关系。")}
+               "alternatives": alternatives, "suggestion": suggestion}
 
 
 def _references(parts, figures):
@@ -85,9 +90,11 @@ def _references(parts, figures):
     for section, number, _, _, visible in parts:
         for match in LABEL.finditer(visible):
             labels[match[1]].append((section, number))
+    for alias in figure_aliases(figures):
+        labels[alias].append(("@figures", 0))
     for i, figure in enumerate(figures):
         # The manuscript assembler appends these labels to the experiments section.
-        labels[figure.get("label") or f"fig:auto{i}"].append(("@figures", i+1))
+        labels[figure_label(i)].append(("@figures", i+1))
         name = figure.get("path") or figure.get("image_path") or figure.get("name")
         if name:
             names.add(Path(name).stem)
@@ -156,11 +163,18 @@ class FactCheckAgent:
         self.max_revisions = max_revisions
         self.approvals = tuple(approvals)
 
-    def review(self, sections, experimental_log, *, citations=None, figures=(), review=None, audit=None):
+    def review(self, sections, experimental_log, *, citations=None, figures=(), review=None, audit=None,
+               constraints=(), title="", measurements=None):
         parts = list(paragraphs(sections))
         blocks = {(s, n): text for s, n, _, text, _ in parts}
-        checks = Measurements(experimental_log)
-        issues = []
+        checks = measurements or Measurements(experimental_log)
+        if measurements is None:
+            checks.bind_figures(figures)
+        issues = list(layout_issues(sections, constraints, experimental_log, title))
+        for mismatch in checks.check_text(title):
+            if mismatch["evidence"]["unit"]:
+                issues.append({"type": "title", "section": "@title", "paragraph": 0,
+                               "evidence": mismatch["evidence"], "suggestion": "标题中的数值与日志不符。"})
         for section, number, _, _, visible in parts:
             issues.extend({"section": section, "paragraph": number, **issue}
                           for issue in checks.check_text(visible))

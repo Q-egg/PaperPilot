@@ -3,8 +3,10 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
+from statistics import median
 
 from research_core.manuscript.text import CITE, GRAPHIC, LABEL, REF, norm, sentences
+from research_core.manuscript.figure_refs import figure_label
 
 _NUMBER = re.compile(
     r"(?<![a-zA-Z0-9_])[-+−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)"
@@ -26,6 +28,11 @@ percent percentage textbf textit emph mathbf our test experiments measured
 """.split())
 _CN_TERMS = {"准确率": "accuracy", "精确率": "precision", "召回率": "recall",
              "延迟": "latency", "时延": "latency", "得分": "score", "损失": "loss"}
+_AGGREGATE = re.compile(r"\b(mean|average|median)\b|均值|平均值?|中位数", re.I)
+_GROUP_SCOPE = re.compile(
+    r"\b(?:chart|figure|across (?:the |both |two |all )*(?:methods|groups|models|categories))\b"
+    r"|图中|图表|跨(?:方法|组别|模型)|各(?:方法|组别|模型)", re.I
+)
 
 
 def _mask(match):
@@ -132,6 +139,7 @@ class Measurements:
     def __init__(self, log):
         self.values = list(_log_values(log))
         self.cells = defaultdict(list)
+        self.derivations = []
         for entry in self.values:
             if entry.cell:
                 self.cells[entry.cell].append(entry)
@@ -174,6 +182,92 @@ class Measurements:
                 "suggestion": (f"按实验日志将 {reading.raw} 改为 {expected}。" if expected
                                else "核对实验日志、指标与单位，补充可验证的数据来源。")}
 
+    def _series_values(self, labels, series):
+        """Bind every operand to a unique method, metric and unit from the log."""
+        values = series.get("values", [])
+        metric = series.get("name", "")
+        if len(labels) < 2 or len(labels) != len(values) or len(set(map(norm, labels))) != len(labels):
+            return
+        operands = []
+        for label, value in zip(labels, values):
+            cell, unit = _cell(label, metric)
+            keys = _words(f"{label} {metric}")
+            rows = self.cells.get(cell) or [
+                row for row in self.values if not row.cell and keys and row.keys == keys
+            ]
+            if unit:
+                rows = [row for row in rows if row.unit == unit]
+            if len({(r.value, r.unit) for r in rows}) != 1:
+                return
+            row = rows[0]
+            if row.value != _number(value):
+                return
+            operands.append(row)
+        if len({r.unit for r in operands}) == 1:
+            return operands
+
+    def bind_figures(self, figures):
+        """Recompute statistics from logged cells, never trust a model's summary."""
+        self.derivations = []
+        for i, figure in enumerate(figures):
+            chart = figure.get("chart") or {}
+            if not isinstance(chart, dict):
+                continue
+            labels = chart.get("labels") or []
+            for series, summary in zip(chart.get("series", []), figure.get("summaries", [])):
+                if not isinstance(summary, dict) or summary.get("count") != len(labels):
+                    continue
+                try:
+                    rows = self._series_values(labels, series)
+                    if not rows:
+                        continue
+                    values = [r.value for r in rows]
+                    for kind, value in (("mean", sum(values) / len(values)), ("median", median(values))):
+                        if kind not in summary or float(value) != float(summary[kind]):
+                            continue
+                        self.derivations.append({
+                            "figure": figure_label(i), "metric": series.get("name", ""),
+                            "statistic": kind, "unit": rows[0].unit, "value": str(value),
+                            "formula": "sum(values) / len(values)" if kind == "mean" else "median(values)",
+                            "labels": labels, "operands": [r.raw for r in rows],
+                            "sources": [r.source for r in rows],
+                        })
+                except (ValueError, TypeError, ArithmeticError):
+                    continue
+
+    def _derived(self, reading, sentence):
+        # Never use a cross-method statistic to justify a result for a single method.
+        numbers = list(_NUMBER.finditer(sentence))
+        if len(numbers) != 1 or not _GROUP_SCOPE.search(sentence):
+            return None
+        match = _AGGREGATE.search(sentence)
+        if not match or match.start() > numbers[0].start():
+            return None
+        kind = "median" if match[0].lower() in ("median", "中位数") else "mean"
+        candidates = [d for d in self.derivations if d["statistic"] == kind]
+        if len(candidates) != 1:
+            return False
+        item = candidates[0]
+        if reading.value != _number(item["value"]) or (reading.unit and reading.unit != item["unit"]):
+            return False
+        before = norm(sentence[:numbers[0].start()])
+        if any(re.search(r"(?<!\w)" + re.escape(norm(label)) + r"(?!\w)", norm(sentence))
+               for label in item["labels"]):
+            return False
+        metric = _words(item["metric"])
+        named = _words(before) & {"accuracy", "precision", "recall", "latency", "loss", "score", "f1"}
+        if named - metric:
+            return False
+        if re.search(r"\b(?:runs?|seeds?|trials?|folds?|replicates?)\b|多次实验|多轮|重复试验", before):
+            return False
+        # Reject an unrelated statistic, even if it happens to have the same value.
+        link = norm(sentence[match.end():numbers[0].start()])
+        link = re.sub(r"\bacross (?:the |both |two |all )*(?:methods|groups|models|categories)\b", "", link)
+        link = re.sub(r"\b(?:of|for|is|was|equals?|reported|at|value)\b|为|是|等于|达到", "", link)
+        if _words(link) - metric:
+            return False
+        return True
+
     def check_text(self, visible):
         for start, sentence in sentences(visible):
             # External results belong to their cited sources, not the author's experiment.
@@ -182,6 +276,15 @@ class Measurements:
             for pattern in (LABEL, REF, GRAPHIC, _STRUCTURE):
                 sentence = pattern.sub(_mask, sentence)
             for reading in _values(sentence, offset=start):
+                derived = self._derived(reading, sentence) if self.derivations else None
+                if derived is True:
+                    continue
+                if derived is False:
+                    yield {"type": "numeric", "actual": reading.raw, "replacement": None,
+                           "evidence": {"reason": "unverified_statistic", "found": reading.raw,
+                                        "unit": reading.unit},
+                           "suggestion": "核对统计量的计算对象、单位和公式，不能用单组数值代替汇总。"}
+                    continue
                 problem = self._check(reading)
                 if problem:
                     yield problem

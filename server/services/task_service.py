@@ -116,7 +116,7 @@ def result(row):
                 plan_version=row["plan_version"], gaps=report["gaps"], files=sorted(report["files"]),
                 outline=data.get("outline", {}), notices=report["notices"],
                 sections=effective_sections(state), protected=list(source.get("manual", {})),
-                pending_recheck=report.get("pending_recheck", False),
+                pending_recheck=report.get("pending_recheck", False), derivations=report.get("derivations", []),
                 audit=report["audit"], issues=report["issues"], budget=report["budget"])
 
 
