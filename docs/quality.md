@@ -68,15 +68,15 @@ result = agent.revise(sections, log, citations=citations, figures=figures,
 
 检索融合 BM25 和字符 n-gram 的 TF-IDF 稀疏向量余弦相似度，按两个检索结果的倒数排名、正文覆盖率和短语命中重新排序。向量在本机计算。第一次检索覆盖不足时，系统可在预算内扩展中英术语或调用构造器传入的 `rewriter(query)`。检索分数只负责候选排序。默认支持判定要求原文整句经格式规范化后与论点一致。改写、翻译和方向相反的论点都需要复核。跨语言无重叠时，系统仅从已登记的候选片段 ID 回查当前版原文，供审批人阅读。扫描版 PDF 需要先补充文字层。
 
-上下文默认按 UTF-8 字节数保守估算，模型有本地分词器时可传 `token_counter(text)`。节点私有输入、审批和必需数字超预算时，任务会暂停。在工作台进入「修改计划 → 上下文预算」提高对应节点上限，或拆分材料。旧版审批不能直接放行发生变更的论点。
+上下文默认按 UTF-8 字节数保守估算，模型有本地分词器时可传 `token_counter(text)`。节点私有输入、审批和必需数字超预算时，任务会暂停。可以拆分材料后再提交。旧版审批不能直接放行发生变更的论点。
 
 数值纠错优先匹配实验日志的标签、单位和表格列名，仅在可定位到唯一对应值时自动替换。错误引用须有唯一的已登记原文支持同一论点，才会自动换键。每次改写检查段落边界、数值与引用保留情况。可传入 `recheck(revised_sections)` 重新生成外部审稿意见，工作流会在下一轮独立核查。无法判定的语义问题交用户复核。
 
-从项目目录运行离线测试。测试创建实际中英文 PDF，使用本地 SQLite、工作流和工具协议。安装 TeX 时还会从上传材料开始，走完整个工作台审批与 PDF 编译流程。测试替换外部模型与在线检索，禁止真实计费请求。
+从项目目录运行离线测试。测试创建实际中英文 PDF，使用本地 SQLite、工作流和工具协议。完整服务的审批、事件续传和 PDF 下载可按[复现指南](reproduce.md)单独验证。测试替换外部模型与在线检索，禁止真实计费请求。
 
 ```bash
 python -m unittest discover -s tests -p 'test_quality*.py' -v
 python -m unittest discover -s tests -p 'test_chart_swaps.py' -v
 python -m benchmarks.chart_swaps --output /tmp/paperpilot-check
-python -m unittest discover -s tests -p 'test_workbench.py' -v
+python -m unittest discover -s tests -p 'test_service.py' -v
 ```

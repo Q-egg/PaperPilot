@@ -85,8 +85,8 @@ const detail = (label, data) =>
 const title = (label, desc, extra = '') =>
   `<div class="title"><div><h1>${esc(label)}</h1><p>${esc(desc)}</p></div>${extra}</div>`;
 const empty = (msg) => `<div class="ghost">${esc(msg)}</div>`;
-let token = sessionStorage.getItem('paper-access') || '',
-  project = localStorage.getItem('paper-project') || 'default';
+const authEvents = 'BroadcastChannel' in window ? new BroadcastChannel('paperpilot-access') : null;
+let project = localStorage.getItem('paper-project') || 'default';
 let me = {},
   controller,
   page = 'chat',
@@ -99,18 +99,21 @@ function flash(message) {
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => ($('toast').hidden = true), 4200);
 }
-function signOut() {
+function signOut(message = '登录已过期，请重新运行 app.py 自动登录。') {
   controller?.abort();
-  token = '';
-  sessionStorage.removeItem('paper-access');
+  epoch++;
+  me = {};
+  $('opening').hidden = true;
   $('workspace').hidden = true;
+  $('loginHint').textContent = message;
+  $('connect').reset();
+  $('login').querySelector('details').open = false;
   $('login').hidden = false;
   $('view').replaceChildren();
 }
 async function api(path, options = {}) {
   const { method = 'GET', data, headers = {}, signal, raw = false } = options;
-  const h = { 'X-Project': encodeURIComponent(project), ...headers };
-  if (token) h.Authorization = 'Bearer ' + token;
+  const h = { 'X-Project': encodeURIComponent(project), 'X-PaperPilot-Client': 'workbench', ...headers };
   const config = { method, headers: h, signal };
   if (data instanceof FormData) config.body = data;
   else if (data !== undefined) {
@@ -123,8 +126,8 @@ async function api(path, options = {}) {
     try {
       msg = (await res.json()).detail || msg;
     } catch {}
-    if (res.status === 401) signOut();
-    throw Error(msg);
+    if (res.status === 401 && !$('workspace').hidden) signOut();
+    throw Object.assign(Error(msg), { status: res.status });
   }
   return raw ? res : res.json();
 }
@@ -150,11 +153,9 @@ $('nav').innerHTML = Object.entries(pages)
   .join('');
 for (const key in pages) on('nav-' + key, () => go(key));
 on('logout', async () => {
-  try {
-    await api('/access', { method: 'DELETE' });
-  } finally {
-    signOut();
-  }
+  await api('/access', { method: 'DELETE' });
+  authEvents?.postMessage({ type: 'logout' });
+  signOut('已退出工作台。重新运行 app.py 即可自动登录。');
 });
 on('project', () => {
   $('switch').elements.project.value = project;
@@ -174,9 +175,11 @@ on(
   },
   'submit',
 );
-async function connect() {
+async function connect(ticket) {
+  if (ticket) await post('/connect', { ticket });
   me = await api('/me');
-  sessionStorage.setItem('paper-access', token);
+  if (ticket) authEvents?.postMessage({ type: 'login', user: me.user });
+  $('opening').hidden = true;
   $('login').hidden = true;
   $('workspace').hidden = false;
   $('connect').reset();
@@ -185,8 +188,13 @@ async function connect() {
 on(
   'connect',
   async () => {
-    token = $('connect').elements.token.value.trim();
-    await connect();
+    const key = $('connect').elements.token.value.trim();
+    $('connect').reset();
+    const { ticket } = await api('/access', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key },
+    });
+    await connect(ticket);
   },
   'submit',
 );
@@ -920,16 +928,33 @@ async function showTask(id) {
     },
   };
 }
-async function init() {
+async function startSession() {
   const ticket = new URLSearchParams(location.hash.slice(1)).get('ticket');
   if (ticket) history.replaceState(null, '', location.pathname);
+  $('login').hidden = true;
+  $('opening').hidden = false;
   try {
-    if (ticket) token = (await post('/connect', { ticket })).token;
-    if (token) await connect();
+    await connect(ticket);
   } catch (e) {
-    signOut();
-    flash(e.message);
+    signOut(e.status === 401
+      ? '请运行项目根目录的 app.py 自动登录工作台。'
+      : '未能连接工作台，请确认服务已启动后重新连接。');
   }
+}
+on('reconnect', startSession);
+window.addEventListener('hashchange', () => {
+  if (new URLSearchParams(location.hash.slice(1)).has('ticket')) startSession();
+});
+authEvents?.addEventListener('message', ({ data }) => {
+  if (data.type === 'logout') signOut('已退出工作台。重新运行 app.py 即可自动登录。');
+  if (data.type === 'login' && (!$('login').hidden || (me.user && me.user !== data.user))) {
+    startSession();
+  }
+});
+async function init() {
+  // Discard credentials left in this tab by the previous launcher.
+  sessionStorage.removeItem('paper-access');
+  await startSession();
   try {
     const result = await (await fetch('/health/ready')).json();
     $('service').innerHTML = result.status === 'ok' ? '<i class="dot"></i>服务在线' : '服务已降级';

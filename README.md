@@ -73,13 +73,17 @@
 
 ## 启动工作台
 
-准备 Python 3.11 和 Docker Compose v2.24 或更新版本，在仓库根目录执行。首次运行会自动准备虚拟环境、本地凭据、编译环境和约 135 MB 的检索模型。无需填写模型密钥。
+安装 Python 3.11 和 Docker Compose v2.24 或更新版本。用 PyCharm 打开仓库根目录，右键 [app.py](app.py) 选择 **Run 'app'**。也可以在根目录执行以下命令。
 
 ```bash
-bash scripts/demo.sh
+python app.py
 ```
 
-脚本会在浏览器中打开工作台。macOS 也可以双击[打开科研工作台.command](打开科研工作台.command)。无桌面环境可以执行 `bash scripts/demo.sh --check`，在独立的测试项目中运行 33 项接口检查，覆盖任务提交、断点续传、审批和 PDF 下载。
+macOS 上也可双击[打开科研工作台.command](打开科研工作台.command)。首次运行会准备虚拟环境、本地凭据、编译环境和约 135 MB 的检索模型。五个服务就绪后，启动器会在默认浏览器中自动登录并打开科研助手，无需输入令牌。启动器退出后，服务继续在 Docker 中运行。
+
+登录后 4 小时内，在同一浏览器中刷新或重新打开[工作台](http://127.0.0.1:18080/)可沿用登录状态。退出或过期后，再运行 `app.py` 即可重新登录。服务仍在运行时，也可直接执行 `paper/bin/python scripts/launch.py`。
+
+启动时不会提交写作任务或执行测试。要停止服务并保留数据，在仓库根目录运行 `docker compose --env-file .paper.env stop`。接口检查可按[复现指南](docs/reproduce.md)单独运行。
 
 打开[科研工作台](http://127.0.0.1:18080/)后点击 **运行演示任务**。演示会故意写错一个实验数值，你可以在任务详情里观察核查、修订和复审，最后下载 PDF。演示使用合成文献与固定模型输出，无需付费模型密钥。
 
@@ -99,7 +103,7 @@ bash scripts/demo.sh
 
 | 验证内容 | 结果 | 数据与边界 |
 | --- | --- | --- |
-| 离线回归与接口 | [220/220 项回归](benchmarks/verify.py)，[33/33 项接口检查](benchmarks/service_eval/contracts.py) | 使用固定模型、本地 HTTP 服务和实际编译器。两套检查分别计数。 |
+| 离线回归与接口 | [221/221 项回归](benchmarks/verify.py)，[33/33 项接口检查](benchmarks/service_eval/contracts.py) | 使用固定模型、本地 HTTP 服务和实际编译器。两套检查分别计数。 |
 | 意图识别 | 本地规则 49/60，历史模型与规则兜底回放 59/60 | [60 条中英文合成请求](benchmarks/blind_intake.json)，首轮含 4 条限流降级。 |
 | 混合检索 | 前 1 条命中 35/48，前 3 条命中 45/48，前 5 条命中 48/48 | [独立留出集](benchmarks/service_eval/holdout.json)含 32 篇短文。跨语言查询首位命中 11/24，仍容易受到同语言干扰项影响。 |
 | 并发与恢复 | 同一任务 8 路并发只启动 1 次工作流。另一次故障注入中，进程终止后 46.7 秒完成接管与交付。 | [单机负载测试](benchmarks/service_eval/load.py)与[故障注入](benchmarks/service_eval/faults.py)，使用合成任务和 45 秒租约。 |
@@ -109,7 +113,7 @@ bash scripts/demo.sh
 ## 文档
 
 - [服务部署与 API](docs/service.md) · [工作流与检查点](docs/workflow.md) · [工具权限](docs/mcp.md) · [重试、熔断与追踪](docs/reliability.md)
-- [科研助手与记忆](docs/assistant.md) · [证据与事实核查](docs/quality.md) · [命令行](docs/cli.md) · [本地工作台](frontend/README.md)
+- [科研助手与记忆](docs/assistant.md) · [证据与事实核查](docs/quality.md) · [命令行](docs/cli.md) · [科研工作台](frontend/README.md)
 
 ## 许可与致谢
 

@@ -13,7 +13,7 @@ bash scripts/demo.sh --check
 脚本准备 `paper/` 虚拟环境、`.paper.env` 随机凭据和 `.models/e5/` 模型文件，启动服务，再使用独立测试身份创建合成任务。预期输出为 `{"pass": 33, "fail": 0, "blocked": 0}`，报告存放在 `local-results/` 的独立子目录。检查内容包括四个审批点、任务续跑、事件重连、跨项目隔离和下载 PDF。
 
 ```bash
-bash scripts/demo.sh
+python app.py
 ```
 
 在打开的工作台里点击「运行演示任务」。[演示数据](../server/demo.py)中，Router 准确率的日志原值为 91%，初稿为 97%。打开任务详情，查看实验章节的修订和复审，下载 PDF 并检查结果是否恢复为 91%。
@@ -36,7 +36,7 @@ paper/bin/python -B -m benchmarks.skill_eval --output "$out/skills.json"
 paper/bin/python -B -m benchmarks.run --repeats 1 --output "$out/workflow"
 ```
 
-- `tests/tests.json` 应显示 220 项通过，零跳过。`--loopback` 只启用本地 HTTP 模拟服务。[六章纠错用例](../tests/integration/test_paperpilot.py#L123)还检查了另外四章未被改写。
+- `tests/tests.json` 应显示 221 项通过，零跳过。`--loopback` 只启用本地 HTTP 模拟服务。[六章纠错用例](../tests/integration/test_paperpilot.py#L123)还检查了另外四章未被改写。
 - `agents/summary.json` 汇总本轮规则识别、记忆与本地检索结果。评测器在独立进程和临时目录内运行。
 - `agents/replay_*.json` 使用[冻结的合成测试输入和盲评标注](../benchmarks/fixtures/replay/)复算历史得分。发布前已清空追踪 ID。模型与规则兜底首轮为 59/60，规则为 49/60。重放不会调用外部模型，也不代表重新推理的结果。
 

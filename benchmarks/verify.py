@@ -55,7 +55,7 @@ def main():
               and count == result.testsRun == len(result.rows) and count > 0)
     summary = {"tested_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                "python": sys.version.split()[0], "platform": platform.system(), "loopback_http": args.loopback,
-               "packages": {p: version(p) for p in ("langgraph", "mcp", "pymupdf", "streamlit", "openai",
+               "packages": {p: version(p) for p in ("langgraph", "mcp", "pymupdf", "openai",
                                                      "fastapi", "celery", "redis", "pymysql",
                                                      "chromadb-client", "onnxruntime", "tokenizers")},
                "total": result.testsRun, "seconds": round(time.perf_counter()-start, 3),

@@ -1,4 +1,4 @@
-"""Settings shared by the CLI, Streamlit and batch workers. No network on import."""
+"""Settings shared by the CLI, HTTP service and workers. No network on import."""
 import os
 from urllib.parse import urlsplit
 

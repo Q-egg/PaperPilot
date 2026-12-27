@@ -14,4 +14,8 @@ if __name__ == "__main__":
         response = client.post(address + "/api/access", headers={
             "Authorization": "Bearer " + config["PAPER_API_TOKEN"]}, allow_redirects=False, timeout=8)
         response.raise_for_status()
-        webbrowser.open(address + "/#ticket=" + response.json()["ticket"])
+        # Always open the login link before showing the reusable workbench address.
+        login_url = address + "/#ticket=" + response.json()["ticket"]
+        if not webbrowser.open_new_tab(login_url):
+            raise SystemExit("未能打开默认浏览器。请检查浏览器设置，再运行 paper/bin/python scripts/launch.py。")
+        print("已打开自动登录页面。登录后可在同一浏览器访问", address + "/", flush=True)

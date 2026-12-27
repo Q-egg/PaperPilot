@@ -2,7 +2,11 @@
 
 ## 从工作台开始
 
-在 macOS 上准备好 Python 3.11 并启动 Docker Desktop，然后双击[打开科研工作台.command](../打开科研工作台.command)。脚本复用本机环境，检查模型文件，启动容器，向 API 申请一次性票据。票据 60 秒后失效，消费后不可重用。登录会话有效 4 小时。也可直接访问[工作台](http://127.0.0.1:18080/)，输入本地 `.paper.env` 中的 `PAPER_API_TOKEN`。请勿把令牌粘贴到聊天或代码库。
+在 PyCharm 打开包含 `compose.yaml` 的目录，选用 Python 3.11，直接运行根目录的 [app.py](../app.py)。终端中可用 `python app.py`，macOS 也可双击[打开科研工作台.command](../打开科研工作台.command)。macOS 上若 Docker 尚未就绪，启动器会尝试启动 Docker Desktop。Linux 或 WSL 上请先启动 Docker。
+
+启动器会复用已有凭据，检查检索模型文件并启动容器。服务就绪后，默认浏览器会自动登录并打开科研助手。启动器使用 `.paper.env` 中的凭据申请一次性票据，票据有效期为 60 秒。打开页面后，工作台会从地址栏清除票据，将其兑换为有效期 4 小时的浏览器会话。运行窗口正常退出后，服务会继续在 Docker 中运行。
+
+在同一浏览器配置中刷新或重新打开[工作台](http://127.0.0.1:18080/)，可以复用当前登录状态。退出登录会同时结束该工作台其他标签页的会话。若会话过期、已退出或浏览器未自动打开，请确认默认浏览器可用，再运行 `app.py`。服务仍在运行时，执行 `paper/bin/python scripts/launch.py` 也能重新自动登录。请勿分享票据、会话或令牌。
 
 1. 点击「运行演示任务」。演示只使用合成文献和固定模型输出，实际执行 LangGraph、MCP、数据库访问、绘图、核查和 PDF 编译。演示文献与用户的论文库隔离。
 2. 在侧栏切换到自己的项目，在「论文库」上传带文字层的 PDF，等待向量索引完成。使用中文或英文提问，选择检索方式并回看页码。重复使用同一文献标识会更新该文献。
@@ -42,15 +46,17 @@ paper/bin/python scripts/launch.py
 
 配置来自 [.env.example](../.env.example) 所示的模型变量，以及自动生成的 `.paper.env`。前者用于模型和第三方服务，后者保存本部署的数据库密码、访问令牌和 HTTP 端口。保留原有密钥文件，使用已有卷时不要重新生成数据库密码。将 `PAPER_ALLOW_LIVE=0` 可关停真实推理。验证身份 `verification` 仅可调用本地演示及离线接口。个人令牌映射到 local，其他身份由 `PAPER_EXTRA_USERS` 配置。修改配置后重新执行 Compose 的 up 命令。
 
-容器已按单机共享卷模式部署，任务产物、调用回执、并发名额和文件锁需要同一个文件系统。部署到多主机之前需另外设计共享存储和锁。默认登录适合个人开发机，未做公网部署。备份时同时保留数据库、state 卷和凭据，Chroma 向量可从 MySQL 已保存的原文片段重建。旧版 CLI 和 Streamlit 独立使用原来的应用目录，服务版不自动导入该目录。
+容器已按单机共享卷模式部署，任务产物、调用回执、并发名额和文件锁需要同一个文件系统。部署到多主机之前需另外设计共享存储和锁。默认登录适合个人开发机，未做公网部署。备份时同时保留数据库、state 卷和凭据，Chroma 向量可从 MySQL 已保存的原文片段重建。服务版不自动导入独立 CLI 或旧工作台的本地数据目录。
 
 ## 接口约定
 
-访问[本机 OpenAPI](http://127.0.0.1:18080/docs)查看完整字段。请求带 `Authorization: Bearer <token>` 和 `X-Project`。项目名默认为 default，非 ASCII 名称使用 URL 百分号编码。用户由令牌确定。调用者不能提交任意 SQL、执行器名称或服务器文件路径。
+访问[本机 OpenAPI](http://127.0.0.1:18080/docs)查看完整字段。脚本客户端使用 `Authorization: Bearer <token>`。工作台通过同源请求、`X-PaperPilot-Client: workbench` 请求头和 HttpOnly 会话 Cookie 完成认证。两者都可通过 `X-Project` 指定项目，默认为 default，非 ASCII 名称使用 URL 百分号编码。调用者不能提交任意 SQL、执行器名称或服务器文件路径。
 
 | 方法和路径 | 行为 |
 |---|---|
 | GET /health/live、GET /health/ready | 进程存活及 MySQL、Redis、Chroma 检查。Worker 另有容器健康检查。 |
+| POST /api/access、POST /api/connect | 启动器用长期令牌申请一次性票据，工作台用票据换取短期会话。 |
+| GET /api/me、DELETE /api/access | 查询当前身份和项目，或结束当前会话。 |
 | POST /api/chat | 传 thread、text、use_model 等字段，返回识别结果、改写、澄清、降级原因、费用与会话版本。 |
 | POST /api/chat/dispatch | 指定 thread 与 version，执行最近的有效预览。全文进入队列，修订暂存计划，检索和核查返回结果，独立绘图需确认模型费用。 |
 | GET、DELETE /api/sessions/{thread} | 查看或清空当前会话。短期记忆保留最近 8 轮，24 小时无新写入后过期。 |
