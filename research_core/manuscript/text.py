@@ -24,6 +24,21 @@ def active(text):
     return _INACTIVE.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text)
 
 
+def normalize_quoted_citations(text):
+    """Move a quote's trailing period after its citation in generated text only."""
+    visible = active(text)
+    for cite in reversed(list(CITE.finditer(visible))):
+        closing = re.search(r'''([.。])(["”」]|\x27\x27)[ \t~]*$''', visible[:cite.start()])
+        if not closing:
+            continue
+        tail = visible[cite.end():]
+        if tail and not re.match(r"[.。]|[ \t]*(?:\r?\n|$)|\s+[A-Z]", tail):
+            continue
+        end = cite.end() + int(tail.startswith((".", "。")))
+        text = text[:closing.start()] + text[closing.start()+1: cite.end()] + closing[1] + text[end:]
+    return text
+
+
 def paragraphs(sections):
     """Yield the section, one-based paragraph, start offset, original text and active text."""
     for section, text in sections.items():
@@ -47,6 +62,9 @@ def sentences(text):
     start = 0
     for match in _SENTENCE_END.finditer(masked):
         end = match.end()
+        # A terminal inside a quotation may be followed by its citation.
+        if re.match(r'["”」]\s*~?\s*\\(?:cite|textcite|parencite)', text[end:], re.I):
+            continue
         if re.search(r"\b(?:al|vs|figs?|eq|e\.g|i\.e|dr|prof)\.$", masked[start:end], re.I):
             continue
         yield start, text[start:end]

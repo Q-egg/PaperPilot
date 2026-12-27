@@ -25,6 +25,7 @@ class GraphState(TypedDict, total=False):
     affected: list[str]
     reason: str
     round_no: int
+    revision_attempts: dict
 
 
 @dataclass(frozen=True)

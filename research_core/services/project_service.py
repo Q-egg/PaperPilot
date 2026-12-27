@@ -83,6 +83,7 @@ def delivery(state):
             "status": state["status"], "reason": state["reason"], "waiting": state["waiting"],
             "skipped": skipped, "gaps": state["gaps"], "notices": result.get("search", {}).get("notices", []),
             "unverified": pending, "audit": audit, "issues": review.get("issues", []),
+            "derivations": review.get("derivations", []),
             "pending_recheck": pending_recheck, "budget": state["budget"], "files": files}
 
 

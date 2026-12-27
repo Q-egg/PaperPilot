@@ -1,6 +1,7 @@
 """Plan the six template sections, public search terms and figures."""
 
 from research_core.manuscript import FIELDS
+from research_core.manuscript.quality import grounded_title
 from research_core.mcp.permissions import public_queries
 
 from .base_agent import BaseAgent
@@ -31,7 +32,7 @@ class OutlineAgent(BaseAgent):
             raise ValueError("缺少检索词或绘图计划。")
         # Only accept model-owned fields, never internal workflow flags, paths or usage data.
         return {
-            "title": str(data.get("title") or ""),
+            "title": grounded_title(str(data.get("title") or ""), ctx.inputs),
             "sections": {k: sections[k] for k in FIELDS},
             "dependencies": DEPENDENCIES,
             "queries": public_queries(data),
