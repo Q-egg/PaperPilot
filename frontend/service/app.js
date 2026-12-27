@@ -928,7 +928,9 @@ async function showTask(id) {
     },
   };
 }
+let loginNotifications = 0;
 async function startSession() {
+  const before = loginNotifications;
   const ticket = new URLSearchParams(location.hash.slice(1)).get('ticket');
   if (ticket) history.replaceState(null, '', location.pathname);
   $('login').hidden = true;
@@ -936,6 +938,8 @@ async function startSession() {
   try {
     await connect(ticket);
   } catch (e) {
+    // Another tab may have signed in while this tab was awaiting an older 401.
+    if (e.status === 401 && before !== loginNotifications) return startSession();
     signOut(e.status === 401
       ? '请运行项目根目录的 app.py 自动登录工作台。'
       : '未能连接工作台，请确认服务已启动后重新连接。');
@@ -947,8 +951,9 @@ window.addEventListener('hashchange', () => {
 });
 authEvents?.addEventListener('message', ({ data }) => {
   if (data.type === 'logout') signOut('已退出工作台。重新运行 app.py 即可自动登录。');
-  if (data.type === 'login' && (!$('login').hidden || (me.user && me.user !== data.user))) {
-    startSession();
+  if (data.type === 'login') {
+    loginNotifications++;
+    if (!$('login').hidden || (me.user && me.user !== data.user)) startSession();
   }
 });
 async function init() {
