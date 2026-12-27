@@ -117,17 +117,64 @@ class WebContract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 config.tokens()
 
+    def _ticket(self):
+        self.sessions = {}
+        self.store = MagicMock()
+        self.store.set.side_effect = lambda key, value, ex: self.sessions.update({key: value})
+        self.store.getdel.side_effect = lambda key: self.sessions.pop(key, None)
+        self.store.get.side_effect = self.sessions.get
+        self.store.delete.side_effect = lambda key: self.sessions.pop(key, None)
+        self.enterContext(patch.object(access_api, "redis_sessions", return_value=self.store))
+        self.browser = {"X-PaperPilot-Client": "workbench", "Origin": "http://testserver"}
+        return self.client.post("/api/access", headers=self.header).json()
+
     def test_one_time_ticket(self):
-        storage={}
-        store=MagicMock()
-        store.set.side_effect=lambda key,v,ex:storage.update({key:v})
-        store.getdel.side_effect=lambda key:storage.pop(key,None)
-        with patch.object(access_api,"redis_sessions",return_value=store):
-            grant=self.client.post("/api/access",headers=self.header).json()
-            first=self.client.post("/api/connect",json=grant)
-            self.assertTrue(first.json()["token"].startswith("session-"))
-            self.assertNotIn(self.header["Authorization"],first.text)
-            self.assertEqual(self.client.post("/api/connect",json=grant).status_code,401)
+        grant = self._ticket()
+        first = self.client.post("/api/connect", json=grant)
+        self.assertTrue(first.json()["token"].startswith("session-"))
+        self.assertNotIn("set-cookie", first.headers)
+        self.assertNotIn(self.header["Authorization"], first.text)
+        self.assertEqual(self.client.post("/api/connect", json=grant).status_code, 401)
+
+    def test_workbench_reuses_session_until_logout(self):
+        ticket = self._ticket()
+        response = self.client.post("/api/connect", json=ticket, headers=self.browser)
+        self.assertEqual(response.json(), {"connected": True})
+        cookie = response.headers["set-cookie"].lower()
+        for flag in ("httponly", "samesite=strict", "path=/api", "max-age=14400"):
+            self.assertIn(flag, cookie)
+        self.assertEqual(self.store.set.call_args.kwargs["ex"], 4 * 3600)
+        self.assertEqual(self.client.post("/api/connect", json=ticket, headers=self.browser).status_code, 401)
+        for project in ("default", "study"):
+            me = self.client.get("/api/me", headers={**self.browser, "X-Project": project})
+            self.assertEqual(me.json(), {"user": "local", "project": project, "allow_live": False})
+        self.assertEqual(self.client.post("/api/access", headers=self.browser).status_code, 403)
+        logout = self.client.delete("/api/access", headers=self.browser)
+        self.assertEqual(logout.status_code, 200)
+        self.assertIn("max-age=0", logout.headers["set-cookie"].lower())
+        self.assertFalse(self.sessions)
+        self.assertEqual(self.client.get("/api/me", headers=self.browser).status_code, 401)
+
+    def test_workbench_cookie_requires_explicit_same_origin_request(self):
+        ticket = self._ticket()
+        foreign = {**self.browser, "Origin": "http://other.test"}
+        self.assertEqual(self.client.post("/api/connect", json=ticket, headers=foreign).status_code, 403)
+        self.assertEqual(self.client.post("/api/connect", json=ticket, headers=self.browser).status_code, 200)
+        self.assertEqual(self.client.get("/api/me").status_code, 401)
+        self.assertEqual(self.client.get("/api/me", headers=foreign).status_code, 403)
+        cross = {**self.browser, "Sec-Fetch-Site": "cross-site"}
+        self.assertEqual(self.client.delete("/api/access", headers=cross).status_code, 403)
+        self.assertEqual(self.client.get("/api/me", headers=self.browser).status_code, 200)
+
+    def test_workbench_expiry_and_explicit_credentials(self):
+        ticket = self._ticket()
+        self.client.post("/api/connect", json=ticket, headers=self.browser)
+        invalid = {**self.browser, "Authorization": "Bearer invalid"}
+        self.assertEqual(self.client.get("/api/me", headers=invalid).status_code, 401)
+        other = {**self.browser, "Authorization": "Bearer " + "b" * 40}
+        self.assertEqual(self.client.get("/api/me", headers=other).json()["user"], "verification")
+        self.sessions.clear()
+        self.assertEqual(self.client.get("/api/me", headers=self.browser).status_code, 401)
 
 
 class StorageTests(unittest.TestCase):

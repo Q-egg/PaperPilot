@@ -1,4 +1,4 @@
-"""Entry point shared by HTTP jobs, CLI and Streamlit."""
+"""Project services shared by HTTP jobs and the CLI."""
 
 from .project_service import Project
 

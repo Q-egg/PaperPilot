@@ -152,6 +152,7 @@ small,
   font-size: 13px;
   color: var(--muted);
 }
+#opening,
 #login {
   min-height: 100dvh;
   display: grid;
@@ -170,7 +171,7 @@ small,
 .signin label {
   margin-top: 23px;
 }
-.signin .hint {
+.signin details {
   margin-top: 17px;
 }
 .illustration {
