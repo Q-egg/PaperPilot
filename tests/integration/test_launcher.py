@@ -4,8 +4,10 @@ from io import StringIO
 from pathlib import Path
 import os
 import runpy
-from subprocess import CompletedProcess
+import shutil
+from subprocess import CompletedProcess, run
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -28,27 +30,15 @@ class LauncherTests(unittest.TestCase):
 
     def test_pycharm_runs_the_full_service_from_the_project_root(self):
         root = Path(__file__).resolve().parents[2]
-        result, commands = self.launch(0, 0)
+        result, commands = self.launch(0)
         self.assertEqual(result, 0)
-        self.assertEqual(commands, [["docker", "info"], ["bash", "scripts/demo.sh"]])
+        self.assertEqual(commands, [["bash", "scripts/demo.sh"]])
         self.assertEqual(self.run.call_args.kwargs["cwd"], root)
         self.assertTrue((root / commands[-1][1]).is_file())
         env = self.run.call_args.kwargs["env"]
         self.assertEqual(env["PYTHON"], sys.executable)
         self.assertIn("/Applications/Docker.app/Contents/Resources/bin", env["PATH"].split(os.pathsep))
         self.assertEqual(os.environ["PATH"], "/usr/bin:/bin")
-
-    def test_starts_docker_desktop_before_compose_when_needed(self):
-        result, commands = self.launch(1, 0, 0)
-        self.assertEqual(result, 0)
-        self.assertEqual(commands[1][:3], ["docker", "desktop", "start"])
-        self.assertEqual(commands[-1], ["bash", "scripts/demo.sh"])
-
-    def test_desktop_failure_prevents_service_launch(self):
-        result, commands = self.launch(1, 7)
-        self.assertEqual(result, 7)
-        self.assertEqual(len(commands), 2)
-        self.assertNotIn("bash", [args[0] for args in commands])
 
     def test_missing_prerequisite_stops_before_startup(self):
         for missing in ("docker", "bash"):
@@ -82,3 +72,42 @@ class LauncherTests(unittest.TestCase):
         launch.assert_called_once_with(address + "#ticket=" + ticket)
         self.assertNotIn(ticket, sys.stdout.getvalue())
         self.assertNotIn(config["PAPER_API_TOKEN"], sys.stdout.getvalue())
+
+
+class ServiceScriptTests(unittest.TestCase):
+    def launch(self, *args, platform="Darwin", probe=0, start=0):
+        # Run the real shell entry point with disposable stand-ins for Docker and Python.
+        root = Path(self.enterContext(TemporaryDirectory()))
+        (root / "scripts").mkdir()
+        shutil.copyfile(app.ROOT / "scripts/demo.sh", root / "scripts/demo.sh")
+        (root / "paper/bin").mkdir(parents=True)
+        for name, body in {
+            "uname": 'echo "$PLATFORM"',
+            "docker": 'echo "docker $*" >>calls\ncase "$1" in info) exit "$PROBE";; desktop) exit "$START";; esac',
+            "paper/bin/python": 'echo "python $*" >>calls',
+        }.items():
+            tool = root / name
+            tool.write_text("#!/bin/sh\n" + body + "\n")
+            tool.chmod(0o700)
+        env = {"PATH": f"{root}:/usr/bin:/bin", "PLATFORM": platform, "PROBE": str(probe), "START": str(start)}
+        result = run(["bash", "scripts/demo.sh", *args], cwd=root, env=env, capture_output=True, text=True)
+        return result.returncode, (root / "calls").read_text().splitlines()
+
+    def test_starts_docker_desktop_before_compose_when_needed(self):
+        code, calls = self.launch(probe=1)
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[:3], ["docker info", "docker desktop start --timeout 120", "docker compose version"])
+        self.assertEqual(calls.count("docker info"), 1)
+        self.assertEqual(calls[-1], "python -B scripts/launch.py")
+
+    def test_desktop_failure_prevents_service_launch(self):
+        self.assertEqual(self.launch(probe=1, start=7), (7, ["docker info", "docker desktop start --timeout 120"]))
+        self.assertEqual(self.launch(platform="Linux", probe=1), (1, ["docker info"]))
+
+    def test_independent_check_probes_once_and_does_not_open_browser(self):
+        code, calls = self.launch("--check")
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[:2], ["docker info", "docker compose version"])
+        self.assertEqual(calls.count("docker info"), 1)
+        self.assertIn("scripts/bench_local.py contracts", calls[-1])
+        self.assertNotIn("python -B scripts/launch.py", calls)

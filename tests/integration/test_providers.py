@@ -17,6 +17,7 @@ from research_core.llm.llm_client import call_llm_with_text_prompt
 from research_core.llm.model_config import IMAGE_MODEL, TEXT_MODEL, configuration_errors, model_endpoint
 from research_core.llm.providers.deepseek import get_deepseek_client
 from research_core.llm.providers.qwen_image import generate_image_with_qwen
+from research_core.llm.response_parser import parse_json
 from research_core.manuscript.bibliography import validate_citations
 from research_core.manuscript.language import ZH_INPUT, localize_tex, manuscript_tex
 
@@ -73,6 +74,20 @@ class ProviderContractTests(unittest.TestCase):
         self.assertEqual(model_endpoint(True)[1], model_endpoint(False)[1])
         self.assertFalse(configuration_errors(True))
         self.assertEqual(model_endpoint(True)[1], "offline")
+        with patch.dict(os.environ, {"DASHSCOPE_API_KEY": "second", "DEEPSEEK_API_KEY": "third"}):
+            for image in (True, False):
+                self.assertEqual(model_endpoint(image)[1], "offline")
+                with patch.dict(os.environ, {"ALIYUN_API_KEY": ""}):
+                    self.assertEqual(model_endpoint(image)[1], "second")
+                with patch.dict(os.environ, {"ALIYUN_API_KEY": "", "DASHSCOPE_API_KEY": ""}):
+                    self.assertEqual(model_endpoint(image)[1], "third")
+
+    def test_json_repair_preserves_fenced_and_fallback_paths(self):
+        broken = '{"source": "a\x01b\\q", "values": [1, 2,],}'
+        for response in (f"```json{broken}```", f"```json invalid ``` text {broken}"):
+            self.assertEqual(parse_json(response), {"source": r"ab\q", "values": [1, 2]})
+        self.assertEqual(parse_json('answer [1,2,]'), [1, 2])
+        self.assertIsNone(parse_json("not json"))
 
     def test_chat_and_response_validation(self):
         with patch.object(

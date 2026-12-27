@@ -15,13 +15,13 @@ from io import BytesIO
 from pathlib import Path
 from threading import Thread
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import requests
 from PIL import Image
 
 from research_core.literature.http_client import LiteratureHTTP, SearchError
-from research_core.llm.providers.deepseek import chat, get_deepseek_client
+from research_core.llm.providers.deepseek import chat, get_deepseek_client, structured_call
 from research_core.llm.providers.qwen_image import generate_image_with_qwen
 from research_core.runtime.reliability import (
     ContextExecutor,
@@ -149,6 +149,34 @@ class ProductionCase(unittest.TestCase):
 
 
 class ProviderTests(ProductionCase):
+    def test_validates_each_structured_attempt_once_and_accounts_for_both(self):
+        validate = Mock(wraps=json.loads)
+        success = reply("false")
+        # Some compatible responses keep usage in the raw body.
+        success.body = {"usage": success.usage}
+        success.usage = None
+        with self.scope(), patch.object(
+            get_deepseek_client().chat.completions, "create", side_effect=[reply("invalid"), success]
+        ) as send:
+            result = structured_call("writer", "intent", "rules", "input", validate, 64)
+        self.assertIs(result, False)
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual([item.args for item in validate.call_args_list], [("invalid",), ("false",)])
+        detail = self.detail()
+        self.assertEqual((detail["attempts"], detail["retries"], detail["tokens"]), (2, 1, 34))
+        self.assertEqual(detail["estimated"], 0)
+        self.assertAlmostEqual(detail["cost"], 48 / 1e6)
+
+    def test_invalid_provider_url_keeps_local_errors_and_workflow_codes(self):
+        with patch.dict(os.environ, {"DEEPSEEK_BASE_URL": "invalid", "QWEN_IMAGE_BASE_URL": "invalid"}):
+            for invoke in (chat, generate_image_with_qwen):
+                with self.assertRaises(ValueError):
+                    invoke("test")
+                with self.scope(), self.assertRaises(GatewayError) as error:
+                    invoke("test")
+                self.assertEqual(error.exception.code, "invalid_request")
+        self.assertEqual(self.detail()["attempts"], 0)
+
     def test_configuration_error_does_not_open_a_connection_or_reserve_a_write(self):
         with patch("socket.socket.connect") as network, patch.dict(os.environ, {
             "ALIYUN_API_KEY": "", "DASHSCOPE_API_KEY": "", "DEEPSEEK_API_KEY": "",

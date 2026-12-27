@@ -5,7 +5,7 @@ from io import BytesIO
 import requests
 from PIL import Image
 
-from research_core.llm.model_config import IMAGE_MODEL, model_endpoint, setting
+from research_core.llm.model_config import IMAGE_MODEL, model_endpoint, provider_configuration
 from research_core.runtime.billing import image_price, provider_name
 from research_core.runtime.reliability import (
     Charge,
@@ -41,13 +41,8 @@ def generate_image_with_qwen(prompt: str, model_name=IMAGE_MODEL, aspect_ratio="
         if current_scope():
             raise GatewayError("invalid_request")
         raise ValueError(f"Unsupported figure aspect ratio: {aspect_ratio}")
-    try:
+    with provider_configuration(in_workflow=current_scope() is not None):
         url, key = model_endpoint(image=True)
-    except ValueError:
-        if not current_scope():
-            raise
-        configured = any(setting(k) for k in ("ALIYUN_API_KEY", "DASHSCOPE_API_KEY", "DEEPSEEK_API_KEY"))
-        raise GatewayError("invalid_request" if configured else "authentication") from None
     content = [{"text": prompt}]
     if reference_image:
         content.insert(0, {"image": "data:image/png;base64," + reference_image})

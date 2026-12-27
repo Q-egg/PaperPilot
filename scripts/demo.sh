@@ -7,8 +7,16 @@ if [[ $# -gt 1 || ( $# -eq 1 && ${1:-} != --check ) ]]; then
   exit 2
 fi
 if ! docker info >/dev/null 2>&1; then
-  echo "请先启动 Docker 或 Docker Desktop。" >&2
-  exit 1
+  if [[ "$(uname -s)" != Darwin ]]; then
+    echo "请先启动 Docker 或 Docker Desktop。" >&2
+    exit 1
+  fi
+  echo "正在启动 Docker Desktop，请稍候…"
+  docker desktop start --timeout 120 || {
+    status=$?
+    echo "Docker Desktop 尚未就绪，请查看启动提示后重试。" >&2
+    exit "$status"
+  }
 fi
 docker compose version >/dev/null
 

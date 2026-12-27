@@ -28,17 +28,6 @@ def main() -> int:
         print("启动脚本需要 Bash。Windows 请在 WSL 中运行。", file=sys.stderr)
         return 1
 
-    if sys.platform == "darwin":
-        probe = subprocess.run(["docker", "info"], cwd=ROOT, env=env,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if probe.returncode:
-            print("正在启动 Docker Desktop，请稍候…", flush=True)
-            started = subprocess.run(["docker", "desktop", "start", "--timeout", "120"],
-                                     cwd=ROOT, env=env)
-            if started.returncode:
-                print("Docker Desktop 尚未就绪，请查看启动提示后重试。", file=sys.stderr)
-                return started.returncode
-
     print("正在启动 PaperPilot 完整服务版，就绪后会自动登录科研工作台。", flush=True)
     # The existing launcher owns environment setup, Compose readiness and browser login.
     result = subprocess.run(["bash", "scripts/demo.sh"], cwd=ROOT, env=env)
