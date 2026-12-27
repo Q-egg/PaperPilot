@@ -58,32 +58,33 @@ class LiteratureAgent:
         gaps, notices = [], list(previous.get("notices", []))
         queries = list(dict.fromkeys(filter(None, queries)))
         tools = MCPClient.for_node(ctx, library=library, timeout=120)
-        for query in queries or [ctx.inputs["goal"][:500]]:
-            try:
-                local = await tools.request(LOCAL_SEARCH, query=query, limit=6, rounds=int(supplement))
-                found = local["citations"]
-            except GatewayError as exc:
-                reason = recoverable(exc)
-                degrade(reason, dependency="search", action="draft")
-                notices.append("本地检索服务暂不可用，请检查论文库。")
-                found = {}
+        async with tools.session() as request:
+            for query in queries or [ctx.inputs["goal"][:500]]:
+                try:
+                    local = await request(LOCAL_SEARCH, query=query, limit=6, rounds=int(supplement))
+                    found = local["citations"]
+                except GatewayError as exc:
+                    reason = recoverable(exc)
+                    degrade(reason, dependency="search", action="draft")
+                    notices.append("本地检索服务暂不可用，请检查论文库。")
+                    found = {}
 
-            _merge(citations, found)
-            if not tools.available(PUBLIC_SEARCH):
-                continue
-            try:
-                online = await tools.request(PUBLIC_SEARCH, query=query, limit=6)
-                candidates = online["citations"]
-                if not candidates:
-                    degrade("no_online_match", dependency="search", action="local_library")
-                    notices.append("线上未返回匹配文献，本轮使用本地原文。")
-                # Retain the existing per-query limit and prefer project evidence.
-                room = max(0, 6 - len(found))
-                _merge(citations, dict(list(candidates.items())[:room]))
-            except GatewayError as exc:
-                reason = recoverable(exc)
-                degrade(reason, dependency="search", action="local_library")
-                notices.append("在线检索不可用，本轮使用本地原文。")
+                _merge(citations, found)
+                room = 6 - len(found)
+                if room <= 0 or not tools.available(PUBLIC_SEARCH):
+                    continue
+                try:
+                    online = await request(PUBLIC_SEARCH, query=query, limit=room)
+                    candidates = online["citations"]
+                    if not candidates:
+                        degrade("no_online_match", dependency="search", action="local_library")
+                        notices.append("线上未返回匹配文献，本轮使用本地原文。")
+                    # Retain the existing per-query limit and prefer project evidence.
+                    _merge(citations, dict(list(candidates.items())[:room]))
+                except GatewayError as exc:
+                    reason = recoverable(exc)
+                    degrade(reason, dependency="search", action="local_library")
+                    notices.append("在线检索不可用，本轮使用本地原文。")
 
         if not citations:
             gaps.append("缺少可引用文献，请导入论文 PDF 或恢复检索服务。")

@@ -8,11 +8,12 @@ from unittest.mock import patch
 
 from benchmarks.offline import MODEL, Offline, prepare
 from research_core.agents.agent_registry import AgentRegistry
-from research_core.agents.base_agent import ask_model
+from research_core.agents.base_agent import _shared, ask_model
 from research_core.config.settings import Settings
 from research_core.memory import ContextOverflow, MemoryStore
 from research_core.services import Project
 from research_core.skills import SkillManager, SkillRegistry, load_skill
+from research_core.workflow.versioning import fingerprint
 
 
 class SkillTests(unittest.IsolatedAsyncioTestCase):
@@ -20,6 +21,44 @@ class SkillTests(unittest.IsolatedAsyncioTestCase):
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.folder = self.root / "skills"
         self.folder.mkdir()
+
+    def test_approval_scope_matches_prompt_and_fingerprint(self):
+        results = {"outline": {"sections": {"method": "M"}}, "search": {}, "plot": {}, "write": {}}
+        for op in ("outline", "plot", "write", "review", "revise"):
+            task = {"node": op, "id": op, "section": "method" if op == "write" else None}
+            original = {"goal": "Study", "experimental_log": "Data"}
+            edited = dict(original, evidence_approvals=["approved"])
+            def observe(inputs):
+                prompt = _shared(SimpleNamespace(inputs=inputs), op)
+                key = fingerprint(Settings(), inputs, task, results, "M", skill_plan={})
+                return prompt, key
+            p1, k1 = observe(original)
+            p2, k2 = observe(edited)
+            self.assertEqual(p1 != p2, op in ("review", "revise"), op)
+            self.assertEqual(k1 != k2, p1 != p2, op)
+
+    def test_installed_skills_reload_on_asset_change_but_not_on_read(self):
+        path = self.create()
+        (path.parent / "examples").mkdir()
+        asset = path.parent / "examples/example.md"
+        asset.write_text("first")
+        path.write_text(path.read_text().replace("agents:", "resources: [examples/example.md]\nagents:"))
+        with patch("research_core.skills.skill_registry.BUILTIN", self.folder), \
+             patch.object(SkillRegistry, "discover", wraps=SkillRegistry.discover) as discover:
+            first = SkillManager()
+            self.assertIs(first.registry.skills[0], SkillManager().registry.skills[0])
+            self.assertEqual(discover.call_count, 1)
+            asset.write_text("changed content")
+            self.assertNotEqual(first.registry.skills[0].fingerprint, SkillManager().registry.skills[0].fingerprint)
+            self.assertEqual(discover.call_count, 2)
+            self.create(version="2.0")
+            self.assertEqual(SkillManager().registry.skills[0].version, "2.0")
+
+    def test_querying_tasks_does_not_build_agents(self):
+        with patch.object(SkillRegistry, "installed", side_effect=AssertionError("unexpected skill read")):
+            project = Project(self.root)
+            self.assertEqual(project.tasks(), [])
+            self.assertEqual(project.library.documents(), [])
 
     def create(
         self,

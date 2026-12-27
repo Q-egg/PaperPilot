@@ -8,7 +8,6 @@ DEFAULT_BUDGETS = {
     "search": 2048,
     "plot": 4096,
     "write": 8192,
-    "writer": 8192,
     "review": 8192,
     "supplement": 2048,
     "revise": 4096,
@@ -44,7 +43,11 @@ def _required(value, name):
 def build_context(store, agent, *, shared=None, private=None, history=(), budget=None):
     _required(agent, "agent")
     if budget is None:
-        budget = store.budgets.get(agent.split(":")[0], 4096)
+        name = agent.split(":")[0]
+        # Preserve callers using the legacy spelling, including explicit budget overrides.
+        if name == "writer" and name not in store.budgets:
+            name = "write"
+        budget = store.budgets.get(name, 4096)
     if type(budget) is not int or budget < 1:
         raise ValueError("budget must be a positive integer.")
     # Context is rebuilt on every call. Neither shared nor private data is persisted.

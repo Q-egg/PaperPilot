@@ -35,7 +35,7 @@ def upload(
     data = _read(file, 25 * 1024 * 1024)
     if not data.startswith(b"%PDF-"):
         raise HTTPException(422, "仅支持带文字层的 PDF。")
-    library = who.open(register=True).library
+    library = who.stores(register=True).library
     with NamedTemporaryFile(suffix=".pdf") as stream:
         stream.write(data)
         stream.flush()
@@ -49,24 +49,24 @@ def upload(
 
 @router.get("/knowledge")
 def catalog(who: Who):
-    return {"documents": who.open().library.catalog()}
+    return {"documents": who.stores().library.catalog()}
 
 
 @router.delete("/knowledge")
 def forget_document(doc_id: str, who: Who):
-    if not who.open(register=True).library.remove(doc_id):
+    if not who.stores(register=True).library.remove(doc_id):
         raise jobs.NotFound(doc_id)
     return {"deleted": doc_id}
 
 
 @router.post("/knowledge/rebuild", status_code=202)
 def rebuild(who: Who):
-    return {"pending": who.open(register=True).library.rebuild()}
+    return {"pending": who.stores(register=True).library.rebuild()}
 
 
 @router.post("/knowledge/search")
 def search(body: models.Search, who: Who):
-    return who.open().library.retrieve(body.query, body.limit, body.mode)
+    return who.stores().library.retrieve(body.query, body.limit, body.mode)
 
 
 @router.post("/figures/upload", status_code=201)

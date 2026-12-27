@@ -33,11 +33,13 @@ def _unit(vector):
     return vector / max(float(np.linalg.norm(vector)), 1e-12)
 
 
-def nearest(col, encoder, query, size, rows, centroids_for):
-    if col.count() == 0:
+def nearest(col, encoder, query, size, rows, centroids_for, *, samples=None):
+    size = min(size, col.count())
+    if size == 0:
         raise RuntimeError("Vector index empty")
     raw = encoder.encode([query], query=True)
-    samples = language_samples(rows)
+    if samples is None:
+        samples = language_samples(rows)
     means = centroids_for(samples) if samples else {}
     if not means:
         result = col.query(query_embeddings=raw, n_results=size, include=["distances"])

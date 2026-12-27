@@ -47,7 +47,7 @@ def _centroids(scope, samples):
     return vector_retriever.centroids(collection(scope), samples)
 
 
-def nearest(scope, query, size, rows):
+def nearest(scope, query, size, rows=None, *, samples=None):
     return vector_retriever.nearest(
-        collection(scope), encoder(), query, size, rows, partial(_centroids, scope)
+        collection(scope), encoder(), query, size, rows, partial(_centroids, scope), samples=samples
     )

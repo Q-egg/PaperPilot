@@ -18,6 +18,7 @@ from .checkpoint import Checkpoint
 from .executor import Stop, Superseded, log
 from .graph import WritingGraph
 from .planner import Planner
+from .retention import sweep_project
 from .state import initial_state
 from .supervisor import Supervisor
 from .versioning import impact, merge, validate_inputs
@@ -124,7 +125,7 @@ class Workflow:
         lease = try_lock(cp.runner)
         if lease is not None:
             with lease:
-                if cp.read()["epoch"] == state["epoch"]:
+                if cp.read_epoch() == state["epoch"]:
                     record_outcome(cp.root, task_id, user, project, status=status, elapsed=0)
         return state
 
@@ -186,6 +187,8 @@ class Workflow:
 
     async def run(self, task_id, inputs=None, *, user="local", project="default"):
         cp = self.checkpoint(self.root, user, project, task_id)
+        if not getattr(cp, "stores", None):
+            await asyncio.to_thread(sweep_project, cp.base)
         inputs = self.bind_skills(inputs)
         lease = try_lock(cp.runner)
         joining = lease is None and (not cp.exists() or cp.read()["status"] == "running")

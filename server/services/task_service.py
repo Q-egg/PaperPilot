@@ -7,6 +7,7 @@ from research_core.common.hash_utils import checksum, digest
 from research_core.llm.model_config import configuration_errors
 from research_core.runtime.reliability import GatewayError
 from research_core.services.project_service import delivery
+from research_core.workflow.state import effective_sections
 from server.config import settings
 from server.demo import LOG
 from server.repositories import job_repository as jobs
@@ -74,6 +75,8 @@ def submit(user, project, request, idempotency=None):
                    template_name=request.template, online_search=request.online_search,
                    use_plotting=request.use_plotting)
     raw["constraints"] = request.constraints
+    if request.thread and raw["memory_version"] != proposal["memory_version"]:
+        raise ValueError("长期记忆已变化，请重新解析。")
     if not live:
         raw["demo_scenario"] = request.demo_scenario
     return jobs.new_job(p, identifier, raw, request.provider, request_hash)
@@ -112,8 +115,8 @@ def result(row):
                 plan=plan, evidence=evidence, approvals=source.get("evidence_approvals", []),
                 plan_version=row["plan_version"], gaps=report["gaps"], files=sorted(report["files"]),
                 outline=data.get("outline", {}), notices=report["notices"],
-                sections={**{k: v["text"] for k, v in data.get("write", {}).items()},
-                          **source.get("manual", {})}, protected=list(source.get("manual", {})),
+                sections=effective_sections(state), protected=list(source.get("manual", {})),
+                pending_recheck=report.get("pending_recheck", False),
                 audit=report["audit"], issues=report["issues"], budget=report["budget"])
 
 

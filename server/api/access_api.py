@@ -16,7 +16,7 @@ from server.config import settings
 from server.repositories import job_repository as jobs
 from server.repositories.redis_repository import redis_sessions
 from server.schemas import requests as models
-from server.services.project_factory import open_project
+from server.services.project_factory import open_project, open_stores
 
 router = APIRouter(prefix="/api")
 
@@ -69,6 +69,9 @@ class Principal:
 
     def open(self, **kwargs):
         return open_project(self.user, self.project, **kwargs)
+
+    def stores(self, *, register=False):
+        return open_stores(self.user, self.project, register=register)
 
     def task(self, task_id):
         return jobs.state_for(self.scope, task_id)

@@ -187,6 +187,13 @@ class EvidenceTests(LocalCase):
 
 
 class MemoryTests(LocalCase):
+    def test_legacy_writer_budget_alias_and_explicit_override(self):
+        memory = MemoryStore(self.root, "alice", "red", budgets={"write": 321})
+        self.assertEqual(memory.context("writer")["budget"], 321)
+        memory = MemoryStore(self.root, "alice", "red", budgets={"writer": 123, "write": 321})
+        self.assertEqual(memory.context("writer")["budget"], 123)
+        self.assertEqual(memory.context("write:method")["budget"], 321)
+
     def test_two_projects_private_state_and_compression(self):
         memory = MemoryStore(self.root, "alice", "red")
         memory.remember("青色仅用于图例", "decision.md")

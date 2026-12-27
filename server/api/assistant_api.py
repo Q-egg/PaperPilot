@@ -10,6 +10,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from research_core.runtime.reliability import GatewayError
+from research_core.services.assistant_service import ResearchAssistant
 from server.repositories import job_repository as jobs
 from server.schemas import requests as models
 from server.services import task_service as tasks
@@ -31,7 +32,7 @@ def chat(body: models.Chat, who: Who):
 
 @router.post("/chat/dispatch")
 async def dispatch(body: models.ApplyRequest, who: Who):
-    project = who.open(register=True)
+    project = await asyncio.to_thread(who.open, register=True)
     assistant = project.assistant(body.thread)
     proposal = await asyncio.to_thread(assistant.latest, body.version)
     if who.user == "verification" and proposal["intent"] in {"plot", "paper"}:
@@ -58,7 +59,7 @@ async def dispatch(body: models.ApplyRequest, who: Who):
         tasks.require_provider(body.confirm_cost)
     if proposal["intent"] == "verify" and body.task_id:
         row = await asyncio.to_thread(who.task, body.task_id)
-        project = who.open(provider=row["provider"])
+        project = await asyncio.to_thread(who.open, provider=row["provider"])
         assistant = project.assistant(body.thread)
     result = await asyncio.to_thread(
         lambda: asyncio.run(
@@ -77,11 +78,14 @@ async def dispatch(body: models.ApplyRequest, who: Who):
 
 @router.get("/sessions/{thread}")
 def history(thread: models.Identifier, who: Who):
-    version, turns = who.open().stores.sessions.read(thread)
-    return {"version": version, "turns": turns}
+    version, turns = who.stores().sessions.read(thread)
+    result = {"version": version, "turns": turns}
+    if turns and turns[-1]["intent"] == "paper":
+        result["instruction"] = ResearchAssistant.instruction(turns[-1])
+    return result
 
 
 @router.delete("/sessions/{thread}")
 def forget(thread: models.Identifier, who: Who):
-    who.open().assistant(thread).clear()
+    who.stores().sessions.clear(thread)
     return {"cleared": True}

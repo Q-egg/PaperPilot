@@ -51,8 +51,10 @@ def _normalize_review(blocks, review):
                "source": "review"}
 
 
-def _citations(library, sections, citations, approvals, blocks):
-    if library is not None:
+def _citations(library, sections, citations, approvals, blocks, audit):
+    if audit is not None:
+        rows = audit
+    elif library is not None:
         rows = library.audit(sections, citations, approvals=approvals)
     else:
         rows = [{**row, "exists": False, "supported": False, "evidence": None,
@@ -154,7 +156,7 @@ class FactCheckAgent:
         self.max_revisions = max_revisions
         self.approvals = tuple(approvals)
 
-    def review(self, sections, experimental_log, *, citations=None, figures=(), review=None):
+    def review(self, sections, experimental_log, *, citations=None, figures=(), review=None, audit=None):
         parts = list(paragraphs(sections))
         blocks = {(s, n): text for s, n, _, text, _ in parts}
         checks = Measurements(experimental_log)
@@ -162,7 +164,7 @@ class FactCheckAgent:
         for section, number, _, _, visible in parts:
             issues.extend({"section": section, "paragraph": number, **issue}
                           for issue in checks.check_text(visible))
-        issues.extend(_citations(self.library, sections, citations, self.approvals, blocks))
+        issues.extend(_citations(self.library, sections, citations, self.approvals, blocks, audit))
         issues.extend(_references(parts, figures))
         for number, figure in enumerate(figures, 1):
             for conflict in checks.check_figure(figure):

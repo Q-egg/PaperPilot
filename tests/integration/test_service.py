@@ -46,6 +46,35 @@ class WebContract(unittest.TestCase):
         self.assertNotIn("a"*40,r.text)
         self.assertNotIn("ephemeral",repr(config.settings()))
 
+    def test_read_only_requests_skip_workflow_and_return_canonical_instruction(self):
+        turn = {"intent": "paper", "original": "中文摘要", "prompt": "写一篇论文"}
+        with patch.object(access_api, "open_project", side_effect=AssertionError("unexpected graph")), \
+             patch.object(access_api, "open_stores") as factory:
+            stores = factory.return_value
+            stores.sessions.read.return_value = (5, [turn])
+            stores.tasks.return_value = []
+            stores.library.catalog.return_value = []
+            stores.memory.list.return_value = []
+            for path in ("tasks", "knowledge", "memory"):
+                self.assertEqual(self.client.get("/api/"+path, headers=self.header).status_code, 200)
+            data = self.client.get("/api/sessions/one", headers=self.header).json()
+            self.assertEqual(data["version"], 5)
+            self.assertEqual(data["instruction"], "写一篇论文\n用户原始要求（冲突时以此为准）\n中文摘要")
+
+    def test_submission_revalidates_preview_after_reading_project_versions(self):
+        request = models.Task(thread="one", version=5, confirm_cost=True)
+        with patch.object(tasks, "open_project") as factory, patch.object(tasks, "require_provider"), \
+             patch.object(jobs, "state_for", side_effect=jobs.NotFound), patch.object(jobs, "new_job") as create:
+            p = factory.return_value
+            p.owner = {"user": "local", "project": "demo"}
+            a = p.assistant.return_value
+            a.latest.return_value = {"intent": "paper", "memory_version": "original"}
+            p.inputs.return_value = {"memory_version": "updated"}
+            with self.assertRaisesRegex(ValueError, "记忆"):
+                tasks.submit("local", "demo", request)
+            a.latest.assert_called_once_with(5)
+            create.assert_not_called()
+
     def test_identity_not_taken_from_caller(self):
         for route in ("/api/tasks", "/api/memory", "/api/sessions/a", "/api/dashboard", "/api/knowledge"):
             self.assertEqual(self.client.get(route).status_code,401,route)
@@ -178,6 +207,76 @@ class WebContract(unittest.TestCase):
 
 
 class StorageTests(unittest.TestCase):
+    def test_relay_isolates_broker_and_reschedule_errors(self):
+        with patch.dict(os.environ, PAPER_DB_PASSWORD="test", PAPER_REDIS_PASSWORD="test"):
+            config.settings.cache_clear()
+            self.addCleanup(config.settings.cache_clear)
+            from server.workers import task_worker
+
+        batch = [dict(job_id=str(i), generation=2, reservation=30) for i in range(32)]
+        with patch.object(jobs, "recover_stale"), patch.object(jobs, "take_due", return_value=batch), \
+             patch.object(task_worker.run_task, "apply_async", side_effect=[OSError()] + [None] * 31) as send, \
+             patch.object(jobs, "retry_publication", side_effect=OSError()) as retry, \
+             self.assertLogs(task_worker.log, level="WARNING"):
+            task_worker.relay()
+        retry.assert_called_once_with(batch[0])
+        self.assertEqual(send.call_count, 32)
+        self.assertEqual(send.call_args.kwargs["args"], ("31", 2))
+
+    def test_poll_uses_only_epoch_and_lease_and_stops_superseded_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cp = jobs.JobCheckpoint(Path(tmp), "u", "p", "t", SimpleNamespace(scope="s", lease="mine"))
+            with patch.object(jobs, "one", return_value={"run_epoch": 9, "lease_owner": "mine"}) as fetch:
+                self.assertEqual(cp.read_epoch(), 9)
+                self.assertNotIn("state_json", fetch.call_args.args[0])
+                self.assertNotIn("*", fetch.call_args.args[0])
+                fetch.return_value = {"run_epoch": 9, "lease_owner": "next"}
+                with self.assertRaises(jobs.Superseded):
+                    cp.read_epoch()
+
+    def test_only_new_successful_work_clears_worker_crash_streak(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cp = jobs.JobCheckpoint(Path(tmp), "u", "p", "t", SimpleNamespace(
+                scope="s", lease="mine", action=None))
+            state = dict(status="running", waiting=None, plan_version=1, events=[])
+            row = dict(job_id="job", lease_owner="mine", state_json=json.dumps(state), status="running")
+            with patch.object(jobs, "transaction") as tx, patch.object(jobs, "locked", return_value=row):
+                db = tx.return_value.__enter__.return_value
+                for event, status, progress in (("node_reused", "completed", False),
+                                               ("node_completed", "degraded", False),
+                                               ("node_completed", "completed", True)):
+                    with cp.transaction() as data:
+                        data["events"].append(dict(event=event, node="outline", status=status))
+                    self.assertEqual(db.execute.call_args.args[1][3], progress)
+
+    def test_dense_loads_only_current_candidates_and_never_builds_lexical_index(self):
+        lib = MySQLLibrary("unit", "dense")
+        row = dict(self.sample()[0], metadata_json='{"title":"Citrus"}')
+        with patch("server.repositories.library_repository.one", return_value={"n": 1}), \
+             patch("server.repositories.library_repository._samples", return_value=()), \
+             patch("server.repositories.library_repository.many", return_value=[row]) as fetch, \
+             patch("server.repositories.library_repository.call", return_value=[("gone", .98), ("old", .9)]), \
+             patch.object(lib, "_load", side_effect=AssertionError("full corpus load")):
+            result = lib.retrieve("citrus", mode="dense")
+        self.assertEqual([r["doc_id"] for r in result["hits"]], ["a"])
+        self.assertIn("evidence_id IN", fetch.call_args.args[0])
+        self.assertEqual(fetch.call_args.args[1], (lib.scope, "gone", "old"))
+
+    def test_lexical_snapshot_shared_only_for_same_scope_and_document_version(self):
+        first = MySQLLibrary("scope-test", "one")
+        peer = MySQLLibrary("scope-test", "one")
+        other = MySQLLibrary("scope-test", "other")
+        with patch("server.repositories.library_repository.transaction") as tx:
+            db = tx.return_value.__enter__.return_value
+            def metadata(v):
+                return [{"doc_id": "a", "metadata_json": json.dumps({"version": v, "title": "Study"})}]
+            db.fetchall.side_effect = [metadata("1"), [], metadata("1"), metadata("1"), [], metadata("2"), []]
+            old = first._load()
+            self.assertIs(peer._load(), old)
+            self.assertIsNot(other._load(), old)
+            self.assertIsNot(first._load(), old)
+        self.assertEqual(db.fetchall.call_count, 7)
+
     def sample(self):
         return [{"doc_id":"a","version":"a1","evidence_id":"old","text":"Citrus root",
                  "title":"Citrus","page":1,"section":"Results","ordinal":0},

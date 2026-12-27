@@ -89,7 +89,6 @@ const authEvents = 'BroadcastChannel' in window ? new BroadcastChannel('paperpil
 let project = localStorage.getItem('paper-project') || 'default';
 let me = {},
   controller,
-  page = 'chat',
   noticeTimer,
   thread = 'main',
   epoch = 0;
@@ -112,8 +111,9 @@ function signOut(message = '登录已过期，请重新运行 app.py 自动登�
   $('view').replaceChildren();
 }
 async function api(path, options = {}) {
-  const { method = 'GET', data, headers = {}, signal, raw = false } = options;
-  const h = { 'X-Project': encodeURIComponent(project), 'X-PaperPilot-Client': 'workbench', ...headers };
+  const { method = 'GET', data, headers = {}, signal, raw = false, projectId = project } = options;
+  signal?.throwIfAborted();
+  const h = { 'X-Project': encodeURIComponent(projectId), 'X-PaperPilot-Client': 'workbench', ...headers };
   const config = { method, headers: h, signal };
   if (data instanceof FormData) config.body = data;
   else if (data !== undefined) {
@@ -121,15 +121,19 @@ async function api(path, options = {}) {
     config.body = JSON.stringify(data);
   }
   const res = await fetch('/api' + path, config);
+  signal?.throwIfAborted();
   if (!res.ok) {
     let msg = '服务未能完成请求';
     try {
       msg = (await res.json()).detail || msg;
     } catch {}
+    signal?.throwIfAborted();
     if (res.status === 401 && !$('workspace').hidden) signOut();
     throw Object.assign(Error(msg), { status: res.status });
   }
-  return raw ? res : res.json();
+  const value = raw ? res : await res.json();
+  signal?.throwIfAborted();
+  return value;
 }
 const post = (path, data = {}) => api(path, { method: 'POST', data });
 function on(id, fn, kind = 'click') {
@@ -166,7 +170,7 @@ on(
   'switch',
   async () => {
     const next = $('switch').elements.project.value.trim();
-    await api('/me', { headers: { 'X-Project': encodeURIComponent(next) } });
+    await api('/me', { projectId: next, signal: controller?.signal });
     project = next;
     localStorage.setItem('paper-project', project);
     thread = 'main';
@@ -198,10 +202,14 @@ on(
   },
   'submit',
 );
+// Keep every step (including multiple uploads) bound to the initiating page.
+function pageClient(projectId, signal) {
+  const request = (path, options) => api(path, { ...options, projectId, signal });
+  return { api: request, post: (path, data = {}) => request(path, { method: 'POST', data }), signal };
+}
 async function go(next, arg) {
   controller?.abort();
   controller = new AbortController();
-  page = next;
   const revision = ++epoch;
   $('project').innerHTML = icon('folder') + `<span>${esc(project)}</span>` + icon('down');
   const active = ['task', 'new'].includes(next) ? 'tasks' : next;
@@ -216,7 +224,7 @@ async function go(next, arg) {
   try {
     const render = await { chat, books, memory, tasks: list, task: showTask, stats, new: newTask }[
       next
-    ](arg);
+    ](arg, pageClient(project, controller.signal));
     if (revision !== epoch) return;
     $('view').innerHTML = render.html;
     render.bind?.();
@@ -225,7 +233,7 @@ async function go(next, arg) {
   }
 }
 const sampleButton = '<button id="sample">运行演示任务</button>';
-function sample() {
+function sample(post) {
   on('sample', async () => {
     const result = await post('/tasks', {
       provider: 'demo',
@@ -252,7 +260,7 @@ function taskLinks() {
     .querySelectorAll('[data-task]')
     .forEach((btn) => (btn.onclick = () => go('task', btn.dataset.task)));
 }
-async function list() {
+async function list(_, { api, post }) {
   let rows = (await api('/tasks')).tasks;
   return {
     html:
@@ -260,7 +268,7 @@ async function list() {
       `<div class="card"><div class="sub"><h2>项目任务 · ${rows.length}</h2><button class="plain" id="refresh">刷新</button></div>${taskRows(rows)}</div>`,
     bind() {
       taskLinks();
-      sample();
+      sample(post);
       on('refresh', () => go('tasks'));
     },
   };
@@ -271,7 +279,7 @@ const hints = [
   '核对结果章节的数值和文献依据',
   '根据实验日志生成分组柱状图',
 ];
-async function chat() {
+async function chat(_, { api, post }) {
   const [recent, history] = await Promise.all([
     api('/tasks'),
     api('/sessions/' + encodeURIComponent(thread)),
@@ -300,7 +308,7 @@ async function chat() {
     }</div>
     <div class="card"><div class="sub"><h2>最近任务</h2><button class="plain" id="all">全部任务 →</button></div>${taskRows(tasks.slice(0, 4))}</div>`,
     bind() {
-      sample();
+      sample(post);
       taskLinks();
       on('all', () => go('tasks'));
       hints.forEach((v, i) =>
@@ -342,11 +350,14 @@ async function chat() {
         },
         'submit',
       );
-      if (history.turns.length) showProposal(history.turns.at(-1), history.version, tasks);
+      if (history.turns.length) showProposal(history, tasks, post);
     },
   };
 }
-function showProposal(t, version, items) {
+function showProposal(history, items, post) {
+  const { version, instruction } = history;
+  const t = history.turns.at(-1);
+  const previewThread = thread;
   const action = {
     paper: '带入写作任务',
     section: '应用到计划并暂停',
@@ -369,18 +380,14 @@ function showProposal(t, version, items) {
     <div id="outcome"></div>${detail('调用与降级记录', { intent_source: t.source, rewrite_source: t.rewrite_source, reason: t.reason, rewrite_reason: t.rewrite_reason, usage: t.usage })}</div>`;
   on('apply', async () => {
     if (t.intent === 'paper')
-      return go('new', {
-        goal:
-          t.prompt +
-          (t.prompt.includes(t.original) ? '' : '\n用户原始要求（冲突时以此为准）\n' + t.original),
-      });
+      return go('new', { goal: instruction, thread: previewThread, version });
     const value = $('selectedTask')?.value;
     const selected = items.find((x) => x.task_id === value);
     const plot = t.intent === 'plot';
     if (plot && !confirm('将实验数据和相关项目记忆发送给模型进行数值提取，可能计费。是否继续？'))
       return;
     const data = await post('/chat/dispatch', {
-      thread,
+      thread: previewThread,
       version,
       task_id: value || null,
       plan_version: selected?.plan_version || null,
@@ -405,7 +412,7 @@ function showProposal(t, version, items) {
     $('outcome').innerHTML = `<pre>${esc(JSON.stringify(data, null, 2))}</pre>`;
   });
 }
-async function newTask(arg = {}) {
+async function newTask(arg = {}, { api, post }) {
   return {
     html:
       title('新建写作任务', '可先在论文库导入原文，便于逐条核验引用。', sampleButton) +
@@ -430,8 +437,9 @@ async function newTask(arg = {}) {
     <div class="bar"><label class="check"><input type="checkbox" name="confirm" required>确认材料可发送并同意可能产生的费用</label>
     <button class="primary" ${me.allow_live ? '' : 'disabled'}>提交任务</button></div></form>`,
     bind() {
-      sample();
+      sample(post);
       const id = crypto.randomUUID();
+      const initialGoal = $('submitTask').elements.goal.value;
       on(
         'submitTask',
         async () => {
@@ -449,7 +457,9 @@ async function newTask(arg = {}) {
             headers: { 'Idempotency-Key': id },
             data: {
               task_id: f.get('task_id').trim() || null,
-              goal: f.get('goal'),
+              ...(arg.version != null && f.get('goal') === initialGoal
+                ? { thread: arg.thread, version: arg.version }
+                : { goal: f.get('goal') }),
               experimental_log: f.get('log'),
               constraints: f
                 .get('constraints')
@@ -483,7 +493,7 @@ function hits(rows) {
         .join('')
     : empty('未找到结果，请尝试其他关键词或导入原文。');
 }
-async function books() {
+async function books(_, { api, post }) {
   const { documents } = await api('/knowledge');
   return {
     html:
@@ -544,7 +554,7 @@ async function books() {
     },
   };
 }
-async function memory() {
+async function memory(_, { api, post }) {
   const { memories } = await api('/memory?inactive=true');
   return {
     html:
@@ -554,7 +564,7 @@ async function memory() {
     <label>来源<input name="source" required value="作者确认"></label>
     <label>来源版本（选填）<input name="source_version"></label>
     <label id="expireField">有效期至（选填）<input type="datetime-local" name="expiry"></label>
-    <div class="actions"><button class="primary">保存记忆</button><button type="reset" id="reset">重置</button></div></form>
+    <div class="actions"><button class="primary">保存记忆</button><button type="reset">重置</button></div></form>
     <div class="notice">如果执行中修改记忆，工作流会保留本次草稿。重新运行可使用新版本。</div></div>
     <div class="card"><h2>项目记忆 · ${memories.length}</h2>${
       memories
@@ -621,7 +631,7 @@ async function memory() {
 function metrics(rows) {
   return `<div class="metrics">${rows.map(([name, n]) => `<div class="metric">${esc(name)}<b>${esc(n)}</b></div>`).join('')}</div>`;
 }
-async function stats() {
+async function stats(_, { api }) {
   const d = await api('/dashboard');
   const pct = (n) => (n * 100).toFixed(1) + '%';
   return {
@@ -689,7 +699,7 @@ function eventText(type, d) {
   }
 }
 const active = (s) => ['queued', 'running'].includes(s);
-async function events(path, initial, signal) {
+async function events(path, initial, { api, signal }) {
   const log = $('events');
   let last = 0,
     retry = 0;
@@ -744,7 +754,8 @@ async function events(path, initial, signal) {
     await new Promise((done) => setTimeout(done, Math.min(5000, 500 * (1 + retry))));
   }
 }
-async function showTask(id) {
+async function showTask(id, client) {
+  const { api, post, signal } = client;
   const path = '/tasks/' + encodeURIComponent(id);
   const t = await api(path),
     r = await api(path + '/result'),
@@ -783,6 +794,7 @@ async function showTask(id) {
         `<div class="actions"><span id="status">${tag(t.status)}</span><button id="back">${icon('back')}任务列表</button></div>`,
       ) +
       summary +
+      (r.pending_recheck ? '<div class="notice warn">稿件已更改，请续跑以重新核验引文和实验结果。</div>' : '') +
       `<div class="card">${t.reason || t.waiting ? `<div class="notice">${esc(t.waiting ? '请审批' + gates[t.waiting] : t.reason)}</div>` : ''}
       ${[...t.gaps, ...r.notices].map((g) => `<div class="notice warn">${esc(g)}</div>`).join('')}
       <div class="actions">${buttons.map(([k, l]) => `<button id="do-${k}" class="${k === 'cancel' ? 'danger' : k === 'approve' || k === 'resume' ? 'primary' : ''}">${l}</button>`).join('')}
@@ -864,7 +876,7 @@ async function showTask(id) {
       }
       <div class="actions"><button id="trace">查看调用明细</button></div><div id="traceOut"></div></div></div>`,
     bind() {
-      events(path, t, controller.signal);
+      events(path, t, client);
       on('back', () => go('tasks'));
       on('reload', () => go('task', id));
       const revision = { version: t.plan_version, expected_epoch: t.epoch };
@@ -919,6 +931,7 @@ async function showTask(id) {
       for (const k of r.files)
         on('file-' + k, async () => {
           const b = await (await api(path + '/files/' + k, { raw: true })).blob();
+          signal.throwIfAborted();
           const a = document.createElement('a');
           a.href = URL.createObjectURL(b);
           a.download = id + '.' + ({ archive: 'zip', draft: 'tex' }[k] || k);

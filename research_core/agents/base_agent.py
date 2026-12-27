@@ -19,13 +19,15 @@ def section_texts(ctx):
     return {key: data["text"] for key, data in ctx.results["write"].items()}
 
 
-def _shared(context):
-    return {
+def _shared(context, operation):
+    shared = {
         "goal": context.inputs["goal"],
         "experimental_log": context.inputs["experimental_log"],
         "constraints": context.inputs.get("constraints", []),
-        "approvals": context.inputs.get("evidence_approvals", []),
     }
+    if operation in {"review", "revise"}:
+        shared["approvals"] = context.inputs.get("evidence_approvals", [])
+    return shared
 
 
 def ask_model(ctx, operation, private, *, skills):
@@ -40,7 +42,7 @@ def ask_model(ctx, operation, private, *, skills):
             raise ContextOverflow(reserved + 1, budget)
         return memory.context(
             operation,
-            shared=_shared(ctx),
+            shared=_shared(ctx, operation),
             private=private,
             history=ctx.inputs.get("history", ()),
             budget=budget - reserved,

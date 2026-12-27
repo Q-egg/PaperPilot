@@ -23,7 +23,7 @@ router = APIRouter(prefix="/api")
 
 @router.get("/tasks")
 def list_tasks(who: Who):
-    return {"tasks": who.open().tasks()}
+    return {"tasks": who.stores().tasks()}
 
 
 @router.post("/tasks")

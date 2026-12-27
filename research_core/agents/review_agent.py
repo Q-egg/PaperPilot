@@ -2,6 +2,7 @@
 
 import asyncio
 
+from research_core.common.hash_utils import digest
 from research_core.manuscript import compose
 from research_core.mcp.mcp_client import MCPClient
 from research_core.mcp.permissions import LOOKUP
@@ -25,11 +26,12 @@ class ReviewAgent(BaseAgent):
         checked_keys = []
         if (search.get("catalog_id") or search.get("catalog")) and audit:
             db = MCPClient.for_node(ctx, library=library)
-            for key in sorted({item["cite_key"] for item in audit if item["cite_key"] in citations}):
-                row = await db.request(LOOKUP, cite_key=key)
-                if not row["paper"] or row["paper"]["version"] != citations[key].get("version"):
-                    return {**output, "action": "pause", "reason": "引用目录有变更，请核对版本。"}
-                checked_keys.append(key)
+            async with db.session() as request:
+                for key in sorted({item["cite_key"] for item in audit if item["cite_key"] in citations}):
+                    row = await request(LOOKUP, cite_key=key)
+                    if not row["paper"] or row["paper"]["version"] != citations[key].get("version"):
+                        return {**output, "action": "pause", "reason": "引用目录有变更，请核对版本。"}
+                    checked_keys.append(key)
         machine = await asyncio.to_thread(
             self.ask,
             ctx,
@@ -47,9 +49,14 @@ class ReviewAgent(BaseAgent):
         )
         if not isinstance(machine.get("issues"), list):
             raise ValueError("审稿未返回结构化问题。")
+        version = ctx.inputs.get("library_version")
+        if version is not None and digest(library.documents()) != version:
+            return {**output, "audit": [], "pending_recheck": True, "action": "pause",
+                    "reason": "审稿期间论文库发生变化，请续跑后重新核验。"}
         checker = FactCheckAgent(library, approvals=approvals)
         issues = checker.review(
-            sections, ctx.inputs["experimental_log"], citations=citations, figures=figures, review=machine
+            sections, ctx.inputs["experimental_log"], citations=citations, figures=figures,
+            review=machine, audit=audit,
         )
         output["issues"] = issues
         if search.get("_gaps") or plot.get("_gaps"):

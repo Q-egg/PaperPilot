@@ -60,4 +60,12 @@ def run_task(job_id, generation):
 def relay():
     jobs.recover_stale()
     for item in jobs.take_due():
-        run_task.apply_async(args=(item["job_id"], item["generation"]), retry=False)
+        try:
+            run_task.apply_async(args=(item["job_id"], item["generation"]), retry=False)
+        except Exception as exc:
+            log.warning("Publish failed (%s) job=%s", type(exc).__name__, item["job_id"])
+            try:
+                jobs.retry_publication(item)
+            except Exception as retry_error:
+                # The original reservation will still expire if the database is unavailable.
+                log.warning("Publish reschedule deferred (%s)", type(retry_error).__name__)

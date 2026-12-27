@@ -31,6 +31,12 @@ CREATE TABLE IF NOT EXISTS paper_index_jobs (
   available_at DOUBLE NOT NULL, PRIMARY KEY(scope,doc_id), KEY due(available_at)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS paper_language_samples (
+  scope CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  language VARCHAR(8) NOT NULL, doc_id VARCHAR(160) NOT NULL, evidence_id CHAR(64) NOT NULL,
+  PRIMARY KEY(scope,language,doc_id), KEY by_document(scope,doc_id)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS paper_citations (
   scope CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   catalog_id CHAR(64) NOT NULL, cite_key VARCHAR(160) NOT NULL, title TEXT NOT NULL,

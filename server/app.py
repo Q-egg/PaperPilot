@@ -15,6 +15,7 @@ from pymysql import MySQLError
 from redis import RedisError
 
 from research_core.runtime.reliability import GatewayError, call
+from research_core.workflow.retention import SWEEP_INTERVAL, sweep_projects
 
 from . import demo
 from .api import access_api, assistant_api, knowledge_api, memory_api, monitor_api, task_api
@@ -22,7 +23,7 @@ from .config import settings, tokens
 from .repositories import job_repository as jobs
 from .repositories import mysql_repository as db
 from .repositories import vector_repository as vectors
-from .repositories.library_repository import VectorUnavailable, repair_due
+from .repositories.library_repository import VectorUnavailable, backfill_samples, repair_due
 from .repositories.redis_repository import redis_sessions
 
 log = logging.getLogger(__name__)
@@ -44,10 +45,12 @@ async def lifespan(app):
     app.state.tokens = tokens()
     settings().root.mkdir(parents=True, exist_ok=True)
     await asyncio.to_thread(db.migrate)
+    await asyncio.to_thread(backfill_samples)
     await asyncio.to_thread(demo.seed)
     stop = Event()
     threads = [Thread(target=_repeat, args=(stop, interval, operation), daemon=True)
-               for interval, operation in ((.35, relay), (4., repair_due))]
+                for interval, operation in ((.35, relay), (4., repair_due),
+                                             (SWEEP_INTERVAL, lambda: sweep_projects(settings().root)))]
     for thread in threads:
         thread.start()
     try:
