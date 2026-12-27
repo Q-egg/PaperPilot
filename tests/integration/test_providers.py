@@ -19,7 +19,7 @@ from research_core.llm.providers.deepseek import get_deepseek_client
 from research_core.llm.providers.qwen_image import generate_image_with_qwen
 from research_core.llm.response_parser import parse_json
 from research_core.manuscript.bibliography import validate_citations
-from research_core.manuscript.language import ZH_INPUT, localize_tex, manuscript_tex
+from research_core.manuscript.language import ZH_INPUT, language_instruction, localize_tex, manuscript_tex
 
 PAPER = {
     "title": "Verified Results",
@@ -138,6 +138,17 @@ class ProviderContractTests(unittest.TestCase):
             os.environ["SEMANTIC_SCHOLAR_API_KEY"] = "test-s2"
             s2_title_search(PAPER["title"], http=http)
             self.assertEqual(fetch.call_args.kwargs["headers"], {"x-api-key": "test-s2"})
+
+    def test_language_instruction_preserves_shared_prompt_rules(self):
+        for code, target in (("zh", "Simplified Chinese (简体中文)"), ("en", "English")):
+            with self.subTest(language=code):
+                prompt = language_instruction(code)
+                self.assertIn(f"Required output language: {target}.", prompt)
+                self.assertIn("citation keys, numbers, math, file paths and LaTeX commands", prompt)
+                self.assertIn("Keep JSON keys", prompt)
+                self.assertNotIn(ZH_INPUT, prompt)
+        with self.assertRaisesRegex(ValueError, "Unsupported paper language"):
+            language_instruction("unsupported")
 
     def test_language_guard(self):
         en = r"\documentclass{article}\begin{document}\section{Introduction}English only.\end{document}"
