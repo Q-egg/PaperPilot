@@ -93,6 +93,16 @@ class QuoteTests(unittest.TestCase):
 
 
 class FigureTests(unittest.TestCase):
+    def test_tex_only_formats_bare_figure_references_and_cited_quotes(self):
+        text = (r'The chart in \ref{fig:accuracy} agrees with Figure~\ref{fig:auto0}. '
+                r'See \cref{fig:auto0}. "A source" \cite{Key}. % See \ref{fig:auto0}')
+        results = {"write": {"method": {"text": text}}, "outline": {"title": "Report"},
+                   "plot": {"figures": [FIG]}, "search": {}}
+        body = compose(results, {"template": "cvpr2025", "language": "en"}, draft=True)
+        self.assertIn(r"in Figure~\ref{fig:auto0} agrees with Figure~\ref{fig:auto0}", body)
+        self.assertIn(r"See \cref{fig:auto0}. ``A source'' \cite{Key}. % See \ref{fig:auto0}", body)
+        self.assertEqual(results["write"]["method"]["text"], text)
+
     def test_resolve_each_figure_at_actual_output_position(self):
         figures = [{"figure_id": "first", "path": "x.png"}, FIG]
         text = r"See \ref{fig:accuracy} and \cref{fig:first,fig:accuracy}."

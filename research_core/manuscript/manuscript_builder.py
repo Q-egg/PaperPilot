@@ -9,6 +9,7 @@ from .bibliography import plain, validate_citations
 from .figure_refs import figure_label, resolve_figure_refs
 from .language import localize_tex, manuscript_tex
 from .latex_validator import validate_fragment
+from .text import active
 
 FIELDS = {
     "abstract": "Abstract here.",
@@ -26,15 +27,24 @@ def template(name):
     return TEMPLATES / name
 
 
+def _typeset(text, figures, lang):
+    """Apply TeX typography at export only, keeping audited manuscript offsets intact."""
+    text = resolve_figure_refs(re.sub(r"(?<=\d)%", r"\\%", text), figures)
+    if lang == "en":
+        # A plain \ref prints only the number. Leave named references and \cref alone.
+        bare = r"\b(?:in|see|from|by|of|as)[ \t~]+(\\ref\{fig:auto\d+\})"
+        for match in reversed(list(re.finditer(bare, active(text), re.I))):
+            text = text[:match.start(1)] + "Figure~" + text[match.start(1):]
+        quoted = r'(?<!\S)"([^"\n]+)"(?=[ \t~]*\\cite[a-z]*\{)'
+        for match in reversed(list(re.finditer(quoted, active(text)))):
+            text = text[:match.start()] + "``" + text[match.start(1):match.end(1)] + "''" + text[match.end():]
+    return text
+
+
 def compose(results, inputs, *, draft=False):
-    # A raw percentage from a model can otherwise comment out the rest of a
-    # paragraph in TeX. Keep hand-written TeX and already escaped numbers intact.
     figures = results["plot"]["figures"]
-    sections = {
-        key: resolve_figure_refs(re.sub(r"(?<=\d)%", r"\\%", item["text"]), figures)
-        for key, item in results["write"].items()
-    }
     lang = inputs["language"]
+    sections = {key: _typeset(item["text"], figures, lang) for key, item in results["write"].items()}
     source = (template(inputs["template"]) / "template.tex").read_text()
     title = results["outline"].get("title") or inputs["goal"].splitlines()[0].lstrip("# ")[:120]
     source = source.replace(r"\title{My Title}", r"\title{" + plain(title) + "}")
