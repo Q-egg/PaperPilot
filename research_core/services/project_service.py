@@ -2,19 +2,18 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 from dataclasses import replace
 from datetime import datetime
+from functools import cached_property
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from PIL import Image
 
 from research_core.agents.agent_registry import AgentRegistry
-from research_core.common.file_utils import atomic_json
+from research_core.common.file_utils import atomic_json, atomic_write_bytes
 from research_core.common.hash_utils import digest
 from research_core.config.constants import DEFAULT_ROOT
 from research_core.llm.model_config import IMAGE_MODEL, TEXT_MODEL
@@ -30,15 +29,6 @@ STATUS = {"completed": "已定稿", "waiting": "等待审批", "paused": "已暂
           "cancelled": "已取消", "rejected": "已驳回", "expired": "已过期", "failed": "失败", "draft": "降级草稿"}
 LABELS = dict(zip(FIELDS, ("摘要", "引言", "相关工作", "方法", "实验", "结论")))
 GATES = {"plan": "研究计划", "outline": "大纲", "evidence": "关键证据", "final": "最终稿"}
-
-
-def _save(path, data):
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
-        temp.write(data)
-        temp.flush()
-        os.fsync(temp.fileno())
-    os.replace(temp.name, path)
 
 
 def _validate_options(changes):
@@ -73,18 +63,27 @@ def _validate_options(changes):
 def delivery(state):
     result = state["results"]
     review = result.get("review", {})
+    # Also handle pre-upgrade checkpoints saved after editing but before resuming.
+    pending_recheck = review.get("pending_recheck", False) or any(
+        result.get("write", {}).get(k, {}).get("text") != text
+        for k, text in state.get("inputs", {}).get("manual", {}).items()
+    )
+    if pending_recheck:
+        review = {}
     skipped = [k for k, v in state["nodes"].items() if v["status"] == "skipped"]
     audit = review.get("audit", [])
     pending = [i for i in audit if not i["supported"]]
     files = {k: v for k, v in result.get("compile", {}).items()
              if k in {"tex", "bib", "log", "archive"} or k == "pdf" and state["status"] == "completed"}
+    if pending_recheck:
+        files = {}
     if review.get("draft"):
         files["draft"] = review["draft"]
     return {"task_id": state["task_id"], "plan_version": state["plan_version"],
             "status": state["status"], "reason": state["reason"], "waiting": state["waiting"],
             "skipped": skipped, "gaps": state["gaps"], "notices": result.get("search", {}).get("notices", []),
             "unverified": pending, "audit": audit, "issues": review.get("issues", []),
-            "budget": state["budget"], "files": files}
+            "pending_recheck": pending_recheck, "budget": state["budget"], "files": files}
 
 
 def report_text(report):
@@ -105,7 +104,10 @@ def report_text(report):
         lines.append(f"- {event['node']} · {event['provider']} · {event['status']} → {event['operation']}")
     for gap in report["gaps"] + report["notices"]:
         lines.append("- " + gap)
-    lines.append(f"- 尚待核验 {len(report['unverified'])} 条引用，审稿发现 {len(report['issues'])} 项问题。")
+    if report.get("pending_recheck"):
+        lines.append("- 稿件已变更，续跑后重新核验。")
+    else:
+        lines.append(f"- 尚待核验 {len(report['unverified'])} 条引用，审稿发现 {len(report['issues'])} 项问题。")
     if report.get("pending_writes"):
         lines.append("- 有未确认的写入，请先与服务商核对再恢复。")
     for issue in report["issues"]:
@@ -135,10 +137,18 @@ class Project:
             self.settings = replace(self.settings, model=TEXT_MODEL)
         if self.settings.prompt_version == "1":
             self.settings = replace(self.settings, prompt_version=PROMPT_VERSION)
-        self.agents = agents or AgentRegistry()
-        self.workflow = Workflow(self.root, self.agents.handlers(), self.settings,
-                                 skills=self.agents.skills, publication_guard=self.memory.publication,
-                                 checkpoint_factory=stores.checkpoint if stores else Checkpoint)
+        if agents is not None:
+            self.agents = agents
+
+    @cached_property
+    def agents(self):
+        return AgentRegistry()
+
+    @cached_property
+    def workflow(self):
+        return Workflow(self.root, self.agents.handlers(), self.settings,
+                        skills=self.agents.skills, publication_guard=self.memory.publication,
+                        checkpoint_factory=self.stores.checkpoint if self.stores else Checkpoint)
 
     def assistant(self, thread):
         from research_core.services.assistant_service import ResearchAssistant
@@ -163,7 +173,7 @@ class Project:
         key = sha256(data).hexdigest()
         path = self.root / "assets" / digest(self.owner) / (key + ext)
         if save:
-            _save(path, data)
+            atomic_write_bytes(path, data)
         return {"name": Path(name).name, "path": str(path), "caption": caption, "sha256": key}
 
     def from_folder(self, path, **kwargs):
@@ -313,5 +323,5 @@ class Project:
         report.update(trace_id=trace["trace_id"], pending_writes=trace["pending_writes"],
                       degradations=trace["degradations"])
         atomic_json(folder / "report.json", report)
-        _save(folder / "report.md", report_text(report).encode())
+        atomic_write_bytes(folder / "report.md", report_text(report).encode())
         return {**report, "report": str(folder / "report.md"), "json": str(folder / "report.json")}

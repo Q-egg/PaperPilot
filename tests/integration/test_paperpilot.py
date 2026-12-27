@@ -35,6 +35,23 @@ class Integration(unittest.IsolatedAsyncioTestCase):
         prepare(folder, case)
         return self.app.from_folder(folder, language="en", online_search=True, **options)
 
+    async def test_one_citation_audit_per_review(self):
+        from research_core.rag.evidence_library import EvidenceLibrary
+
+        audits = []
+        audit = EvidenceLibrary.audit
+
+        def count(library, sections, *args, **kwargs):
+            audits.append(tuple(sections))
+            return audit(library, sections, *args, **kwargs)
+
+        with Offline("supplied").providers() as calls, patch.object(EvidenceLibrary, "audit", count):
+            state = await self.app.run("one-audit", self.inputs())
+        self.assertEqual(state["status"], "completed", state["reason"])
+        reviews = sum(op == "review" for op, _, _ in calls.counts)
+        self.assertGreater(reviews, 0)
+        self.assertEqual(len(audits), reviews)
+
     async def test_resume_rechecks_previous_chart_without_repeating_generation(self):
         class SwappedChart(Offline):
             def chat(self, messages, **kwargs):

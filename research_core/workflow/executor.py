@@ -134,7 +134,7 @@ class Executor:
             state["budget"][key] = current.get(key, 0)
 
     def check(self):
-        if self.stopped.is_set() or self.cp.read()["epoch"] != self.epoch:
+        if self.stopped.is_set() or self.cp.read_epoch() != self.epoch:
             raise Superseded
         if monotonic() >= self.deadline:
             raise Stop("expired", "任务时间已用尽")

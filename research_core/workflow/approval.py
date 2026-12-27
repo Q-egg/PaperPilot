@@ -28,5 +28,8 @@ def replace_inputs(state, inputs, note):
         if "compile" in change["nodes"]:
             state["approved"].pop("final", None)
             state["results"].pop("compile", None)
+        if "review" in change["nodes"] and "review" in state["results"]:
+            # Retain the checkpoint for recovery but never present its report as current.
+            state["results"]["review"] = {"pending_recheck": True}
         log(state, "plan_updated", nodes=change["nodes"], diff=change["diff"], note=note)
     return change["diff"]

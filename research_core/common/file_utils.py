@@ -24,16 +24,20 @@ from pathlib import Path
 from .hash_utils import encode
 
 
-def atomic_json(path: Path, data) -> None:
+def atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
         try:
-            f.write(encode(data))
+            f.write(data)
             f.flush()
             os.fsync(f.fileno())
             os.replace(f.name, path)
         finally:
             Path(f.name).unlink(missing_ok=True)
+
+
+def atomic_json(path: Path, data) -> None:
+    atomic_write_bytes(path, encode(data))
 
 
 def try_lock(path: Path):

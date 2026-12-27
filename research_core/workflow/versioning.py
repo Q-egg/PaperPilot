@@ -7,6 +7,7 @@ from pathlib import Path
 
 from research_core.common.hash_utils import checksum, digest, encode
 from research_core.mcp.permissions import PUBLIC_SEARCH
+from research_core.prompts.system_prompt import INSTRUCTIONS, PROMPT_VERSION
 
 from .node_specs import node_id, validate_sections
 
@@ -212,4 +213,7 @@ def fingerprint(settings, inputs, task, results, scope, *, assigned_tools=None, 
         upstream["write"] = [(k, material(v)) for k, v in results["write"].items()]
     versions = [inputs.get(name, getattr(settings, name))
                 for name in ("model", "prompt_version", "data_version")]
+    # Resumed checkpoints retain the original settings, even after a prompt upgrade.
+    if op in INSTRUCTIONS and versions[1] != PROMPT_VERSION:
+        versions.append(PROMPT_VERSION)
     return digest([task["id"], versions, source, upstream])

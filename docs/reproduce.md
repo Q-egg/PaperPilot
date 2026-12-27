@@ -36,7 +36,7 @@ paper/bin/python -B -m benchmarks.skill_eval --output "$out/skills.json"
 paper/bin/python -B -m benchmarks.run --repeats 1 --output "$out/workflow"
 ```
 
-- `tests/tests.json` 应显示 227 项通过，零跳过。`--loopback` 只启用本地 HTTP 模拟服务。[六章纠错用例](../tests/integration/test_paperpilot.py#L123)还检查了另外四章未被改写。
+- `tests/tests.json` 应显示 248 项通过，零跳过。`--loopback` 只启用本地 HTTP 模拟服务。[六章纠错用例](../tests/integration/test_paperpilot.py#L123)还检查了另外四章未被改写。
 - `agents/summary.json` 汇总本轮规则识别、记忆与本地检索结果。评测器在独立进程和临时目录内运行。
 - `agents/replay_*.json` 使用[冻结的合成测试输入和盲评标注](../benchmarks/fixtures/replay/)复算历史得分。发布前已清空追踪 ID。模型与规则兜底首轮为 59/60，规则为 49/60。重放不会调用外部模型，也不代表重新推理的结果。
 

@@ -71,7 +71,7 @@ class Selection:
 
 class SkillManager:
     def __init__(self, registry=None):
-        self.registry = registry if registry is not None else SkillRegistry.discover()
+        self.registry = registry if registry is not None else SkillRegistry.installed()
 
     def select(self, operation, *, scene=None, assigned=None):
         return Selection(select_skills(self.registry.skills, operation, scene=scene, assigned=assigned))

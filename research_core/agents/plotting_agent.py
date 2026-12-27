@@ -21,7 +21,10 @@ class PlottingAgent(BaseAgent):
         self.skills = skills
 
     async def run(self, ctx):
-        tools = MCPClient.for_node(ctx)
+        async with MCPClient.for_node(ctx).session() as request:
+            return await self._render(ctx, request)
+
+    async def _render(self, ctx, request):
         plans = ctx.results["outline"].get("plotting_plan", [])
         if not plans:
             return {"figures": [], "_gaps": ["大纲未提供绘图计划，请补充图表或修订大纲。"]}
@@ -61,7 +64,7 @@ class PlottingAgent(BaseAgent):
                     response = await asyncio.to_thread(self.ask, ctx, "plot", {"plan": plan})
                     chart = Chart.model_validate(response["chart"]).model_dump()
                     summaries = [
-                        await tools.request(ANALYZE, values=s["values"]) for s in chart["series"]
+                        await request(ANALYZE, values=s["values"]) for s in chart["series"]
                     ]
                     encoded = await asyncio.to_thread(
                         render_chart,

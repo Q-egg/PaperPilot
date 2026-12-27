@@ -32,7 +32,7 @@ memory = MemoryStore(root, user, project)
 entry = memory.remember("只使用验证集选型", "experiment.md", source_version="v1")
 active = memory.list()
 memory.correct(entry["key"], "只使用验证集选择超参数", "researcher")
-context = memory.context("writer", shared={"constraints": ["保留负面结果"]},
+context = memory.context("write", shared={"constraints": ["保留负面结果"]},
                          private={"notes": "本节只讨论准确率"},
                          history=[{"role": "user", "content": "批大小为 64。"}],
                          budget=4096)
@@ -40,6 +40,7 @@ memory.delete(entry["key"])
 ```
 
 - `remember(text, source, *, key=None, expires_at=None, source_version=None)` 写入长期记忆，`expires_at` 使用 Unix 秒数，来源版本变化后可调用 `invalidate(source, source_version)` 失效旧值。用 `list(include_inactive=True)` 审查已过期及失效条目。修正按键递增版本，删除不保留条目正文。
+- 写作节点使用 `write` 的预算。旧名称 `writer` 仍可用，显式传入的同名预算优先。
 - `context(agent, *, shared=None, private=None, history=(), budget=None)` 只组合当前项目的有效记忆和本次传入的共享状态、该 Agent 私有状态、历史。私有上下文不写入长期记忆，不自动复用。历史支持字符串或带 `role/content` 的消息。预算按节点分配，也可传入正整数覆盖。返回 `{text, tokens, budget, dropped, ...}`。保留实验数字、证据 ID、约束和审批结论，优先压缩冗余历史。必要信息本身超出预算时抛出 `ContextOverflow(ValueError)`，应拆分输入或调整预算。
 
 ## 07 只修改出错段落

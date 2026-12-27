@@ -15,7 +15,7 @@ from research_core.__main__ import main
 from research_core.agents.intent_agent import rules
 from research_core.config.settings import Settings
 from research_core.memory.short_term_memory import SessionMemory
-from research_core.services.project_service import Project
+from research_core.services.project_service import Project, delivery
 
 
 def reply(obj):
@@ -276,6 +276,53 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(result["status"], "completed", result)
         self.assertTrue(Path(result["figures"][0]["path"]).is_file())
         self.assertEqual([op for op, _, _ in model.counts], ["plot"])
+
+    def test_verify_pending_edit_uses_visible_text_and_one_audit(self):
+        raw = self.root / "manual"
+        prepare(raw, "supplied")
+        with Offline("supplied").providers():
+            asyncio.run(self.p.run("edited", self.p.from_folder(raw, language="en")))
+        text = r"Router accuracy was 97\%."
+        state = self.p.decide("edited", "edit", {"manual": {"experiments": text}})
+        report = delivery(state)
+        self.assertTrue(report["pending_recheck"])
+        self.assertFalse(report["audit"] or report["files"])
+        turn = self.a.preview("核对引文", use_model=False)
+        with patch.object(self.p.library, "audit", wraps=self.p.library.audit) as audit:
+            answer = asyncio.run(self.a.execute(turn["version"], task="edited"))
+        audit.assert_called_once()
+        self.assertEqual(audit.call_args.args[0]["experiments"], text)
+        self.assertTrue(any(row["section"] == "experiments" for row in answer["issues"]))
+
+    def test_concurrent_chart_dispatch_is_single_flight_and_validates_artifacts(self):
+        version = self.a.preview("画出准确率柱状图", use_model=False)["version"]
+        log = "Baseline accuracy: 82%\nRouter accuracy: 91%"
+        peer = Project(self.root, settings=Settings(model=MODEL)).assistant("main")
+
+        async def submit():
+            return await asyncio.gather(*(a.execute(version, log=log) for a in (self.a, peer, self.a)))
+
+        with Offline("automatic").providers() as model:
+            a, b, c = asyncio.run(submit())
+            self.assertEqual(a, b)
+            self.assertEqual(b, c)
+            self.assertEqual(a["status"], "completed")
+            self.assertEqual([op for op, _, _ in model.counts], ["plot"])
+            other = asyncio.run(peer.execute(version, log=log, language="en"))
+            self.assertNotEqual(other["figures"][0]["path"], a["figures"][0]["path"])
+            Path(a["figures"][0]["path"]).write_bytes(b"corrupt")
+            with self.assertRaisesRegex(ValueError, "变更"):
+                asyncio.run(peer.execute(version, log=log))
+            self.assertEqual([op for op, _, _ in model.counts], ["plot", "plot"])
+
+    def test_interrupted_chart_needs_explicit_new_preview(self):
+        version = self.a.preview("画出准确率柱状图", use_model=False)["version"]
+        with patch.object(self.a, "_render_plot", side_effect=RuntimeError("interrupted")) as render:
+            with self.assertRaises(RuntimeError):
+                asyncio.run(self.a.execute(version, log="accuracy 80%"))
+            with self.assertRaisesRegex(ValueError, "重新生成预览"):
+                asyncio.run(self.a.execute(version, log="accuracy 80%"))
+            render.assert_called_once()
 
     def test_cli_session_and_clear(self):
         def invoke(*argv):

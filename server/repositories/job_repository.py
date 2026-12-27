@@ -78,10 +78,11 @@ def new_job(project, task, inputs, provider, request_hash):
     return current(state_for(stores.scope, task)), True
 
 
-def _enqueue(db, row):
+def _enqueue(db, row, *, recovered=False):
     db.execute("""UPDATE paper_tasks SET status='queued', generation=generation+1,waiting=NULL,
+                  crashes=IF(%s,crashes,0),
                   lease_owner=NULL,lease_until=NULL,next_send=%s,updated_at=%s WHERE job_id=%s""",
-               (time(), time(), row["job_id"]))
+               (recovered, time(), time(), row["job_id"]))
     emit(db, row["job_id"], "status", status="queued", generation=row["generation"]+1)
 
 
@@ -143,6 +144,13 @@ class JobCheckpoint(Checkpoint):
     def read(self):
         return json.loads(state_for(self.stores.scope, self.task_id)["state_json"])
 
+    def read_epoch(self):
+        row = one("SELECT run_epoch,lease_owner FROM paper_tasks WHERE scope=%s AND task_id=%s",
+                  (self.stores.scope, self.task_id))
+        if not row or (self.stores.lease and self.stores.lease != row["lease_owner"]):
+            raise Superseded()
+        return row["run_epoch"]
+
     @contextmanager
     def transaction(self):
         with transaction() as db:
@@ -157,7 +165,13 @@ class JobCheckpoint(Checkpoint):
                 raise Conflict("任务状态已变化。")
             offset = len(state["events"])
             yield state
+            # Replaying old checkpoints is not forward progress after a worker crash.
+            progressed = False
             for event in state["events"][offset:]:
+                if event["event"] == "node_completed" and event.get("status") in {
+                    "completed", "cached", "manual", "skipped"
+                }:
+                    progressed = True
                 if event["event"] == "workflow_status":
                     continue
                 payload = {key: event[key] for key in ("event", "node", "agent", "action", "round", "at")
@@ -170,11 +184,13 @@ class JobCheckpoint(Checkpoint):
                     section = event["node"].split(":")[-1]
                     text = state["results"]["write"][section]["text"]
                     emit(db, row["job_id"], "section", section=section, preview=text[:500])
+            # SSE replays the durable paper_events journal, not this diagnostic tail.
+            del state["events"][:-100]
             status = state["status"]
             running = status == "running"
-            db.execute("""UPDATE paper_tasks SET state_json=%s,status=%s,plan_version=%s,
+            db.execute("""UPDATE paper_tasks SET state_json=%s,status=%s,plan_version=%s,crashes=IF(%s,0,crashes),
                     waiting=%s,updated_at=%s,lease_owner=%s,lease_until=%s,next_send=NULL WHERE job_id=%s""",
-                       (dumps(state), status, state["plan_version"], state["waiting"], time(),
+                       (dumps(state), status, state["plan_version"], progressed, state["waiting"], time(),
                         row["lease_owner"] if running else None, time()+LEASE if running else None, row["job_id"]))
             if action == "approve":
                 _enqueue(db, row)
@@ -206,8 +222,17 @@ def take_due():
                    (time(),))
         jobs = list(db.fetchall())
         for row in jobs:
-            db.execute("UPDATE paper_tasks SET next_send=%s WHERE job_id=%s", (time()+20, row["job_id"]))
+            row["reservation"] = time() + 20
+            db.execute("UPDATE paper_tasks SET next_send=%s WHERE job_id=%s", (row["reservation"], row["job_id"]))
         return jobs
+
+
+def retry_publication(item):
+    """Shorten only our own reservation. A delayed failure cannot undo a newer claim."""
+    with transaction() as db:
+        db.execute("""UPDATE paper_tasks SET next_send=LEAST(next_send,%s)
+                      WHERE job_id=%s AND generation=%s AND status='queued' AND next_send=%s""",
+                   (time() + 2, item["job_id"], item["generation"], item["reservation"]))
 
 
 def claim(job_id, generation, owner):
@@ -270,7 +295,7 @@ def recover_stale():
             db.execute("UPDATE paper_tasks SET crashes=crashes+1,state_json=%s WHERE job_id=%s",
                        (dumps(state), row["job_id"]))
             emit(db, row["job_id"], "recovery", generation=row["generation"])
-            _enqueue(db, row)
+            _enqueue(db, row, recovered=True)
 
 
 def event_batch(scope, task_id, after):

@@ -28,6 +28,7 @@ class Checkpoint:
         self.base = area / digest([user, project])
         self.directory = self.base / digest(task_id)
         self.state = self.directory / "checkpoint.json"
+        self._epoch_stamp = None
         self.runner = self.directory / "runner.lock"
         self.cache = self.base / "cache"
         self.slots = area / "slots"
@@ -39,6 +40,15 @@ class Checkpoint:
 
     def read(self) -> dict:
         return json.loads(self.state.read_bytes())
+
+    def read_epoch(self) -> int:
+        # atomic_json publishes a new inode. Avoid parsing unchanged manuscripts on each poll.
+        stat = self.state.stat()
+        stamp = (stat.st_ino, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
+        if self._epoch_stamp != stamp:
+            self._epoch_value = self.read()["epoch"]
+            self._epoch_stamp = stamp
+        return self._epoch_value
 
     @contextmanager
     def transaction(self):
@@ -64,6 +74,7 @@ class Checkpoint:
     def attempt(self, key: str) -> Path:
         path = self.directory / "artifacts" / key / uuid4().hex
         path.mkdir(parents=True, mode=0o700)
+        (path / ".unpublished").touch(mode=0o600)
         return path
 
     @staticmethod
@@ -79,6 +90,7 @@ class Checkpoint:
         atomic_json(path, output)
         if json.loads(path.read_bytes()) != output:
             raise ValueError("返回值必须可无损序列化为 JSON")
+        (directory / ".unpublished").unlink(missing_ok=True)
         return {"artifact": str(path), "sha256": checksum(path), "files": hashes}
 
     @staticmethod

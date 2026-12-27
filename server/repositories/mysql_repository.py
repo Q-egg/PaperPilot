@@ -63,6 +63,15 @@ def migrate():
         for sql in Path(__file__).with_name("schema.sql").read_text().split(";"):
             if sql.strip():
                 db.execute(sql)
+        # Derive the small polling field for existing and new rows, including recovery writes.
+        db.execute("SHOW COLUMNS FROM paper_tasks LIKE 'run_epoch'")
+        if not db.fetchone():
+            try:
+                db.execute("""ALTER TABLE paper_tasks ADD COLUMN run_epoch BIGINT
+                              GENERATED ALWAYS AS (JSON_EXTRACT(state_json, '$.epoch')) STORED""")
+            except pymysql.Error as exc:
+                if exc.args[0] != 1060:  # Another API process may have just added the column.
+                    raise
 
 
 def one(query, params=()):

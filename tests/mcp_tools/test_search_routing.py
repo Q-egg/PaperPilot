@@ -58,6 +58,28 @@ class SearchRoutingTests(unittest.IsolatedAsyncioTestCase):
         self.library.citation_map.assert_called_once_with("private result", 5, rounds=1)
         self.remote.assert_not_called()
 
+    async def test_full_local_results_skip_public_search(self):
+        self.library.citation_map.return_value = {f"Key{i}": {"title": f"Local {i}"} for i in range(6)}
+        with patch.object(MCPClient, "for_node", return_value=self.client()):
+            result = await LiteratureAgent().search(self.ctx)
+        self.assertEqual(len(result["citations"]), 6)
+        self.remote.assert_not_called()
+        self.assertEqual(result["notices"], [])
+
+    async def test_one_session_per_node_and_permissions_per_call(self):
+        client = self.client()
+        with patch.object(client.server, "server", wraps=client.server.server) as factory:
+            async with client.session() as request:
+                for word in ("a", "b"):
+                    await request(LOCAL_SEARCH, query=word)
+                with self.assertRaises(GatewayError):
+                    await request(PUBLIC_SEARCH, query="not in the outline")
+            factory.assert_called_once()
+            self.remote.assert_not_called()
+        with patch.object(MCPClient, "for_node", return_value=client):
+            await LiteratureAgent().search(self.ctx)
+        self.remote.assert_called_once_with("sparse routing", 5, cutoff="2024-01")
+
     async def test_external_tool_is_metadata_only_and_does_not_read_local_index(self):
         response = await self.client().request(PUBLIC_SEARCH, query="sparse routing")
         self.remote.assert_called_once_with("sparse routing", 5, cutoff="2024-01")

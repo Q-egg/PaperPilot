@@ -9,6 +9,68 @@ const evaluate = JSON.parse(env.match(/^PAPER_EXTRA_USERS='(.*)'$/m)[1]).verific
 const url = 'http://127.0.0.1:' + Number(env.match(/^PAPER_HTTP_PORT=(\d+)$/m)[1]);
 const out = process.argv[2] || path.join(home, 'local-results', 'browser');
 fs.mkdirSync(out, { recursive: true });
+
+// All API requests in this fresh context are fixtures, including submit and upload.
+async function checkProjectSwitch(browser) {
+  const page = await browser.newPage();
+  const submits = [], uploads = [];
+  let releaseUpload;
+  const wait = new Promise((resolve) => { releaseUpload = resolve; });
+  try {
+    await page.route(url + '/api/**', async (route) => {
+      const req = route.request(), api = new URL(req.url()).pathname;
+      if (api === '/api/me') return route.fulfill({ json: { user: 'fixture', allow_live: true } });
+      if (api === '/api/sessions/main') return route.fulfill({ json: {
+        version: 7, instruction: '服务端生成的完整要求',
+        turns: [{ intent: 'paper', prompt: '写论文', original: '要求', confidence: 1 }],
+      } });
+      if (api === '/api/tasks' && req.method() === 'GET') return route.fulfill({ json: { tasks: [] } });
+      if (api === '/api/tasks') {
+        submits.push(req.postDataJSON());
+        return route.fulfill({ status: 422, json: { detail: '仅检查请求' } });
+      }
+      if (api === '/api/figures/upload') {
+        uploads.push(req.headers()['x-project']);
+        await wait;
+        return route.fulfill({ json: { asset: 'fixture.png', caption: 'fixture' } });
+      }
+      return route.abort();
+    });
+    await page.goto(url);
+    await page.click('#apply');
+    const goal = page.locator('#submitTask [name=goal]');
+    assert.equal(await goal.inputValue(), '服务端生成的完整要求');
+    await page.fill('#submitTask [name=log]', 'Synthetic experiment');
+    await page.check('#submitTask [name=confirm]');
+    const submit = () => page.click('#submitTask button.primary');
+    for (const edited of [false, true]) {
+      if (edited) await goal.fill('手动改写的要求');
+      await Promise.all([page.waitForResponse(url + '/api/tasks'), submit()]);
+    }
+    assert.equal(submits[0].thread, 'main');
+    assert.equal(submits[0].version, 7);
+    assert.equal(submits[0].goal, undefined);
+    assert.equal(submits[1].goal, '手动改写的要求');
+    assert.equal(submits[1].thread, undefined);
+    await page.setInputFiles('#submitTask [name=figures]', ['one', 'two'].map((id) => ({
+      name: id + '.png', mimeType: 'image/png', buffer: Buffer.from('fixture'),
+    })));
+    await Promise.all([page.waitForRequest(url + '/api/figures/upload'), submit()]);
+    await page.click('#project');
+    await page.fill('#switch input', 'project-b');
+    await page.click('#switch .primary');
+    await page.locator('#prompt').waitFor();
+    releaseUpload();
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(uploads, ['default']);
+    assert.equal(submits.length, 2);
+    assert.equal(await page.locator('#project span').innerText(), 'project-b');
+  } finally {
+    releaseUpload();
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: 'chrome' });
   const errors = [];
@@ -23,8 +85,10 @@ fs.mkdirSync(out, { recursive: true });
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('dialog', (d) => d.accept());
   try {
+    await checkProjectSwitch(browser);
     const project = 'browser-' + Date.now();
     await p.goto(url);
+    await p.locator('#login').waitFor();
     await shot('login');
     const ticket = await context.request.post(url + '/api/access', {
       headers: { Authorization: 'Bearer ' + evaluate },
@@ -88,6 +152,7 @@ fs.mkdirSync(out, { recursive: true });
     await p.fill('#manualText', 'This evaluation uses synthetic data.');
     await click('#saveManual');
     await p.locator('#do-resume').waitFor({ timeout: 10000 });
+    await p.getByText('稿件已更改，请续跑以重新核验引文和实验结果。').waitFor();
     await p.getByText('手工修正正文', { exact: true }).click();
     await p.selectOption('#manualKey', 'conclusion');
     assert.equal(await p.inputValue('#manualText'), 'This evaluation uses synthetic data.');
@@ -108,11 +173,14 @@ fs.mkdirSync(out, { recursive: true });
       assert.ok(extra <= 1, 'overflow ' + id + ' ' + extra);
     }
     await click('#logout');
-    await p.locator('#connect').waitFor();
+    await p.locator('#login').waitFor();
+    assert.equal(await p.locator('#workspace').isVisible(), false);
     assert.deepEqual(errors, []);
     console.log(
       JSON.stringify({
         login: true,
+        project_switch: true,
+        preview_version: true,
         one_use_ticket: true,
         session: true,
         memory: true,

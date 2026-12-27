@@ -8,6 +8,12 @@ from pathlib import Path
 from typing import TypedDict
 
 
+def effective_sections(state):
+    """The manuscript visible between a manual edit and the next execution."""
+    generated = {k: v["text"] for k, v in state["results"].get("write", {}).items()}
+    return {**generated, **state["inputs"].get("manual", {})}
+
+
 class GraphState(TypedDict, total=False):
     outline_data: dict
     shared_outline: dict
