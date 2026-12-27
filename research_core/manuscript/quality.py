@@ -1,7 +1,9 @@
 """Check explicit author constraints independently of the generative reviewer."""
 import re
 
-from .text import CITE, REF, active, normalize_quoted_citations, paragraphs, prose, sentences
+from research_core.figures.chart_validator import scoped_measurements
+
+from .text import CITE, active, normalize_quoted_citations, paragraphs, prose, sentences
 
 
 def _method_names(log):
@@ -144,8 +146,7 @@ def layout_issues(sections, constraints, log, title):
                    "suggestion": "按作者指定的整章句数范围重写，保留证据、数值和交叉引用。"}
         if section != "experiments" and limits.get("measurements_only_in_experiments"):
             for _, paragraph, _, _, visible in paragraphs({section: text}):
-                content = CITE.sub("", REF.sub("", visible))
-                if re.search(r"\d\s*(?:\\?%|ms\b|s\b|毫秒|秒|个百分点)", content):
+                if any(scoped_measurements(visible)):
                     yield {"type": "measurement_scope", "section": section, "paragraph": paragraph,
                            "scope": "section", "evidence": "measurements_only_in_experiments",
                            "suggestion": "本章只作定性描述，具体测量值应保留在实验章节。"}

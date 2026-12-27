@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from research_core.figures.chart_validator import _NUMBER, _number, _unit
+from research_core.figures.chart_validator import _NUMBER, _number, _unit, scoped_measurements
 from research_core.manuscript import validate_fragment
 from research_core.manuscript.figure_refs import figure_context, resolve_figure_refs
 from research_core.manuscript.quality import section_limits
@@ -44,8 +44,8 @@ def _preserves_section(original, candidate, experiments, qualitative, duplicates
         if quote not in _canonical(candidate):
             before[0][key] -= 1
     if qualitative:
-        _, reported = _anchors(experiments)
-        numbers = Counter({k: v for k, v in numbers.items() if not k[1] or k not in reported})
+        reported = set(scoped_measurements(active(experiments)))
+        numbers -= Counter(k for k in scoped_measurements(active(original)) if k in reported)
     return (bool(active(candidate).strip()) and numbers <= remaining
             and all(old <= new for old, new in zip(before, after)))
 

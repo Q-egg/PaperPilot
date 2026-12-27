@@ -821,7 +821,7 @@ async function showTask(id, client) {
       ${r.evidence?.length ? detail('检索到的原文', r.evidence) : ''}
       ${r.derivations?.length ? detail('派生统计核验 · 由实验日志复算', r.derivations.map((d) => ({
         图表: d.figure, 指标: d.metric, 统计量: d.statistic === 'mean' ? '算术平均值' : '中位数',
-        结果: d.value + d.unit, 标签: d.labels, 原始数值: d.operands, 依据: d.sources,
+        结果: d.value + d.unit, 公式: d.formula, 标签: d.labels, 原始数值: d.operands, 依据: d.sources,
       }))) : ''}
       ${
         r.audit.length

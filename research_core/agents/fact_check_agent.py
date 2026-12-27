@@ -181,7 +181,7 @@ class FactCheckAgent:
         issues.extend(_citations(self.library, sections, citations, self.approvals, blocks, audit))
         issues.extend(_references(parts, figures))
         for number, figure in enumerate(figures, 1):
-            for conflict in checks.check_figure(figure):
+            for conflict in checks.check_figure(figure, label=figure_label(number-1)):
                 suggestion = "按实验日志核对图注、系列名称与数据点，重新生成受影响的图。"
                 if conflict.get("field") == "chart" and "found" in conflict:
                     point = f"图 {number} · {conflict['label']} · {conflict['series']}"

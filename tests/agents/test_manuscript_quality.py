@@ -131,12 +131,18 @@ class StatisticTests(unittest.TestCase):
         self.assertEqual({x["statistic"] for x in checker.derivations}, {"mean", "median"})
         self.assertEqual(checker.derivations[0]["sources"], LOG.splitlines())
         for text in ("The mean of 86.5 recorded in the chart summary is descriptive.",
+                     "The chart mean is 86.5%, not a repeated-run estimate.",
+                     "图中准确率均值为86.5%，并非多次实验的均值。",
                      r"Mean accuracy across both methods was 86.5\%.", "图中准确率的中位数为86.5%。"):
             self.assertFalse(list(checker.check_text(text)), text)
         for text in ("Luna accuracy was 86.5%.", "The chart shows a mean speed of 86.5.",
                      "The chart mean accuracy was 82%.",
                      "Mean accuracy across both methods was 86.5 ms.",
                      "The chart shows Luna mean accuracy was 86.5%.",
+                     "The chart mean was 86.5% across repeated trials.",
+                     "The chart mean is 86.5% for precision.",
+                     "图中准确率均值为86.5%，是多次实验的平均表现。",
+                     "图中准确率均值为86.5%，对应的是召回率。",
                      "The chart shows the mean across repeated runs was 86.5%."):
             self.assertTrue(list(checker.check_text(text)), text)
 
@@ -148,9 +154,46 @@ class StatisticTests(unittest.TestCase):
             checker = Measurements(log)
             checker.bind_figures(figures)
             self.assertTrue(list(checker.check_text(sentence)), log)
+        checker = Measurements(LOG)
+        checker.bind_figures([dict(FIG, summaries=[{"count": 2, "mean": 82}])])
+        self.assertFalse(checker.derivations)
+        self.assertTrue(list(checker.check_text("The chart mean was 82%.")))
+
+    def test_statistic_must_belong_to_the_referenced_figure(self):
+        figs = [FIG, {"figure_id": "diagram", "path": "system.png"}]
+        for key, wrong in (("accuracy", False), ("auto0", False), ("diagram", True), ("auto1", True)):
+            text = r"Figure \ref{fig:" + key + r"} shows a mean accuracy of 86.5\%."
+            issues = FactCheckAgent().review({"experiments": text}, LOG, figures=figs)
+            self.assertEqual(bool(issues), wrong, key)
+        figs[1]["caption"] = "The chart mean was 86.5%."
+        issue, = FactCheckAgent().review({}, LOG, figures=figs)
+        self.assertEqual(issue["evidence"]["reason"], "unverified_statistic")
+
+    def test_mcp_float_rounding_and_units_in_metric_name(self):
+        checker = Measurements("Atlas latency: 82.1 ms\nLuna latency: 91.3 ms")
+        chart = {"labels": ["Atlas", "Luna"], "series": [{"name": "Latency (ms)", "values": [82.1, 91.3]}]}
+        summary = {"count": 2, "mean": 86.69999999999999, "median": 86.69999999999999}
+        checker.bind_figures([dict(FIG, chart=chart, summaries=[summary])])
+        self.assertEqual([d["value"] for d in checker.derivations], ["86.7", "86.7"])
+        self.assertFalse(list(checker.check_text("The chart mean latency was 86.7 ms.")))
+        self.assertTrue(list(checker.check_text("The chart median latency was 86.7 s.")))
+        checker.bind_figures([dict(FIG, chart=chart, summaries=[dict(summary, mean=86.70001)])])
+        self.assertTrue(list(checker.check_text("The chart mean latency was 86.7 ms.")))
 
 
 class ScopeTests(unittest.TestCase):
+    def test_measurement_scope_includes_decimal_and_memory_but_excludes_identifiers(self):
+        limits = ["Use numbers only in experiments."]
+        log = "Atlas loss: 0.25\nAtlas memory: 32 GB\nLuna memory: 64 MB"
+        for text in ("Atlas loss was 0.25.", "Atlas memory was 32 GB.", "Luna memory was 64 MB."):
+            notes = FactCheckAgent().review({"method": text}, log, constraints=limits)
+            self.assertIn("measurement_scope", {i["type"] for i in notes})
+            self.assertFalse(_preserves_section(text, "Qualitative.", "", True, []))
+            self.assertTrue(_preserves_section(text, "Qualitative.", text, True, []))
+        text = r"Model-3.5 in Figure 1. See \ref{fig:1.2} and \cite{Paper2.5}."
+        notes = FactCheckAgent().review({"method": text}, log, constraints=limits)
+        self.assertNotIn("measurement_scope", {i["type"] for i in notes})
+
     def test_forbidden_citations_are_excluded_from_writer_and_checked_later(self):
         constraints = ["In Related Work cite both papers. Do not add citations elsewhere."]
         ctx = SimpleNamespace(section="introduction", scope="purpose", inputs={"constraints": constraints},

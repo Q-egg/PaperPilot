@@ -3,10 +3,10 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
-from statistics import median
+from statistics import fmean, median
 
 from research_core.manuscript.text import CITE, GRAPHIC, LABEL, REF, norm, sentences
-from research_core.manuscript.figure_refs import figure_label
+from research_core.manuscript.figure_refs import figure_aliases, figure_label
 
 _NUMBER = re.compile(
     r"(?<![a-zA-Z0-9_])[-+−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)"
@@ -27,11 +27,20 @@ scored showed shows show reported reports obtains obtained yields is result resu
 percent percentage textbf textit emph mathbf our test experiments measured
 """.split())
 _CN_TERMS = {"准确率": "accuracy", "精确率": "precision", "召回率": "recall",
-             "延迟": "latency", "时延": "latency", "得分": "score", "损失": "loss"}
+             "延迟": "latency", "时延": "latency", "得分": "score", "损失": "loss",
+             "内存": "memory", "速度": "speed", "吞吐量": "throughput"}
+_METRICS = set(_CN_TERMS.values()) | {"f1", "auc", "error", "runtime", "duration"}
 _AGGREGATE = re.compile(r"\b(mean|average|median)\b|均值|平均值?|中位数", re.I)
 _GROUP_SCOPE = re.compile(
     r"\b(?:chart|figure|across (?:the |both |two |all )*(?:methods|groups|models|categories))\b"
     r"|图中|图表|跨(?:方法|组别|模型)|各(?:方法|组别|模型)", re.I
+)
+_DISCLAIMER = re.compile(
+    r"\bnot (?:an? )?repeated[- ](?:runs?|trials?)(?: estimate)?\b"
+    r"|(?:不代表|并非|不是)(?:多次|重复)(?:实验|试验|运行)"
+)
+_REPEATED = re.compile(
+    r"\b(?:runs?|seeds?|trials?|folds?|replicates?|repetitions?)\b|(?:多次|重复)(?:实验|试验|运行)|多轮"
 )
 
 
@@ -46,7 +55,7 @@ def _words(text):
             for term, canonical in _CN_TERMS.items():
                 if term in word:
                     keys.add(canonical)
-            cleaned = re.sub(r"准确率|精确率|召回率|延迟|时延|得分|损失|"
+            cleaned = re.sub("|".join(_CN_TERMS) + r"|"
                              r"我们的|本方法|本模型|本文|方法|模型|获得|取得|达到了?|提升到|结果|为|的|是", "", word)
             if len(cleaned) >= 2:
                 keys.add(cleaned)
@@ -65,6 +74,19 @@ def _unit(tail):
         return ""
     unit = match[1].lstrip("\\").casefold()
     return {"秒": "s", "毫秒": "ms"}.get(unit, unit)
+
+
+def scoped_measurements(visible):
+    """Find measurements for placement rules, excluding LaTeX identifiers and versions."""
+    for pattern in (CITE, LABEL, REF, GRAPHIC, _STRUCTURE):
+        visible = pattern.sub(_mask, visible)
+    for match in _NUMBER.finditer(visible):
+        unit = _unit(visible[match.end():])
+        if not unit:
+            prefix = visible[max(0, match.start()-48):match.start()]
+            if "." not in match[0] or re.search(r"[a-zA-Z]\w*-$|\bversion\s+$", prefix, re.I):
+                continue
+        yield _number(match[0]), unit
 
 
 def _cell(row, column):
@@ -140,6 +162,8 @@ class Measurements:
         self.values = list(_log_values(log))
         self.cells = defaultdict(list)
         self.derivations = []
+        self.aliases = {}
+        self.has_chart = False
         for entry in self.values:
             if entry.cell:
                 self.cells[entry.cell].append(entry)
@@ -191,7 +215,9 @@ class Measurements:
         operands = []
         for label, value in zip(labels, values):
             cell, unit = _cell(label, metric)
-            keys = _words(f"{label} {metric}")
+            if not cell:
+                return
+            keys = _words(f"{label} {cell[1]}")
             rows = self.cells.get(cell) or [
                 row for row in self.values if not row.cell and keys and row.keys == keys
             ]
@@ -209,6 +235,8 @@ class Measurements:
     def bind_figures(self, figures):
         """Recompute statistics from logged cells, never trust a model's summary."""
         self.derivations = []
+        self.aliases = figure_aliases(figures)
+        self.has_chart = any(f.get("chart") for f in figures)
         for i, figure in enumerate(figures):
             chart = figure.get("chart") or {}
             if not isinstance(chart, dict):
@@ -222,8 +250,12 @@ class Measurements:
                     if not rows:
                         continue
                     values = [r.value for r in rows]
-                    for kind, value in (("mean", sum(values) / len(values)), ("median", median(values))):
-                        if kind not in summary or float(value) != float(summary[kind]):
+                    # The isolated MCP worker uses binary floats. Reproduce its rounding
+                    # exactly while keeping the logged decimal values for the manuscript.
+                    floats = list(map(float, values))
+                    for kind, value, worker in (("mean", sum(values) / len(values), fmean(floats)),
+                                                ("median", median(values), median(floats))):
+                        if type(summary.get(kind)) not in (float, int) or summary[kind] not in (worker, float(value)):
                             continue
                         self.derivations.append({
                             "figure": figure_label(i), "metric": series.get("name", ""),
@@ -235,31 +267,30 @@ class Measurements:
                 except (ValueError, TypeError, ArithmeticError):
                     continue
 
-    def _derived(self, reading, sentence):
+    def _derived(self, reading, sentence, refs):
         # Never use a cross-method statistic to justify a result for a single method.
         numbers = list(_NUMBER.finditer(sentence))
-        if len(numbers) != 1 or not _GROUP_SCOPE.search(sentence):
+        if len(numbers) != 1 or not (refs or _GROUP_SCOPE.search(sentence)):
             return None
         match = _AGGREGATE.search(sentence)
         if not match or match.start() > numbers[0].start():
             return None
         kind = "median" if match[0].lower() in ("median", "中位数") else "mean"
-        candidates = [d for d in self.derivations if d["statistic"] == kind]
+        scope = _DISCLAIMER.sub("", norm(sentence))
+        if _REPEATED.search(scope):
+            return False
+        named = _words(scope) & _METRICS
+        candidates = [d for d in self.derivations if d["statistic"] == kind
+                      and (not refs or refs == {d["figure"]}) and named <= _words(d["metric"])]
         if len(candidates) != 1:
             return False
         item = candidates[0]
         if reading.value != _number(item["value"]) or (reading.unit and reading.unit != item["unit"]):
             return False
-        before = norm(sentence[:numbers[0].start()])
-        if any(re.search(r"(?<!\w)" + re.escape(norm(label)) + r"(?!\w)", norm(sentence))
+        if any(re.search(r"(?<![a-z0-9_])" + re.escape(norm(label)) + r"(?![a-z0-9_])", scope)
                for label in item["labels"]):
             return False
         metric = _words(item["metric"])
-        named = _words(before) & {"accuracy", "precision", "recall", "latency", "loss", "score", "f1"}
-        if named - metric:
-            return False
-        if re.search(r"\b(?:runs?|seeds?|trials?|folds?|replicates?)\b|多次实验|多轮|重复试验", before):
-            return False
         # Reject an unrelated statistic, even if it happens to have the same value.
         link = norm(sentence[match.end():numbers[0].start()])
         link = re.sub(r"\bacross (?:the |both |two |all )*(?:methods|groups|models|categories)\b", "", link)
@@ -268,15 +299,19 @@ class Measurements:
             return False
         return True
 
-    def check_text(self, visible):
+    def check_text(self, visible, *, figure=None):
         for start, sentence in sentences(visible):
             # External results belong to their cited sources, not the author's experiment.
             if CITE.search(sentence):
                 continue
+            refs = {self.aliases.get(key, key) for group in REF.findall(sentence)
+                    for key in map(str.strip, group.split(",")) if key.startswith("fig:")}
+            if figure:
+                refs.add(figure)
             for pattern in (LABEL, REF, GRAPHIC, _STRUCTURE):
                 sentence = pattern.sub(_mask, sentence)
             for reading in _values(sentence, offset=start):
-                derived = self._derived(reading, sentence) if self.derivations else None
+                derived = self._derived(reading, sentence, refs) if self.has_chart else None
                 if derived is True:
                     continue
                 if derived is False:
@@ -289,9 +324,9 @@ class Measurements:
                 if problem:
                     yield problem
 
-    def check_figure(self, figure):
+    def check_figure(self, figure, *, label=None):
         caption = str(figure.get("caption", ""))
-        for issue in self.check_text(caption):
+        for issue in self.check_text(caption, figure=label):
             yield {**issue["evidence"], "field": "caption"}
         chart = figure.get("chart", figure)
         if not isinstance(chart, dict) or not (chart.get("series") or chart.get("labels")):
