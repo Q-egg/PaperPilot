@@ -5,7 +5,6 @@ from pathlib import Path
 
 from research_core.config.constants import TEMPLATES
 
-DEFAULT_PAPER_LANGUAGE = "zh"
 PAPER_LANGUAGES = {"zh": "中文", "en": "英文"}
 ENGINES = {"zh": "xelatex", "en": "pdflatex"}
 ZH_INPUT = r"\input{paper_zh.tex}"
@@ -17,40 +16,18 @@ HEADINGS = {
 }
 
 
-def language_instruction(language, *, manuscript=False):
+def language_instruction(language):
     """Keep machine-readable keys and literature records independent of the output language."""
     if language not in PAPER_LANGUAGES:
         raise ValueError(f"Unsupported paper language: {language}")
     target = "Simplified Chinese (简体中文)" if language == "zh" else "English"
-    rule = (
+    return (
         f"\n\nRequired output language: {target}. Write all natural-language content in {target} "
         "regardless of input language, examples or template language. Translate the prose of "
         "headings, paragraphs, tables, captions and labels. Retain proper names and abbreviations. "
         "Preserve original references, citation keys, numbers, math, file paths and LaTeX commands. "
         "Keep JSON keys, required enum values and protocol literals unchanged."
     )
-    if manuscript:
-        rule += (
-            " Apply this to the entire manuscript including the title, abstract and appendices. "
-            "Keep section labels stable. Do not invent author details."
-        )
-        if language == "zh":
-            rule += (
-                r" This is a Chinese reading draft, not an English submission. Keep \input{paper_zh.tex} "
-                r"before \begin{document}. XeLaTeX and fonts are already configured. Do not add ctex, "
-                "xeCJK, font or encoding settings. Introduction and Related Work correspond to 引言 and 相关工作."
-            )
-        else:
-            rule += " Use pdflatex-compatible English, including translations of supplied captions."
-    return rule
-
-
-def check_language_setup(language):
-    if language not in ENGINES:
-        raise ValueError(f"Unsupported paper language: {language}")
-    for binary in (ENGINES[language], "bibtex"):
-        if not shutil.which(binary):
-            raise RuntimeError(f"生成{PAPER_LANGUAGES[language]}论文需要 {binary}，请检查 TeX 安装和 PATH。")
 
 
 def localize_tex(tex, language):
