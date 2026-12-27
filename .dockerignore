@@ -1,7 +1,9 @@
 **
+!requirements.txt
 !requirements-service.txt
 !deploy/
 !deploy/runtime.txt
+!deploy/constraints.txt
 !server/
 !server/**
 !research_core/
@@ -17,3 +19,4 @@
 **/.DS_Store
 **/.env*
 **/.paper.env
+research_core/**/* 2.py

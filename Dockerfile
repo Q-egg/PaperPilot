@@ -11,9 +11,10 @@ RUN sed -i "s|http://deb.debian.org|$APT_MIRROR|g" /etc/apt/sources.list.d/debia
     libgomp1 fonts-noto-cjk texlive-xetex texlive-latex-extra texlive-fonts-recommended \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 11001 --create-home paper && mkdir /state && chown paper:paper /state
-COPY requirements-service.txt deploy/runtime.txt /app/
+COPY requirements.txt requirements-service.txt /app/
+COPY deploy/runtime.txt deploy/constraints.txt /app/deploy/
 ARG PIP_INDEX_URL=https://pypi.org/simple
-RUN pip install --no-cache-dir --retries 4 --timeout 90 -r runtime.txt && pip check
+RUN pip install --no-cache-dir --retries 4 --timeout 90 -r deploy/runtime.txt && pip check
 FROM base AS service
 COPY research_core ./research_core
 COPY templates ./templates

@@ -126,11 +126,16 @@ class EvidenceLibrary(ProjectStore):
         _, groups, _ = self._load()
         return verify_claim(claim, groups.get(doc_id), evidence_id=evidence_id)
 
-    def supporting_keys(self, claim, citations=None):
-        """Suggest only registered, current sources with a direct textual match."""
+    def _citation_snapshot(self, citations):
+        """Use the current document snapshot, respecting an explicitly empty registry."""
         records, groups, _ = self._load()
         if citations is None:
             citations = {record["citation_key"]: record for record in records.values()}
+        return records, groups, citations
+
+    def supporting_keys(self, claim, citations=None):
+        """Suggest only registered, current sources with a direct textual match."""
+        records, groups, citations = self._citation_snapshot(citations)
         keys = []
         for key, item in citations.items():
             doc_id = item.get("doc_id") or key
@@ -142,9 +147,7 @@ class EvidenceLibrary(ProjectStore):
         return keys
 
     def audit(self, sections, citations=None, *, approvals=()):
-        records, groups, _ = self._load()
-        if citations is None:
-            citations = {record["citation_key"]: record for record in records.values()}
+        records, groups, citations = self._citation_snapshot(citations)
         approved = set(approvals)
         rows = []
         for row in claims(sections):

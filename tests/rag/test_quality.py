@@ -46,6 +46,17 @@ class LocalCase(unittest.TestCase):
 
 
 class EvidenceTests(LocalCase):
+    def test_empty_citations_are_not_replaced_and_default_tracks_current_documents(self):
+        self.sample()
+        sections = {"related": CLAIM + r" \cite{Good}."}
+        self.assertEqual(self.library.supporting_keys(CLAIM), ["Good"])
+        self.assertTrue(self.library.audit(sections)[0]["supported"])
+        self.assertEqual(self.library.supporting_keys(CLAIM, {}), [])
+        self.assertEqual(self.library.audit(sections, {})[0]["reason"], "unregistered_key")
+        self.assertTrue(self.library.remove("Good"))
+        self.assertEqual(self.library.supporting_keys(CLAIM), [])
+        self.assertEqual(self.library.audit(sections)[0]["reason"], "unregistered_key")
+
     def test_article_to_exact_pdf_page_and_unsupported_real_source(self):
         citations = self.sample()
         self.assertEqual(set(citations), {"Good", "Bad"})

@@ -69,16 +69,12 @@ def localize_tex(tex, language):
 
 
 def prepare_template(directory, language):
-    """Change only the work copy. The style file travels with the LaTeX source ZIP."""
+    """Prepare the style and guidelines included in the source archive."""
     directory = Path(directory)
     if language == "en":
         return
-    path = directory / "template.tex"
-    tex = localize_tex(path.read_text(encoding="utf-8"), language)
-    tex = tex.replace(r"\title{My Title}", r"\title{待填写的论文标题}")
-    tex = re.sub(r"\\author\{Ambitious AI Researcher.*?\n\}", lambda _: r"\author{匿名作者}",
-                 tex, count=1, flags=re.S)
-    path.write_text(tex, encoding="utf-8")
+    if language != "zh":
+        raise ValueError(f"Unsupported paper language: {language}")
     shutil.copyfile(ZH_STYLE, directory / ZH_STYLE.name)
     guidelines = directory / "guidelines.md"
     text = guidelines.read_text(encoding="utf-8").replace(

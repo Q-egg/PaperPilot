@@ -8,7 +8,7 @@ from pathlib import Path
 from openai import APIError
 
 from research_core.common.file_utils import get_image_mime_type
-from research_core.llm.model_config import TEXT_MODEL, model_endpoint, setting
+from research_core.llm.model_config import TEXT_MODEL, model_endpoint, provider_configuration
 from research_core.llm.providers.openai_compatible import compatible_client
 from research_core.runtime.billing import TextEstimate, provider_name
 from research_core.runtime.reliability import (
@@ -56,24 +56,29 @@ def _complete(client, model, messages, params, *, operation="chat", validate=Non
         if not choice or choice.finish_reason not in (None, "stop") or not choice.message.content:
             if not quote:
                 raise ValueError("DeepSeek returned empty or incomplete content.")
-            failure = GatewayError("invalid_output" if validate else "invalid_response")
+            failure = GatewayError("invalid_output" if validate is not None else "invalid_response")
             failure.usage = getattr(response, "usage", None)
             raise failure
-        if validate:
+        if validate is not None:
             try:
-                validate(choice.message.content)
+                parsed = validate(choice.message.content)
             except (TypeError, ValueError, KeyError, RecursionError, OverflowError):
                 failure = GatewayError("invalid_output")
                 failure.usage = getattr(response, "usage", None)
                 raise failure from None
+            return response, parsed
         return response
+
+    def measure(outcome):
+        # Only a successful structured attempt pairs the SDK response with a parsed value.
+        return quote.measure(outcome[0] if isinstance(outcome, tuple) else outcome)
 
     if not quote:
         return invoke()
     return call(
         "model", provider_name(model_endpoint()[0]), operation, invoke, model=model,
         estimated_cost=quote.cost(quote.input_tokens, quote.output_tokens),
-        tokens=quote.input_tokens + quote.output_tokens, measure=quote.measure,
+        tokens=quote.input_tokens + quote.output_tokens, measure=measure,
     )
 
 
@@ -86,19 +91,14 @@ def structured_call(model, operation, system, data, validate, limit):
     except ValueError:
         raise GatewayError("authentication") from None
     messages = [{"role": "system", "content": system}, {"role": "user", "content": data}]
-    result = _complete(client, model, messages, {"temperature": 0}, operation=operation,
-                       validate=validate, output_limit=limit)
-    return validate(result.choices[0].message.content)
+    _, parsed = _complete(client, model, messages, {"temperature": 0}, operation=operation,
+                          validate=validate, output_limit=limit)
+    return parsed
 
 
 def chat(content, model_name=TEXT_MODEL, system_prompt=None, temperature=None):
-    try:
+    with provider_configuration(in_workflow=current_scope() is not None):
         client = get_deepseek_client()
-    except ValueError:
-        if not current_scope():
-            raise
-        configured = any(setting(k) for k in ("ALIYUN_API_KEY", "DASHSCOPE_API_KEY", "DEEPSEEK_API_KEY"))
-        raise GatewayError("invalid_request" if configured else "authentication") from None
     messages = []
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})

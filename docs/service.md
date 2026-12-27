@@ -19,6 +19,8 @@
 
 从仓库中包含 `compose.yaml` 的目录执行。需要 Docker Compose v2.24 或更新版本、Python 3.11 和网络可用的首次构建环境。已有的 `paper` 是虚拟环境目录，也恰好与 MySQL 库同名，二者独立。
 
+本机与容器共用 [requirements.txt](../requirements.txt) 和其中引用的[服务依赖](../requirements-service.txt)。镜像从 [deploy/runtime.txt](../deploy/runtime.txt) 安装，在共用清单上应用[容器版本约束](../deploy/constraints.txt)。新增直接依赖只需在共用清单中声明一次。
+
 ```bash
 # 仅在没有本机虚拟环境时初始化
 python3.11 -m venv paper

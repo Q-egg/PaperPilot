@@ -153,6 +153,8 @@ with SlowChart('automatic').providers():
             self.assertIn("91%", "".join(p.get_text() for p in pdf))
         with zipfile.ZipFile(report["files"]["archive"]) as archive:
             self.assertTrue({"main.tex", "references.bib", "figures/fig0.png"}.issubset(archive.namelist()))
+            self.assertNotIn("template.tex", archive.namelist())
+            self.assertNotIn("paper_zh.tex", archive.namelist())
 
     async def test_draft_when_services_fail_then_scoped_recovery(self):
         with Offline("outage").providers() as sim:
@@ -254,6 +256,11 @@ with SlowChart('automatic').providers():
             self.assertEqual(first["status"], "completed", first["reason"])
             with pymupdf.open(delivery(first)["files"]["pdf"]) as pdf:
                 self.assertIn("路由器", "".join("".join(p.get_text().split()) for p in pdf))
+            with zipfile.ZipFile(delivery(first)["files"]["archive"]) as archive:
+                self.assertNotIn("template.tex", archive.namelist())
+                self.assertIn("paper_zh.tex", archive.namelist())
+                self.assertIn("匿名作者", archive.read("guidelines.md").decode())
+                self.assertEqual(archive.read("main.tex").decode().count(r"\input{paper_zh.tex}"), 1)
             warm = await self.app.run("warm", inputs)
             self.assertEqual(warm["budget"]["cache_hits"], 8)
             self.app.memory.remember("保留结果", "user")

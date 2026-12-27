@@ -18,6 +18,13 @@ import json
 import re
 
 
+def _parse_repaired_json(text: str):
+    text = re.sub(r"[\x00-\x1F\x7F]", "", text)
+    text = re.sub(r",\s*([\]}])", r"\1", text)
+    text = re.sub(r'\\(?![\\"/bfnrtu])', r"\\\\", text)
+    return json.loads(text)
+
+
 def parse_json(response: str):
     if not response or not isinstance(response, str):
         return None
@@ -32,16 +39,10 @@ def parse_json(response: str):
     for json_string in matches:
         json_string = json_string.strip()
         try:
-            parsed_json = json.loads(json_string)
-            return parsed_json
+            return json.loads(json_string)
         except json.JSONDecodeError:
             try:
-                json_string_clean = re.sub(r"[\x00-\x1F\x7F]", "", json_string)
-                json_string_clean = re.sub(r",\s*([\]}])", r"\1", json_string_clean)
-                json_string_clean = re.sub(r'\\(?![\\"/bfnrtu])', r"\\\\", json_string_clean)
-
-                parsed_json = json.loads(json_string_clean)
-                return parsed_json
+                return _parse_repaired_json(json_string)
             except json.JSONDecodeError:
                 continue
 
@@ -49,11 +50,7 @@ def parse_json(response: str):
         start_idx = response.find("{")
         end_idx = response.rfind("}")
         if start_idx != -1 and end_idx != -1 and end_idx > start_idx:
-            json_string = response[start_idx : end_idx + 1]
-            json_string_clean = re.sub(r"[\x00-\x1F\x7F]", "", json_string)
-            json_string_clean = re.sub(r",\s*([\]}])", r"\1", json_string_clean)
-            json_string_clean = re.sub(r'\\(?![\\"/bfnrtu])', r"\\\\", json_string_clean)
-            return json.loads(json_string_clean)
+            return _parse_repaired_json(response[start_idx : end_idx + 1])
     except Exception:
         pass
 

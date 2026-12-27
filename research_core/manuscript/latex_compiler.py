@@ -43,9 +43,9 @@ def _run(args, folder, log, ctx):
 def compile_paper(ctx):
     language = ctx.inputs["language"]
     folder = ctx.workdir / "sources"
-    shutil.copytree(template(ctx.inputs["template"]), folder)
+    # compose() reads the original template and writes the localized main.tex.
+    shutil.copytree(template(ctx.inputs["template"]), folder, ignore=shutil.ignore_patterns("template.tex"))
     prepare_template(folder, language)
-    (folder / "template.tex").unlink()
     (folder / "figures").mkdir()
     for i, figure in enumerate(ctx.results["plot"]["figures"]):
         path = Path(figure["path"])
